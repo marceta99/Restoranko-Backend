@@ -1,0 +1,6 @@
+@Restoranko.Web_HostAddress = http://localhost:5001
+
+GET {{Restoranko.Web_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
