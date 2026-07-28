@@ -1,4 +1,5 @@
 using Restoranko.Infrastructure.Configuration;
+using Restoranko.Infrastructure.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -7,6 +8,8 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
+
+app.UseCustomMiddlewares();
 
 app.UseSwagger();
 app.UseSwaggerUI();
