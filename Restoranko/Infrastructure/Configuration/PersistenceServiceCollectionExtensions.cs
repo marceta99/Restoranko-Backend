@@ -1,0 +1,18 @@
+using Microsoft.EntityFrameworkCore;
+using Restoranko.Infrastructure.Persistence;
+
+namespace Restoranko.Infrastructure.Configuration;
+
+public static class PersistenceServiceCollectionExtensions
+{
+    public static IServiceCollection AddPersistence(this IServiceCollection services, IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString("RestorankoDatabase")
+            ?? throw new InvalidOperationException("Connection string 'RestorankoDatabase' is not configured.");
+
+        services.AddDbContext<RestorankoDbContext>(options =>
+            options.UseMySql(connectionString, new MySqlServerVersion(new Version(8, 0, 0))));
+
+        return services;
+    }
+}
