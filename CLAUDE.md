@@ -1,0 +1,94 @@
+# Restoranko Backend
+
+.NET 10 backend for the Restoranko restaurant procurement platform (multi-tenant SaaS; isolation
+root is `RestaurantChain`, e.g. Pomodoro).
+
+## Stack
+- .NET 10 LTS, single project `Restoranko` (see Architecture below).
+- EF Core 9.x + **Pomelo.EntityFrameworkCore.MySql 9.0.0** (pinned — Pomelo has no EF Core 10
+  build yet; tracked upstream, bump when it ships) over MySQL.
+- Swashbuckle for Swagger (`/swagger/index.html`), not the built-in `AddOpenApi`.
+- Manual JWT (`JwtSecurityTokenHandler`, HMAC-SHA512) — **no refresh token**. BCrypt for hashing.
+- Hosted on Railway; manual CD via GitHub Actions `deploy.yml` (`workflow_dispatch` only, no
+  auto-deploy on push) → `railway up --service Backend`.
+
+## Architecture
+
+**Style:** package-by-feature hexagonal (ports & adapters) in a single assembly. Each domain is
+a self-contained hexagon. Boundaries are held by **discipline + architecture tests**
+(NetArchTest), since one assembly gives no compile-time dependency rule.
+
+```
+Restoranko/
+  Program.cs
+  Domains/           one folder per bounded context (Auth, Chains, Restaurants,
+                     Suppliers, Products, Pricing, Ordering, Messaging, Scheduling)
+  Shared/            shared kernel — Result/Error, base types (pure: NO I/O, no framework)
+  Infrastructure/    technical cross-cutting concerns
+    Persistence/     RestorankoDbContext, EF conventions, Migrations/
+    Configuration/   DI registration extensions + Settings (options)
+    Middleware/      global exception handler, request logging
+    (future)         Metrics/ · Analytics/ · ...
+```
+
+> `Shared` = pure kernel (no dependencies). `Infrastructure` = framework/technical plumbing.
+> The grouping folder is `Domains/`; each domain still has an inner `Domain/` layer
+> (`Domains/Auth/Domain/`) — repetitive but unambiguous.
+
+### Anatomy of a domain
+```
+Domains/<Ctx>/
+  Adapters/
+    In/      driving adapters — Controllers + request/response DTOs
+    Out/     driven adapters — EF repositories, external clients (Twilio, SMTP);
+             each implements an interface from Ports/Out
+  Ports/
+    In/      use-case interfaces the domain exposes (implemented by Domain/Services)
+    Out/     interfaces the domain needs from outside (repositories, messaging)
+  Domain/
+    Models/       entities & value objects — pure, no EF/ASP.NET types
+    Exceptions/   domain-specific exceptions
+    Services/     application/domain services: implement Ports/In, depend on Ports/Out,
+                  orchestrate Models
+```
+Flow of a request: `Controller (Adapters/In)` → `Ports/In` interface → `Domain/Services`
+implementation → `Ports/Out` interfaces → `Adapters/Out` (EF repo, Twilio, SMTP).
+
+### Dependency rules (enforced by architecture tests)
+1. `Domain/*` must not reference `Adapters/*`, ASP.NET Core, or EF Core types.
+2. `Ports/*` are interfaces only.
+3. `Adapters/In` depends on `Ports/In`; `Adapters/Out` implements `Ports/Out`.
+4. A domain must not reach into another domain's `Domain` or `Adapters`. Cross-domain needs go
+   through a published `Ports/In` contract or the `Shared` kernel.
+5. `Shared/` has no I/O and no framework dependencies.
+
+### Pragmatic exceptions
+- **One shared `RestorankoDbContext`** (`Infrastructure/Persistence/`) over a single MySQL
+  database. Each domain's `Adapters/Out` repository uses it; per-domain
+  `IEntityTypeConfiguration<T>` keeps mappings local. Deliberate coupling accepted for a
+  modular monolith on one DB.
+
+### Error handling
+Two layers: expected/domain failures are returned as values via `Shared/Result` +
+`Shared/Error` (which carries an `ErrorType`: Validation/NotFound/Conflict/Unauthorized/
+Forbidden/Unexpected) instead of throwing; unexpected failures are actual exceptions, caught
+once centrally by `Infrastructure/Middleware/GlobalExceptionHandlerMiddleware`. Controllers
+translate a failed `Result` to the right HTTP status via `Error.Type` — this mapping lands with
+the first real controller (Auth), not before.
+
+## Conventions
+
+**Commits**: `[Domain] message`, e.g. `[Auth] Added user roles in jwt token`. Backend commits are
+small, single-logical-change (easy to review); the client repo (RestorankoClient) allows
+page-sized commits instead.
+
+**Workflow**: implement → user reviews → user commits, or tells Claude to commit → next unit.
+**Claude never pushes** — the user always pushes. Trunk-based development, everything on `main`.
+
+**Verification**: prefer proving things live (run the app, hit the endpoint, build the Docker
+image and curl it) over trusting that code compiles. Clean up any throwaway test code
+(temporary endpoints, test containers/images) after verifying.
+
+## Known gotchas
+- Railway injects `PORT` at runtime; the Dockerfile entrypoint reads it
+  (`--urls http://+:${PORT}`, default 8080 locally) — don't hardcode a port.
