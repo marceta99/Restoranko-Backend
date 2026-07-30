@@ -27,6 +27,11 @@ assembly gives no compile-time dependency rule.
 - `Domain/Models` holds **entities** and **value objects**. An entity has identity (`Id`) and a
   lifecycle; a value object (e.g. `Address`, `PriceReminderSchedule`) is immutable and compared by
   value, with no `Id`.
+- Entity `Id` is always `Guid`, generated via **`Guid.CreateVersion7()`** (never `Guid.NewGuid()`).
+  V7 embeds a timestamp so IDs are roughly time-ordered, which keeps MySQL's clustered primary-key
+  index append-mostly instead of fragmenting from fully-random inserts — same benefits as a plain
+  `Guid` (client-side generation, no DB round-trip, globally unique) without the insert-performance
+  downside of random v4 GUIDs as primary keys. Column type stays `char(36)`, no migration impact.
 - Each bounded context has one or more **aggregate roots** — the entity that owns invariants and
   is the only entry point for changes to its cluster (e.g. `Order` is the aggregate root over its
   `SupplierOrder`/`OrderItem` children; nothing mutates an `OrderItem` except through `Order`).
@@ -106,6 +111,12 @@ page-sized commits instead.
 **Verification**: prefer proving things live (run the app, hit the endpoint, build the Docker
 image and curl it) over trusting that code compiles. Clean up any throwaway test code
 (temporary endpoints, test containers/images) after verifying.
+
+**Migrations**: always generate via the EF Core CLI —
+`dotnet ef migrations add <Name> --output-dir Infrastructure/Persistence/Migrations` — never
+hand-write a migration file. The command diffs the current model against
+`RestorankoDbContextModelSnapshot.cs`, which must stay machine-generated and in sync for future
+migrations to compute correctly.
 
 ## Known gotchas
 - Railway injects `PORT` at runtime; the Dockerfile entrypoint reads it
