@@ -4,12 +4,15 @@ using Restoranko.Infrastructure.Middleware;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddPersistence(builder.Configuration);
+builder.Services.AddCorsPolicy(builder.Configuration);
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
 app.UseCustomMiddlewares();
+
+app.UseCors(CorsPolicyExtensions.PolicyName);
 
 app.UseSwagger();
 app.UseSwaggerUI();
