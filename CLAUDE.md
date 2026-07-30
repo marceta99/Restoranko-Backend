@@ -14,9 +14,27 @@ root is `RestaurantChain`, e.g. Pomodoro).
 
 ## Architecture
 
-**Style:** package-by-feature hexagonal (ports & adapters) in a single assembly. Each domain is
-a self-contained hexagon. Boundaries are held by **discipline + architecture tests**
-(NetArchTest), since one assembly gives no compile-time dependency rule.
+**Style:** package-by-feature hexagonal (ports & adapters) combined with **Domain-Driven Design**,
+in a single assembly. Each `Domains/<Ctx>` folder is a DDD **bounded context** with its own
+hexagon. Boundaries are held by **discipline + architecture tests** (NetArchTest), since one
+assembly gives no compile-time dependency rule.
+
+### DDD conventions
+- Each `Domains/<Ctx>` is a bounded context using a consistent **ubiquitous language**
+  (e.g. "SupplierOrder", "PriceChange", "ManagerType") — code, commits, and discussion all use
+  those exact terms, not ad-hoc synonyms. The entity/enum definitions in code are the source of
+  truth for this vocabulary once a domain exists.
+- `Domain/Models` holds **entities** and **value objects**. An entity has identity (`Id`) and a
+  lifecycle; a value object (e.g. `Address`, `PriceReminderSchedule`) is immutable and compared by
+  value, with no `Id`.
+- Each bounded context has one or more **aggregate roots** — the entity that owns invariants and
+  is the only entry point for changes to its cluster (e.g. `Order` is the aggregate root over its
+  `SupplierOrder`/`OrderItem` children; nothing mutates an `OrderItem` except through `Order`).
+- `Domain/Services` holds **domain services** — business logic that doesn't naturally belong to
+  one entity (e.g. "which supplier offers are visible right now" spans `Supplier` + ordering
+  window + manager category, so it's a domain service, not a method on any single entity).
+- Cross-context communication never reaches into another context's `Domain/Models` directly — it
+  goes through that context's published `Ports/In` contract, keeping bounded contexts decoupled.
 
 ```
 Restoranko/
