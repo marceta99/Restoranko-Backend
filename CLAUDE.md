@@ -39,7 +39,7 @@ assembly gives no compile-time dependency rule.
   one entity (e.g. "which supplier offers are visible right now" spans `Supplier` + ordering
   window + manager category, so it's a domain service, not a method on any single entity).
 - Cross-context communication never reaches into another context's `Domain/Models` directly — it
-  goes through that context's published `Ports/In` contract, keeping bounded contexts decoupled.
+  goes through that context's published `Ports/Input` contract, keeping bounded contexts decoupled.
 
 ```
 Restoranko/
@@ -62,34 +62,35 @@ Restoranko/
 ```
 Domains/<Ctx>/
   Adapters/
-    In/      driving adapters — Controllers + request/response DTOs
-    Out/     driven adapters — EF repositories, external clients (Twilio, SMTP);
-             each implements an interface from Ports/Out
+    Input/   driving adapters — Controllers + request/response DTOs
+    Output/  driven adapters — EF repositories, external clients (Twilio, SMTP);
+             each implements an interface from Ports/Output. EF configs are named
+             `<Entity>DbConfiguration` (e.g. `RestaurantChainDbConfiguration`).
   Ports/
-    In/      use-case interfaces the domain exposes (implemented by Domain/Services)
-    Out/     interfaces the domain needs from outside (repositories, messaging)
+    Input/   use-case interfaces the domain exposes (implemented by Domain/Services)
+    Output/  interfaces the domain needs from outside (repositories, messaging)
   Domain/
     Models/       entities & value objects — pure, no EF/ASP.NET types
     Exceptions/   domain-specific exceptions
-    Services/     application/domain services: implement Ports/In, depend on Ports/Out,
+    Services/     application/domain services: implement Ports/Input, depend on Ports/Output,
                   orchestrate Models
 ```
-Flow of a request: `Controller (Adapters/In)` → `Ports/In` interface → `Domain/Services`
-implementation → `Ports/Out` interfaces → `Adapters/Out` (EF repo, Twilio, SMTP).
+Flow of a request: `Controller (Adapters/Input)` → `Ports/Input` interface → `Domain/Services`
+implementation → `Ports/Output` interfaces → `Adapters/Output` (EF repo, Twilio, SMTP).
 
 ### Dependency rules (enforced by architecture tests)
 1. `Domain/*` must not reference `Adapters/*`, ASP.NET Core, or EF Core types.
 2. `Ports/*` are interfaces only.
-3. `Adapters/In` depends on `Ports/In`; `Adapters/Out` implements `Ports/Out`.
+3. `Adapters/Input` depends on `Ports/Input`; `Adapters/Output` implements `Ports/Output`.
 4. A domain must not reach into another domain's `Domain` or `Adapters`. Cross-domain needs go
-   through a published `Ports/In` contract or the `Shared` kernel.
+   through a published `Ports/Input` contract or the `Shared` kernel.
 5. `Shared/` has no I/O and no framework dependencies.
 
 ### Pragmatic exceptions
 - **One shared `RestorankoDbContext`** (`Infrastructure/Persistence/`) over a single MySQL
-  database. Each domain's `Adapters/Out` repository uses it; per-domain
-  `IEntityTypeConfiguration<T>` keeps mappings local. Deliberate coupling accepted for a
-  modular monolith on one DB.
+  database. Each domain's `Adapters/Output` repository uses it; per-domain
+  `IEntityTypeConfiguration<T>` (named `<Entity>DbConfiguration`) keeps mappings local.
+  Deliberate coupling accepted for a modular monolith on one DB.
 
 ### Error handling
 Two layers: expected/domain failures are returned as values via `Shared/Result` +
