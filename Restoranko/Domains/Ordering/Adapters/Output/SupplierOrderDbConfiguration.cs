@@ -42,7 +42,7 @@ public sealed class SupplierOrderDbConfiguration : IEntityTypeConfiguration<Supp
             .IsRequired();
 
         builder.HasOne<Order>()
-            .WithMany()
+            .WithMany(o => o.SupplierOrders)
             .HasForeignKey(so => so.OrderId)
             .OnDelete(DeleteBehavior.Cascade);
 

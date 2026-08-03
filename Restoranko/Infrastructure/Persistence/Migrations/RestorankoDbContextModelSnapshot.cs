@@ -602,7 +602,7 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
 
                             b1.HasKey("RestaurantId");
 
-                            b1.ToTable("Restaurants");
+                            b1.ToTable("Restaurants", (string)null);
 
                             b1.WithOwner()
                                 .HasForeignKey("RestaurantId");
@@ -639,7 +639,7 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
 
                             b1.HasKey("RestaurantId");
 
-                            b1.ToTable("Restaurants");
+                            b1.ToTable("Restaurants", (string)null);
 
                             b1.WithOwner()
                                 .HasForeignKey("RestaurantId");
@@ -720,7 +720,7 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
 
                             b1.HasKey("SupplierId");
 
-                            b1.ToTable("Suppliers");
+                            b1.ToTable("Suppliers", (string)null);
 
                             b1.WithOwner()
                                 .HasForeignKey("SupplierId");

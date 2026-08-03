@@ -34,7 +34,7 @@ public sealed class OrderItemDbConfiguration : IEntityTypeConfiguration<OrderIte
             .HasMaxLength(20);
 
         builder.HasOne<SupplierOrder>()
-            .WithMany()
+            .WithMany(so => so.OrderItems)
             .HasForeignKey(oi => oi.SupplierOrderId)
             .OnDelete(DeleteBehavior.Cascade);
 

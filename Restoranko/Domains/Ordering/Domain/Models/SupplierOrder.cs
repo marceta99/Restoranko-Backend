@@ -4,6 +4,8 @@ namespace Restoranko.Domains.Ordering.Domain.Models;
 
 public sealed class SupplierOrder
 {
+    private readonly List<OrderItem> _orderItems = [];
+
     public Guid Id { get; private set; }
     public Guid OrderId { get; private set; }
     public Guid SupplierId { get; private set; }
@@ -14,6 +16,7 @@ public sealed class SupplierOrder
     public Channel Channel { get; private set; }
     public DateTime? SentAt { get; private set; }
     public DateTime CreatedAt { get; private set; }
+    public IReadOnlyCollection<OrderItem> OrderItems => _orderItems.AsReadOnly();
 
     public SupplierOrder(Guid orderId, Guid supplierId, Guid salesRepresentativeId, Channel channel, string? noteToSupplier = null)
     {
