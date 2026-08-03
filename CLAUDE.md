@@ -46,7 +46,7 @@ assembly gives no compile-time dependency rule.
 ```
 Restoranko/
   Program.cs
-  Domains/           one folder per bounded context (Auth, Chains, Restaurants,
+  Domains/           one folder per bounded context (User, Chains, Restaurants,
                      Suppliers, Products, Pricing, Ordering, Messaging, Scheduling)
   Shared/            shared kernel — Result/Error, base types (pure: NO I/O, no framework)
   Infrastructure/    technical cross-cutting concerns
@@ -58,7 +58,7 @@ Restoranko/
 
 > `Shared` = pure kernel (no dependencies). `Infrastructure` = framework/technical plumbing.
 > The grouping folder is `Domains/`; each domain still has an inner `Domain/` layer
-> (`Domains/Auth/Domain/`) — repetitive but unambiguous.
+> (`Domains/User/Domain/`) — repetitive but unambiguous.
 
 ### Anatomy of a domain
 ```
@@ -98,11 +98,11 @@ Two layers: expected/domain failures are returned as values via `Shared/Result` 
 Forbidden/Unexpected) instead of throwing; unexpected failures are actual exceptions, caught
 once centrally by `Infrastructure/Middleware/GlobalExceptionHandlerMiddleware`. Controllers
 translate a failed `Result` to the right HTTP status via `Error.Type` — this mapping lands with
-the first real controller (Auth), not before.
+the first real controller (User domain's login endpoint), not before.
 
 ## Conventions
 
-**Commits**: `[Domain] message`, e.g. `[Auth] Added user roles in jwt token`. Backend commits are
+**Commits**: `[Domain] message`, e.g. `[User] Added user roles in jwt token`. Backend commits are
 small, single-logical-change (easy to review); the client repo (RestorankoClient) allows
 page-sized commits instead.
 
@@ -125,4 +125,9 @@ migrations to compute correctly.
 - EF Core constructor binding only works for scalar properties. An entity with an owned-type
   (value object) property — e.g. `Restaurant.Address` — needs a `private` parameterless
   constructor, or `dotnet ef migrations add` fails with "Cannot bind ... in constructor". An
-  entity with only scalar properties (e.g. `RestaurantChain`) doesn't need one.
+  entity with only scalar properties (e.g. `RestaurantChain`, `User`) doesn't need one.
+- Don't default to `= null!;` on entity properties. It's only needed when a `private` parameterless
+  constructor is required (the owned-type case above) — that constructor leaves properties unset,
+  so the compiler can't prove them non-null and `TreatWarningsAsErrors` turns that into a real
+  build failure (CS8618). An entity whose only constructor is the real one (no parameterless
+  constructor) never needs `= null!;` — the compiler can already prove every property gets set.

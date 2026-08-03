@@ -1,0 +1,13 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Restoranko.Domains.User.Domain.Models;
+
+namespace Restoranko.Domains.User.Adapters.Output;
+
+public sealed class SuperAdminDbConfiguration : IEntityTypeConfiguration<SuperAdmin>
+{
+    public void Configure(EntityTypeBuilder<SuperAdmin> builder)
+    {
+        builder.ToTable("SuperAdmins");
+    }
+}

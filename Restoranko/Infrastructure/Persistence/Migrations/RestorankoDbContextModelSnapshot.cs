@@ -69,6 +69,89 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
                     b.ToTable("Restaurants", (string)null);
                 });
 
+            modelBuilder.Entity("Restoranko.Domains.User.Domain.Models.User", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("varchar(256)");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<int>("TokenVersion")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.ToTable("Users", (string)null);
+
+                    b.UseTptMappingStrategy();
+                });
+
+            modelBuilder.Entity("Restoranko.Domains.User.Domain.Models.Manager", b =>
+                {
+                    b.HasBaseType("Restoranko.Domains.User.Domain.Models.User");
+
+                    b.Property<Guid>("ChainId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("ManagerType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("PhoneNumber")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)");
+
+                    b.HasIndex("ChainId");
+
+                    b.ToTable("Managers", (string)null);
+                });
+
+            modelBuilder.Entity("Restoranko.Domains.User.Domain.Models.RestaurantAdmin", b =>
+                {
+                    b.HasBaseType("Restoranko.Domains.User.Domain.Models.User");
+
+                    b.Property<Guid>("ChainId")
+                        .HasColumnType("char(36)");
+
+                    b.HasIndex("ChainId");
+
+                    b.ToTable("RestaurantAdmins", (string)null);
+                });
+
+            modelBuilder.Entity("Restoranko.Domains.User.Domain.Models.SuperAdmin", b =>
+                {
+                    b.HasBaseType("Restoranko.Domains.User.Domain.Models.User");
+
+                    b.ToTable("SuperAdmins", (string)null);
+                });
+
             modelBuilder.Entity("Restoranko.Domains.Restaurants.Domain.Models.Restaurant", b =>
                 {
                     b.HasOne("Restoranko.Domains.Chains.Domain.Models.RestaurantChain", null)
@@ -155,6 +238,45 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("DeliveryAddress")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Restoranko.Domains.User.Domain.Models.Manager", b =>
+                {
+                    b.HasOne("Restoranko.Domains.Chains.Domain.Models.RestaurantChain", null)
+                        .WithMany()
+                        .HasForeignKey("ChainId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Restoranko.Domains.User.Domain.Models.User", null)
+                        .WithOne()
+                        .HasForeignKey("Restoranko.Domains.User.Domain.Models.Manager", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Restoranko.Domains.User.Domain.Models.RestaurantAdmin", b =>
+                {
+                    b.HasOne("Restoranko.Domains.Chains.Domain.Models.RestaurantChain", null)
+                        .WithMany()
+                        .HasForeignKey("ChainId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Restoranko.Domains.User.Domain.Models.User", null)
+                        .WithOne()
+                        .HasForeignKey("Restoranko.Domains.User.Domain.Models.RestaurantAdmin", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Restoranko.Domains.User.Domain.Models.SuperAdmin", b =>
+                {
+                    b.HasOne("Restoranko.Domains.User.Domain.Models.User", null)
+                        .WithOne()
+                        .HasForeignKey("Restoranko.Domains.User.Domain.Models.SuperAdmin", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 #pragma warning restore 612, 618
