@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Restoranko.Domains.User.Domain.Models;
 using Restoranko.Domains.Chains.Domain.Models;
 using Restoranko.Domains.Restaurants.Domain.Models;
+using Restoranko.Domains.Ordering.Domain.Models;
 using Restoranko.Domains.Pricing.Domain.Models;
 using Restoranko.Domains.Products.Domain.Models;
 using Restoranko.Domains.Suppliers.Domain.Models;
@@ -23,6 +24,7 @@ public sealed class RestorankoDbContext(DbContextOptions<RestorankoDbContext> op
     public DbSet<Product> Products => Set<Product>();
     public DbSet<SupplierProduct> SupplierProducts => Set<SupplierProduct>();
     public DbSet<PriceChange> PriceChanges => Set<PriceChange>();
+    public DbSet<Order> Orders => Set<Order>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

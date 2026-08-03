@@ -45,6 +45,38 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
                     b.ToTable("RestaurantChains", (string)null);
                 });
 
+            modelBuilder.Entity("Restoranko.Domains.Ordering.Domain.Models.Order", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime?>("PlacedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid>("RestaurantId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("RestaurantId");
+
+                    b.ToTable("Orders", (string)null);
+                });
+
             modelBuilder.Entity("Restoranko.Domains.Pricing.Domain.Models.PriceChange", b =>
                 {
                     b.Property<Guid>("Id")
@@ -354,6 +386,21 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
                     b.HasBaseType("Restoranko.Domains.User.Domain.Models.User");
 
                     b.ToTable("SuperAdmins", (string)null);
+                });
+
+            modelBuilder.Entity("Restoranko.Domains.Ordering.Domain.Models.Order", b =>
+                {
+                    b.HasOne("Restoranko.Domains.User.Domain.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Restoranko.Domains.Restaurants.Domain.Models.Restaurant", null)
+                        .WithMany()
+                        .HasForeignKey("RestaurantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Restoranko.Domains.Pricing.Domain.Models.PriceChange", b =>
