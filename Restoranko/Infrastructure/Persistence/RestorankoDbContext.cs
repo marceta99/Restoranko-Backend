@@ -20,6 +20,7 @@ public sealed class RestorankoDbContext(DbContextOptions<RestorankoDbContext> op
     public DbSet<RestaurantSupplierRepresentativeAssignment> RestaurantSupplierRepresentativeAssignments
         => Set<RestaurantSupplierRepresentativeAssignment>();
     public DbSet<Product> Products => Set<Product>();
+    public DbSet<SupplierProduct> SupplierProducts => Set<SupplierProduct>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
