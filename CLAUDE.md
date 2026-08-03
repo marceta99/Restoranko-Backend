@@ -135,10 +135,15 @@ migrations to compute correctly.
   (value object) property — e.g. `Restaurant.Address` — needs a `private` parameterless
   constructor, or `dotnet ef migrations add` fails with "Cannot bind ... in constructor". An
   entity with only scalar properties (e.g. `RestaurantChain`, `User`) doesn't need one.
+- Constructor binding also requires the constructor parameter's type to *exactly* match the
+  property's type — a required `Guid` constructor param feeding a nullable `Guid?` property (e.g.
+  `OrderItem.SupplierProductId`, nullable to support `DeleteBehavior.SetNull`) fails the same way
+  ("Cannot bind ... in constructor") even though the name matches. Same fix: a `private`
+  parameterless constructor.
 - Don't default to `= null!;` on entity properties. It's only needed when a `private` parameterless
-  constructor is required (the owned-type case above) — that constructor leaves properties unset,
-  so the compiler can't prove them non-null and `TreatWarningsAsErrors` turns that into a real
-  build failure (CS8618). An entity whose only constructor is the real one (no parameterless
+  constructor is required (either gotcha above) — that constructor leaves properties unset, so the
+  compiler can't prove them non-null and `TreatWarningsAsErrors` turns that into a real build
+  failure (CS8618). An entity whose only constructor is the real one (no parameterless
   constructor) never needs `= null!;` — the compiler can already prove every property gets set.
 - Never pass the same owned-type (value object) instance to two different properties on one
   entity (e.g. `new Restaurant(chainId, name, address, address)` reusing one `Address` for both
