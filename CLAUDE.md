@@ -122,6 +122,15 @@ migrations to compute correctly.
 ## Known gotchas
 - Railway injects `PORT` at runtime; the Dockerfile entrypoint reads it
   (`--urls http://+:${PORT}`, default 8080 locally) — don't hardcode a port.
+- `Domains/User` collides with the `User` type: any file whose own namespace shares a common
+  ancestor with `Restoranko.Domains.User` — i.e. any file under `Restoranko.Domains.*` (Pricing,
+  Suppliers, Products, ...) — will hit CS0118 ("'User' is a namespace but is used like a type") if
+  it does `using Restoranko.Domains.User.Domain.Models;` and then references the bare `User` type.
+  This is because C#'s unqualified-name lookup walks up through enclosing namespaces, and at the
+  `Restoranko.Domains` level it finds the sibling namespace `Domains.User` as a candidate too. Only
+  files entirely outside `Restoranko.Domains.*` (e.g. `Infrastructure/Persistence`) are unaffected.
+  Fix: alias it — `using UserEntity = Restoranko.Domains.User.Domain.Models.User;` — everywhere a
+  domain other than `User` itself needs to reference the type.
 - EF Core constructor binding only works for scalar properties. An entity with an owned-type
   (value object) property — e.g. `Restaurant.Address` — needs a `private` parameterless
   constructor, or `dotnet ef migrations add` fails with "Cannot bind ... in constructor". An

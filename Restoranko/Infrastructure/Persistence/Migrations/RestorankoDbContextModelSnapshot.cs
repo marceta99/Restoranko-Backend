@@ -45,6 +45,41 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
                     b.ToTable("RestaurantChains", (string)null);
                 });
 
+            modelBuilder.Entity("Restoranko.Domains.Pricing.Domain.Models.PriceChange", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime>("ChangedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<Guid?>("ChangedByUserId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<decimal>("NewPrice")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<decimal?>("OldPrice")
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<Guid>("SupplierProductId")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChangedByUserId");
+
+                    b.HasIndex("SupplierProductId");
+
+                    b.ToTable("PriceChanges", (string)null);
+                });
+
             modelBuilder.Entity("Restoranko.Domains.Products.Domain.Models.Product", b =>
                 {
                     b.Property<Guid>("Id")
@@ -319,6 +354,20 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
                     b.HasBaseType("Restoranko.Domains.User.Domain.Models.User");
 
                     b.ToTable("SuperAdmins", (string)null);
+                });
+
+            modelBuilder.Entity("Restoranko.Domains.Pricing.Domain.Models.PriceChange", b =>
+                {
+                    b.HasOne("Restoranko.Domains.User.Domain.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("ChangedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Restoranko.Domains.Products.Domain.Models.SupplierProduct", null)
+                        .WithMany()
+                        .HasForeignKey("SupplierProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Restoranko.Domains.Products.Domain.Models.Product", b =>
