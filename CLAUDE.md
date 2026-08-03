@@ -38,8 +38,10 @@ assembly gives no compile-time dependency rule.
 - `Domain/Services` holds **domain services** — business logic that doesn't naturally belong to
   one entity (e.g. "which supplier offers are visible right now" spans `Supplier` + ordering
   window + manager category, so it's a domain service, not a method on any single entity).
-- Cross-context communication never reaches into another context's `Domain/Models` directly — it
-  goes through that context's published `Ports/Input` contract, keeping bounded contexts decoupled.
+- Domains **can** reference other domains' `Domain/Models` directly (e.g. `Restaurant.ChainId` is
+  a real EF foreign key to `RestaurantChain`), and a domain's `Domain/Services` can call another
+  domain's services directly. Bounded contexts organize the code, but they don't have to be
+  strictly isolated behind `Ports/Input` — this is one database, one deployable, one team.
 
 ```
 Restoranko/
@@ -82,9 +84,7 @@ implementation → `Ports/Output` interfaces → `Adapters/Output` (EF repo, Twi
 1. `Domain/*` must not reference `Adapters/*`, ASP.NET Core, or EF Core types.
 2. `Ports/*` are interfaces only.
 3. `Adapters/Input` depends on `Ports/Input`; `Adapters/Output` implements `Ports/Output`.
-4. A domain must not reach into another domain's `Domain` or `Adapters`. Cross-domain needs go
-   through a published `Ports/Input` contract or the `Shared` kernel.
-5. `Shared/` has no I/O and no framework dependencies.
+4. `Shared/` has no I/O and no framework dependencies.
 
 ### Pragmatic exceptions
 - **One shared `RestorankoDbContext`** (`Infrastructure/Persistence/`) over a single MySQL
@@ -122,3 +122,7 @@ migrations to compute correctly.
 ## Known gotchas
 - Railway injects `PORT` at runtime; the Dockerfile entrypoint reads it
   (`--urls http://+:${PORT}`, default 8080 locally) — don't hardcode a port.
+- EF Core constructor binding only works for scalar properties. An entity with an owned-type
+  (value object) property — e.g. `Restaurant.Address` — needs a `private` parameterless
+  constructor, or `dotnet ef migrations add` fails with "Cannot bind ... in constructor". An
+  entity with only scalar properties (e.g. `RestaurantChain`) doesn't need one.
