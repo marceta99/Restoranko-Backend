@@ -138,5 +138,13 @@ migrations to compute correctly.
   is an owned entity without any reference to its owner" on `SaveChangesAsync`. Always construct a
   separate instance per property, even with identical values.
 - `dotnet ef migrations add --output-dir` takes whatever path string you give it — a typo (e.g.
-  `Persistance` instead of `Persistence`) silently creates a new, wrongly-named folder alongside
-  the real one instead of erroring. Double-check the path before running it.
+  `Persistance` instead of `Persistence`, or `Migration` instead of `Migrations`) silently creates
+  a new, wrongly-named folder alongside the real one instead of erroring. A folder literally named
+  `Migration` (singular) is especially bad: it collides with the EF Core base class `Migration`
+  that every migration file inherits from, breaking the *entire* build (CS0118 on every migration
+  file, not just the new one), not just that one file. Double-check the path before running it.
+- To undo a wrongly-placed migration, always use `dotnet ef migrations remove` — never just delete
+  the files manually. `migrations remove` also reverts `RestorankoDbContextModelSnapshot.cs` back
+  to its prior state; a manual `rm` leaves the snapshot already updated, so the *next*
+  `migrations add` sees no model diff and silently generates an empty migration (builds fine,
+  applies fine, but the table never actually gets created).
