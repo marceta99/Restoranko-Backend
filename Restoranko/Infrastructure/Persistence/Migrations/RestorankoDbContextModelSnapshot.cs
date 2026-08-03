@@ -45,6 +45,53 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
                     b.ToTable("RestaurantChains", (string)null);
                 });
 
+            modelBuilder.Entity("Restoranko.Domains.Messaging.Domain.Models.OutboundMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("varchar(2000)");
+
+                    b.Property<string>("Channel")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Error")
+                        .HasMaxLength(2000)
+                        .HasColumnType("varchar(2000)");
+
+                    b.Property<string>("ProviderMessageId")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<DateTime?>("SentAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<string>("ToAddress")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("varchar(256)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("OutboundMessages", (string)null);
+
+                    b.UseTptMappingStrategy();
+                });
+
             modelBuilder.Entity("Restoranko.Domains.Ordering.Domain.Models.Order", b =>
                 {
                     b.Property<Guid>("Id")
@@ -434,6 +481,30 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
                     b.UseTptMappingStrategy();
                 });
 
+            modelBuilder.Entity("Restoranko.Domains.Messaging.Domain.Models.OrderMessage", b =>
+                {
+                    b.HasBaseType("Restoranko.Domains.Messaging.Domain.Models.OutboundMessage");
+
+                    b.Property<Guid>("RelatedSupplierOrderId")
+                        .HasColumnType("char(36)");
+
+                    b.HasIndex("RelatedSupplierOrderId");
+
+                    b.ToTable("OrderMessages", (string)null);
+                });
+
+            modelBuilder.Entity("Restoranko.Domains.Messaging.Domain.Models.PriceReminderMessage", b =>
+                {
+                    b.HasBaseType("Restoranko.Domains.Messaging.Domain.Models.OutboundMessage");
+
+                    b.Property<Guid>("RelatedSupplierId")
+                        .HasColumnType("char(36)");
+
+                    b.HasIndex("RelatedSupplierId");
+
+                    b.ToTable("PriceReminderMessages", (string)null);
+                });
+
             modelBuilder.Entity("Restoranko.Domains.User.Domain.Models.Manager", b =>
                 {
                     b.HasBaseType("Restoranko.Domains.User.Domain.Models.User");
@@ -493,7 +564,7 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Restoranko.Domains.Ordering.Domain.Models.OrderItem", b =>
                 {
                     b.HasOne("Restoranko.Domains.Ordering.Domain.Models.SupplierOrder", null)
-                        .WithMany()
+                        .WithMany("OrderItems")
                         .HasForeignKey("SupplierOrderId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -507,7 +578,7 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Restoranko.Domains.Ordering.Domain.Models.SupplierOrder", b =>
                 {
                     b.HasOne("Restoranko.Domains.Ordering.Domain.Models.Order", null)
-                        .WithMany()
+                        .WithMany("SupplierOrders")
                         .HasForeignKey("OrderId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -602,7 +673,7 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
 
                             b1.HasKey("RestaurantId");
 
-                            b1.ToTable("Restaurants", (string)null);
+                            b1.ToTable("Restaurants");
 
                             b1.WithOwner()
                                 .HasForeignKey("RestaurantId");
@@ -639,7 +710,7 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
 
                             b1.HasKey("RestaurantId");
 
-                            b1.ToTable("Restaurants", (string)null);
+                            b1.ToTable("Restaurants");
 
                             b1.WithOwner()
                                 .HasForeignKey("RestaurantId");
@@ -720,13 +791,43 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
 
                             b1.HasKey("SupplierId");
 
-                            b1.ToTable("Suppliers", (string)null);
+                            b1.ToTable("Suppliers");
 
                             b1.WithOwner()
                                 .HasForeignKey("SupplierId");
                         });
 
                     b.Navigation("PriceReminderSchedule")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Restoranko.Domains.Messaging.Domain.Models.OrderMessage", b =>
+                {
+                    b.HasOne("Restoranko.Domains.Messaging.Domain.Models.OutboundMessage", null)
+                        .WithOne()
+                        .HasForeignKey("Restoranko.Domains.Messaging.Domain.Models.OrderMessage", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Restoranko.Domains.Ordering.Domain.Models.SupplierOrder", null)
+                        .WithMany()
+                        .HasForeignKey("RelatedSupplierOrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Restoranko.Domains.Messaging.Domain.Models.PriceReminderMessage", b =>
+                {
+                    b.HasOne("Restoranko.Domains.Messaging.Domain.Models.OutboundMessage", null)
+                        .WithOne()
+                        .HasForeignKey("Restoranko.Domains.Messaging.Domain.Models.PriceReminderMessage", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Restoranko.Domains.Suppliers.Domain.Models.Supplier", null)
+                        .WithMany()
+                        .HasForeignKey("RelatedSupplierId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
@@ -767,6 +868,16 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
                         .HasForeignKey("Restoranko.Domains.User.Domain.Models.SuperAdmin", "Id")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Restoranko.Domains.Ordering.Domain.Models.Order", b =>
+                {
+                    b.Navigation("SupplierOrders");
+                });
+
+            modelBuilder.Entity("Restoranko.Domains.Ordering.Domain.Models.SupplierOrder", b =>
+                {
+                    b.Navigation("OrderItems");
                 });
 #pragma warning restore 612, 618
         }
