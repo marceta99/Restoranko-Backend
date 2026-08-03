@@ -25,6 +25,7 @@ public sealed class RestorankoDbContext(DbContextOptions<RestorankoDbContext> op
     public DbSet<SupplierProduct> SupplierProducts => Set<SupplierProduct>();
     public DbSet<PriceChange> PriceChanges => Set<PriceChange>();
     public DbSet<Order> Orders => Set<Order>();
+    public DbSet<SupplierOrder> SupplierOrders => Set<SupplierOrder>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
