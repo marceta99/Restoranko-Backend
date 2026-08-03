@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Restoranko.Domains.User.Domain.Models;
 using Restoranko.Domains.Chains.Domain.Models;
 using Restoranko.Domains.Restaurants.Domain.Models;
+using Restoranko.Domains.Suppliers.Domain.Models;
 
 namespace Restoranko.Infrastructure.Persistence;
 
@@ -13,6 +14,10 @@ public sealed class RestorankoDbContext(DbContextOptions<RestorankoDbContext> op
     public DbSet<SuperAdmin> SuperAdmins => Set<SuperAdmin>();
     public DbSet<RestaurantAdmin> RestaurantAdmins => Set<RestaurantAdmin>();
     public DbSet<Manager> Managers => Set<Manager>();
+    public DbSet<Supplier> Suppliers => Set<Supplier>();
+    public DbSet<SalesRepresentative> SalesRepresentatives => Set<SalesRepresentative>();
+    public DbSet<RestaurantSupplierRepresentativeAssignment> RestaurantSupplierRepresentativeAssignments
+        => Set<RestaurantSupplierRepresentativeAssignment>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

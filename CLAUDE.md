@@ -131,3 +131,12 @@ migrations to compute correctly.
   so the compiler can't prove them non-null and `TreatWarningsAsErrors` turns that into a real
   build failure (CS8618). An entity whose only constructor is the real one (no parameterless
   constructor) never needs `= null!;` — the compiler can already prove every property gets set.
+- Never pass the same owned-type (value object) instance to two different properties on one
+  entity (e.g. `new Restaurant(chainId, name, address, address)` reusing one `Address` for both
+  `Address` and `DeliveryAddress`). EF Core's owned-entity tracking requires each instance to
+  belong to exactly one owner slot — reusing one throws "Cannot save instance of ... because it
+  is an owned entity without any reference to its owner" on `SaveChangesAsync`. Always construct a
+  separate instance per property, even with identical values.
+- `dotnet ef migrations add --output-dir` takes whatever path string you give it — a typo (e.g.
+  `Persistance` instead of `Persistence`) silently creates a new, wrongly-named folder alongside
+  the real one instead of erroring. Double-check the path before running it.
