@@ -5,14 +5,13 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Restoranko.Domains.Auth.Ports.Output;
 using Restoranko.Infrastructure.Configuration;
+using Restoranko.Shared;
 using UserEntity = Restoranko.Domains.User.Domain.Models.User;
 
 namespace Restoranko.Domains.Auth.Adapters.Output;
 
 public sealed class AuthService(IOptions<TokenSettings> settings) : IAuthService
 {
-    private const string TokenVersionClaimType = "token_version";
-
     private readonly TokenSettings _settings = settings.Value;
 
     public string GenerateAccessToken(UserEntity user)
@@ -22,7 +21,7 @@ public sealed class AuthService(IOptions<TokenSettings> settings) : IAuthService
             new(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new(JwtRegisteredClaimNames.Email, user.Email),
             new(ClaimTypes.Role, user.Role.ToString()),
-            new(TokenVersionClaimType, user.TokenVersion.ToString())
+            new(CustomClaimTypes.TokenVersion, user.TokenVersion.ToString())
         };
 
         var key = Encoding.UTF8.GetBytes(_settings.Secret);
