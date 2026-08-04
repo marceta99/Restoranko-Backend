@@ -10,8 +10,10 @@ public static class DomainServiceCollectionExtensions
     public static IServiceCollection AddDomainServices(this IServiceCollection services, IConfiguration configuration)
     {
         services.Configure<TokenSettings>(configuration.GetSection("Jwt"));
+        services.Configure<EmailSettings>(configuration.GetSection("Email"));
 
         services.AddScoped<ITokenGenerationOutputAdapter, TokenGenerationOutputAdapter>();
+        services.AddScoped<IEmailSendingOutputAdapter, EmailSendingOutputAdapter>();
         services.AddScoped<IAuthService, AuthService>();
 
         return services;
