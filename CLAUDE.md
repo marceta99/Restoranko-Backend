@@ -119,6 +119,12 @@ hand-write a migration file. The command diffs the current model against
 `RestorankoDbContextModelSnapshot.cs`, which must stay machine-generated and in sync for future
 migrations to compute correctly.
 
+**Test naming**: `MethodOrSubject_Should_ExpectedBehavior[_When_Condition]` — e.g.
+`Place_Should_SetStatusToPlaced_When_OrderIsDraft` for a unit test, or
+`Domain_Should_Not_Reference_EntityFrameworkCore` for an architecture test (the `_When_` clause is
+optional — omit it when the rule is an unconditional invariant, not a conditional behavior).
+Applies to both `Restoranko.ArchitectureTests` and any future domain unit test project.
+
 ## Known gotchas
 - Railway injects `PORT` at runtime; the Dockerfile entrypoint reads it
   (`--urls http://+:${PORT}`, default 8080 locally) — don't hardcode a port.
