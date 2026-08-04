@@ -5,4 +5,6 @@ namespace Restoranko.Domains.Auth.Ports.Output;
 public interface IAuthService
 {
     string GenerateAccessToken(UserEntity user);
+    string HashPassword(string password);
+    bool VerifyPassword(string password, string passwordHash);
 }
