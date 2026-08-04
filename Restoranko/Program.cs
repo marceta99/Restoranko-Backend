@@ -7,6 +7,7 @@ builder.Services.AddPersistence(builder.Configuration);
 builder.Services.AddCorsPolicy(builder.Configuration);
 builder.Services.AddDomainServices(builder.Configuration);
 builder.Services.AddJwtAuthentication(builder.Configuration);
+builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
@@ -24,6 +25,8 @@ app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseMiddleware<TokenVersionMiddleware>();
 app.UseAuthorization();
+
+app.MapControllers();
 
 app.MapGet("/health", () => Results.Ok(new { status = "healthy" }))
     .WithName("Health");

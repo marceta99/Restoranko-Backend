@@ -10,7 +10,7 @@ using UserEntity = Restoranko.Domains.User.Domain.Models.User;
 
 namespace Restoranko.Domains.Auth.Adapters.Output;
 
-public sealed class AuthService(IOptions<TokenSettings> settings) : IAuthService
+public sealed class TokenGenerationOutputAdapter(IOptions<TokenSettings> settings) : ITokenGenerationOutputAdapter
 {
     private readonly TokenSettings _settings = settings.Value;
 

@@ -42,12 +42,20 @@ assembly gives no compile-time dependency rule.
   a real EF foreign key to `RestaurantChain`), and a domain's `Domain/Services` can call another
   domain's services directly. Bounded contexts organize the code, but they don't have to be
   strictly isolated behind `Ports/Input` — this is one database, one deployable, one team.
-- **One service per domain.** If a domain would need two clearly distinct technical services
-  (e.g. token generation vs. sending email), that's a signal to split it into two bounded
-  contexts instead of stacking unrelated services under one domain's `Ports/Output`/
-  `Adapters/Output`. Example: `Auth` owns `IAuthService`/`AuthService` (login, tokens, and other
-  auth concerns), kept separate from `User` (user data/profile concerns) even though `Auth`
-  references `User`'s `Domain/Models` directly to build tokens.
+- **One service per domain.** If a domain would need two clearly distinct *business* concerns
+  (e.g. auth vs. sending email), that's a signal to split it into two bounded contexts, not stack
+  unrelated concerns under one domain. Example: `Auth` owns login/tokens, kept separate from
+  `User` (user data/profile concerns) even though `Auth` references `User`'s `Domain/Models`
+  directly to build tokens.
+- This does **not** mean a domain's `Domain/Services` orchestrator can't depend on a
+  `Ports/Output`/`Adapters/Output` adapter that wraps a third-party library — that's normal
+  hexagonal layering, not "two services." Example: `Auth`'s `Domain/Services/AuthService`
+  (the one orchestrator - implements `Login`, will grow with future auth use-cases) depends on
+  `ITokenGenerationOutputAdapter`/`TokenGenerationOutputAdapter` (`Ports/Output`/`Adapters/Output`),
+  which wraps the JWT and BCrypt libraries. The architecture-test rule only forbids `Domain/*`
+  from touching `Microsoft.AspNetCore`, `Microsoft.EntityFrameworkCore`, or `Adapters/*` directly -
+  it says nothing about general third-party libraries, which is exactly what an output adapter is
+  for.
 
 ```
 Restoranko/
@@ -70,7 +78,7 @@ Restoranko/
 ```
 Domains/<Ctx>/
   Adapters/
-    Input/   driving adapters — Controllers + request/response DTOs
+    Input/   driving adapters — Controllers only
     Output/  driven adapters — EF repositories, external clients (Twilio, SMTP);
              each implements an interface from Ports/Output. EF configs are named
              `<Entity>DbConfiguration` (e.g. `RestaurantChainDbConfiguration`).
@@ -82,6 +90,9 @@ Domains/<Ctx>/
     Exceptions/   domain-specific exceptions
     Services/     application/domain services: implement Ports/Input, depend on Ports/Output,
                   orchestrate Models
+  Dtos/      request/response DTOs, as `sealed record`s named `<UseCase>RequestDto`/
+             `<UseCase>ResponseDto` (e.g. `LoginRequestDto`) — a domain-level folder, one
+             file per DTO, not nested under Adapters/Input
 ```
 Flow of a request: `Controller (Adapters/Input)` → `Ports/Input` interface → `Domain/Services`
 implementation → `Ports/Output` interfaces → `Adapters/Output` (EF repo, Twilio, SMTP).
@@ -104,7 +115,7 @@ Two layers: expected/domain failures are returned as values via `Shared/Result` 
 Forbidden/Unexpected) instead of throwing; unexpected failures are actual exceptions, caught
 once centrally by `Infrastructure/Middleware/GlobalExceptionHandlerMiddleware`. Controllers
 translate a failed `Result` to the right HTTP status via `Error.Type` — this mapping lands with
-the first real controller (User domain's login endpoint), not before.
+the first real controller (Auth domain's login endpoint), not before.
 
 ## Conventions
 
