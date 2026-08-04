@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Restoranko.Infrastructure.Persistence;
+using Restoranko.Shared;
 
 namespace Restoranko.Infrastructure.Configuration;
 
@@ -12,6 +13,9 @@ public static class PersistenceServiceCollectionExtensions
 
         services.AddDbContext<RestorankoDbContext>(options =>
             options.UseMySql(connectionString, new MySqlServerVersion(new Version(8, 0, 0))));
+
+        services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         return services;
     }
