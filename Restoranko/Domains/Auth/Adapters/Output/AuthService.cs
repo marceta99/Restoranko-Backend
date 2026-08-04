@@ -1,0 +1,45 @@
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
+using Restoranko.Domains.Auth.Ports.Output;
+using Restoranko.Infrastructure.Configuration;
+using UserEntity = Restoranko.Domains.User.Domain.Models.User;
+
+namespace Restoranko.Domains.Auth.Adapters.Output;
+
+public sealed class AuthService(IOptions<TokenSettings> settings) : IAuthService
+{
+    private const string TokenVersionClaimType = "token_version";
+
+    private readonly TokenSettings _settings = settings.Value;
+
+    public string GenerateAccessToken(UserEntity user)
+    {
+        var claims = new List<Claim>
+        {
+            new(ClaimTypes.NameIdentifier, user.Id.ToString()),
+            new(JwtRegisteredClaimNames.Email, user.Email),
+            new(ClaimTypes.Role, user.Role.ToString()),
+            new(TokenVersionClaimType, user.TokenVersion.ToString())
+        };
+
+        var key = Encoding.UTF8.GetBytes(_settings.Secret);
+
+        var tokenDescriptor = new SecurityTokenDescriptor
+        {
+            Subject = new ClaimsIdentity(claims),
+            Expires = DateTime.UtcNow.AddMinutes(_settings.AccessTokenExpiryMinutes),
+            Issuer = _settings.Issuer,
+            Audience = _settings.Audience,
+            SigningCredentials = new SigningCredentials(
+                new SymmetricSecurityKey(key),
+                SecurityAlgorithms.HmacSha512Signature)
+        };
+
+        var tokenHandler = new JwtSecurityTokenHandler();
+        var token = tokenHandler.CreateToken(tokenDescriptor);
+        return tokenHandler.WriteToken(token);
+    }
+}

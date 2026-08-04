@@ -42,11 +42,17 @@ assembly gives no compile-time dependency rule.
   a real EF foreign key to `RestaurantChain`), and a domain's `Domain/Services` can call another
   domain's services directly. Bounded contexts organize the code, but they don't have to be
   strictly isolated behind `Ports/Input` — this is one database, one deployable, one team.
+- **One service per domain.** If a domain would need two clearly distinct technical services
+  (e.g. token generation vs. sending email), that's a signal to split it into two bounded
+  contexts instead of stacking unrelated services under one domain's `Ports/Output`/
+  `Adapters/Output`. Example: `Auth` owns `IAuthService`/`AuthService` (login, tokens, and other
+  auth concerns), kept separate from `User` (user data/profile concerns) even though `Auth`
+  references `User`'s `Domain/Models` directly to build tokens.
 
 ```
 Restoranko/
   Program.cs
-  Domains/           one folder per bounded context (User, Chains, Restaurants,
+  Domains/           one folder per bounded context (Auth, User, Chains, Restaurants,
                      Suppliers, Products, Pricing, Ordering, Messaging, Scheduling)
   Shared/            shared kernel — Result/Error, base types (pure: NO I/O, no framework)
   Infrastructure/    technical cross-cutting concerns
@@ -112,6 +118,11 @@ page-sized commits instead.
 **Verification**: prefer proving things live (run the app, hit the endpoint, build the Docker
 image and curl it) over trusting that code compiles. Clean up any throwaway test code
 (temporary endpoints, test containers/images) after verifying.
+
+**Domain service registration**: every domain service interface/implementation pair is registered
+in one place — `Infrastructure/Configuration/DomainServiceCollectionExtensions.AddDomainServices()`
+— one `services.AddScoped<IX, X>()` line per service, growing as domains add services. `Program.cs`
+just calls `AddDomainServices(configuration)` once; it never grows a line per new domain service.
 
 **Migrations**: always generate via the EF Core CLI —
 `dotnet ef migrations add <Name> --output-dir Infrastructure/Persistence/Migrations` — never
