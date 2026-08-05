@@ -21,12 +21,12 @@ public sealed class UserController(IUserService userService) : ControllerBase
             return Unauthorized();
         }
 
-        var result = await userService.GetCurrentUser(userId);
-        if (!result.IsSuccess)
+        var currentUser = await userService.GetCurrentUser(userId);
+        if (!currentUser.IsSuccess)
         {
-            return result.Error.ToErrorResponse();
+            return currentUser.Error.ToErrorResponse();
         }
 
-        return Ok(result.Value.ToMeResponseDto());
+        return Ok(currentUser.Value.ToMeResponseDto());
     }
 }

@@ -120,6 +120,14 @@ Domains/<Ctx>/
              returns `IReadOnlyList<ChainListItemResponseDto>` straight from the service, no
              intermediate domain type, no mapper). Don't invent a redundant intermediate value
              type just to keep services "pure" of DTOs.
+             **When a service needs both I/O and real transformation logic for the same DTO,
+             split them**: the service method fetches (repository calls stay in `Domain/Services`
+             - a `Mappers/` extension can't do I/O), then hands the fetched pieces to a `Mappers/`
+             extension that does the pure combining/branching and returns the DTO. Example:
+             `ChainService` fetches a chain's restaurant count and admin, then calls
+             `chain.ToChainListItemResponseDto(admin, restaurantCount)` - which computes
+             `ChainAdminAccountStatus` from `admin.IsProfileActivated` - rather than doing that
+             computation inline in the service.
 ```
 Flow of a request: `Controller (Adapters/Input)` → `Ports/Input` interface → `Domain/Services`
 implementation → `Ports/Output` interfaces → `Adapters/Output` (EF repo, Twilio, SMTP).
@@ -179,6 +187,15 @@ otherwise trip over. Don't restate what the next line already says.
 **Lambda variable names**: always name lambda parameters fully — `u => u.Email == email` is banned,
 write `user => user.Email == email`. Never `u`, `x`, or other single-letter/abbreviated names, no
 matter how short the lambda body is or how "obvious" the type seems.
+
+**`Result`/`Result<T>` variable names**: never name one generically `result` — name it after what
+it represents, e.g. `var chainDetails = await chainService.GetChainDetails(id);`, `var
+currentUser = await userService.GetCurrentUser(userId);`, `var accessToken = await
+authService.Login(...);`. You'll still call `.IsSuccess`/`.Value`/`.Error` on it, but the name at
+the call site should read as "the thing this represents," not "a generic wrapper." Exception:
+fully generic infrastructure code where the type parameter has no fixed business meaning (e.g.
+`UnitOfWork.ExecuteInTransaction<T>`'s internal `result` — `T` could be anything, so there's no
+more specific name available).
 
 **Domain service registration**: every domain service interface/implementation pair is registered
 in one place — `Infrastructure/Configuration/DomainServiceCollectionExtensions.AddDomainServices()`
