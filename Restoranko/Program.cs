@@ -8,6 +8,7 @@ builder.Services.AddCorsPolicy(builder.Configuration);
 builder.Services.AddSettings(builder.Configuration);
 builder.Services.AddDomainServices();
 builder.Services.AddJwtAuthentication(builder.Configuration);
+builder.Services.AddRoleAuthorizationPolicies();
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
