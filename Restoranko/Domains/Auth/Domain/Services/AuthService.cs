@@ -19,10 +19,10 @@ public sealed class AuthService(
 
     public async Task<Result<string>> Login(string email, string password)
     {
-        var user = await userRepository.GetFirstWhere(u => u.Email == email);
+        var user = await userRepository.GetFirstWhere(user => user.Email == email);
         if (user is null || !tokenGenerationOutputAdapter.VerifyPassword(password, user.PasswordHash))
         {
-            return Error.Unauthorized("Auth.InvalidCredentials", "Invalid email or password.");
+            return AuthErrors.InvalidCredentials;
         }
 
         return tokenGenerationOutputAdapter.GenerateAccessToken(user);
@@ -46,13 +46,13 @@ public sealed class AuthService(
         var restaurantUser = await restaurantUserRepository.GetFirstWhere(restaurantUser => restaurantUser.PasswordSetupToken == token);
         if (restaurantUser is null)
         {
-            return Error.NotFound("Auth.InvalidInviteToken", "This invite link is invalid or has already been used.");
+            return AuthErrors.InvalidInviteToken;
         }
 
         var newPasswordHash = tokenGenerationOutputAdapter.HashPassword(newPassword);
         if (!restaurantUser.ActivateProfile(token, newPasswordHash))
         {
-            return Error.Validation("Auth.InviteTokenExpired", "This invite link has expired.");
+            return AuthErrors.InviteTokenExpired;
         }
 
         await restaurantUserRepository.SaveChanges();

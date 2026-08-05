@@ -128,6 +128,19 @@ once centrally by `Infrastructure/Middleware/GlobalExceptionHandlerMiddleware`. 
 translate a failed `Result` to the right HTTP status via `Error.Type` — this mapping lands with
 the first real controller (Auth domain's login endpoint), not before.
 
+**Error codes**: never write a raw code/message string at a call site (mirrors Kumadio's
+`ErrorCodes`/`DomainErrors` split). Each domain that needs custom errors gets two files directly
+under its `Domain/` folder (sibling to `Models/`/`Exceptions/`/`Services/`):
+- `<Domain>ErrorCodes.cs` — flat `public const string` values, `SCREAMING_SNAKE_CASE`
+  (e.g. `AuthErrorCodes.InvalidCredentials = "INVALID_CREDENTIALS"`).
+- `<Domain>Errors.cs` — a static class of ready-made `Error`-returning properties, each pairing a
+  code with its message via the existing `Error.Validation`/`NotFound`/etc. factories
+  (e.g. `AuthErrors.InvalidCredentials => Error.Unauthorized(AuthErrorCodes.InvalidCredentials,
+  "Invalid email or password.")`).
+
+A `Domain/Services` call site then just does `return AuthErrors.InvalidCredentials;` — no strings,
+no factory call, at the call site. Code and message are coupled in exactly one place per error.
+
 ## Conventions
 
 **Commits**: `[Domain] message`, e.g. `[User] Added user roles in jwt token`. Backend commits are
@@ -147,10 +160,15 @@ code genuinely can't speak for itself: a non-obvious edge case, a "why" that isn
 the code alone (e.g. why a check exists, why an order matters), or a gotcha future-you would
 otherwise trip over. Don't restate what the next line already says.
 
+**Lambda variable names**: always name lambda parameters fully — `u => u.Email == email` is banned,
+write `user => user.Email == email`. Never `u`, `x`, or other single-letter/abbreviated names, no
+matter how short the lambda body is or how "obvious" the type seems.
+
 **Domain service registration**: every domain service interface/implementation pair is registered
 in one place — `Infrastructure/Configuration/DomainServiceCollectionExtensions.AddDomainServices()`
 — one `services.AddScoped<IX, X>()` line per service, growing as domains add services. `Program.cs`
-just calls `AddDomainServices(configuration)` once; it never grows a line per new domain service.
+just calls `AddDomainServices()` once (settings/options binding is separate — see
+`SettingsServiceCollectionExtensions.AddSettings()`); it never grows a line per new domain service.
 
 **Migrations**: always generate via the EF Core CLI —
 `dotnet ef migrations add <Name> --output-dir Infrastructure/Persistence/Migrations` — never
