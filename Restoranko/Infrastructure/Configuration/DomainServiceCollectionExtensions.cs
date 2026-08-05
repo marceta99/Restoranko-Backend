@@ -2,6 +2,8 @@ using Restoranko.Domains.Auth.Adapters.Output;
 using Restoranko.Domains.Auth.Domain.Services;
 using Restoranko.Domains.Auth.Ports.Input;
 using Restoranko.Domains.Auth.Ports.Output;
+using Restoranko.Domains.User.Domain.Services;
+using Restoranko.Domains.User.Ports.Input;
 
 namespace Restoranko.Infrastructure.Configuration;
 
@@ -12,6 +14,7 @@ public static class DomainServiceCollectionExtensions
         services.AddScoped<ITokenGenerationOutputAdapter, TokenGenerationOutputAdapter>();
         services.AddScoped<IEmailSendingOutputAdapter, EmailSendingOutputAdapter>();
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IUserService, UserService>();
 
         return services;
     }

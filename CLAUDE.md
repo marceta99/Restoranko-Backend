@@ -107,6 +107,12 @@ Domains/<Ctx>/
   Dtos/      request/response DTOs, as `sealed record`s named `<UseCase>RequestDto`/
              `<UseCase>ResponseDto` (e.g. `LoginRequestDto`) — a domain-level folder, one
              file per DTO, not nested under Adapters/Input
+  Mappers/   mapping logic as extension methods, split by direction into two files:
+             `<Domain>RequestMapperExtensions.cs` (request DTO → domain call/value, e.g.
+             `loginRequestDto.ToLoginArgs()`) and `<Domain>ResponseMapperExtensions.cs`
+             (domain entity → response DTO, e.g. `user.ToMeResponseDto()`) — one extension
+             method per DTO in the relevant file, not one file per DTO. Only add the file for
+             the direction actually needed; don't create an empty placeholder for the other.
 ```
 Flow of a request: `Controller (Adapters/Input)` → `Ports/Input` interface → `Domain/Services`
 implementation → `Ports/Output` interfaces → `Adapters/Output` (EF repo, Twilio, SMTP).
