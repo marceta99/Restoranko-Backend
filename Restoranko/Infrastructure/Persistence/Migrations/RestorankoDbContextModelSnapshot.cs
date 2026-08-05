@@ -505,12 +505,47 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
                     b.ToTable("PriceReminderMessages", (string)null);
                 });
 
-            modelBuilder.Entity("Restoranko.Domains.User.Domain.Models.Manager", b =>
+            modelBuilder.Entity("Restoranko.Domains.User.Domain.Models.RestaurantUser", b =>
                 {
                     b.HasBaseType("Restoranko.Domains.User.Domain.Models.User");
 
                     b.Property<Guid>("ChainId")
                         .HasColumnType("char(36)");
+
+                    b.Property<bool>("IsProfileActivated")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<Guid?>("PasswordSetupToken")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime?>("PasswordSetupTokenExpiresAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasIndex("ChainId");
+
+                    b.HasIndex("PasswordSetupToken")
+                        .IsUnique();
+
+                    b.ToTable("RestaurantUsers", (string)null);
+                });
+
+            modelBuilder.Entity("Restoranko.Domains.User.Domain.Models.SuperAdmin", b =>
+                {
+                    b.HasBaseType("Restoranko.Domains.User.Domain.Models.User");
+
+                    b.ToTable("SuperAdmins", (string)null);
+                });
+
+            modelBuilder.Entity("Restoranko.Domains.User.Domain.Models.RestaurantChainAdmin", b =>
+                {
+                    b.HasBaseType("Restoranko.Domains.User.Domain.Models.RestaurantUser");
+
+                    b.ToTable("RestaurantChainAdmins", (string)null);
+                });
+
+            modelBuilder.Entity("Restoranko.Domains.User.Domain.Models.RestaurantManager", b =>
+                {
+                    b.HasBaseType("Restoranko.Domains.User.Domain.Models.RestaurantUser");
 
                     b.Property<string>("ManagerType")
                         .IsRequired()
@@ -522,28 +557,7 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("varchar(30)");
 
-                    b.HasIndex("ChainId");
-
-                    b.ToTable("Managers", (string)null);
-                });
-
-            modelBuilder.Entity("Restoranko.Domains.User.Domain.Models.RestaurantAdmin", b =>
-                {
-                    b.HasBaseType("Restoranko.Domains.User.Domain.Models.User");
-
-                    b.Property<Guid>("ChainId")
-                        .HasColumnType("char(36)");
-
-                    b.HasIndex("ChainId");
-
-                    b.ToTable("RestaurantAdmins", (string)null);
-                });
-
-            modelBuilder.Entity("Restoranko.Domains.User.Domain.Models.SuperAdmin", b =>
-                {
-                    b.HasBaseType("Restoranko.Domains.User.Domain.Models.User");
-
-                    b.ToTable("SuperAdmins", (string)null);
+                    b.ToTable("RestaurantManagers", (string)null);
                 });
 
             modelBuilder.Entity("Restoranko.Domains.Ordering.Domain.Models.Order", b =>
@@ -831,7 +845,7 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Restoranko.Domains.User.Domain.Models.Manager", b =>
+            modelBuilder.Entity("Restoranko.Domains.User.Domain.Models.RestaurantUser", b =>
                 {
                     b.HasOne("Restoranko.Domains.Chains.Domain.Models.RestaurantChain", null)
                         .WithMany()
@@ -841,22 +855,7 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
 
                     b.HasOne("Restoranko.Domains.User.Domain.Models.User", null)
                         .WithOne()
-                        .HasForeignKey("Restoranko.Domains.User.Domain.Models.Manager", "Id")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("Restoranko.Domains.User.Domain.Models.RestaurantAdmin", b =>
-                {
-                    b.HasOne("Restoranko.Domains.Chains.Domain.Models.RestaurantChain", null)
-                        .WithMany()
-                        .HasForeignKey("ChainId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Restoranko.Domains.User.Domain.Models.User", null)
-                        .WithOne()
-                        .HasForeignKey("Restoranko.Domains.User.Domain.Models.RestaurantAdmin", "Id")
+                        .HasForeignKey("Restoranko.Domains.User.Domain.Models.RestaurantUser", "Id")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -866,6 +865,24 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
                     b.HasOne("Restoranko.Domains.User.Domain.Models.User", null)
                         .WithOne()
                         .HasForeignKey("Restoranko.Domains.User.Domain.Models.SuperAdmin", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Restoranko.Domains.User.Domain.Models.RestaurantChainAdmin", b =>
+                {
+                    b.HasOne("Restoranko.Domains.User.Domain.Models.RestaurantUser", null)
+                        .WithOne()
+                        .HasForeignKey("Restoranko.Domains.User.Domain.Models.RestaurantChainAdmin", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Restoranko.Domains.User.Domain.Models.RestaurantManager", b =>
+                {
+                    b.HasOne("Restoranko.Domains.User.Domain.Models.RestaurantUser", null)
+                        .WithOne()
+                        .HasForeignKey("Restoranko.Domains.User.Domain.Models.RestaurantManager", "Id")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

@@ -16,8 +16,9 @@ public sealed class RestorankoDbContext(DbContextOptions<RestorankoDbContext> op
     public DbSet<Restaurant> Restaurants => Set<Restaurant>();
     public DbSet<User> Users => Set<User>();
     public DbSet<SuperAdmin> SuperAdmins => Set<SuperAdmin>();
-    public DbSet<RestaurantAdmin> RestaurantAdmins => Set<RestaurantAdmin>();
-    public DbSet<Manager> Managers => Set<Manager>();
+    public DbSet<RestaurantUser> RestaurantUsers => Set<RestaurantUser>();
+    public DbSet<RestaurantChainAdmin> RestaurantChainAdmins => Set<RestaurantChainAdmin>();
+    public DbSet<RestaurantManager> RestaurantManagers => Set<RestaurantManager>();
     public DbSet<Supplier> Suppliers => Set<Supplier>();
     public DbSet<SalesRepresentative> SalesRepresentatives => Set<SalesRepresentative>();
     public DbSet<RestaurantSupplierRepresentativeAssignment> RestaurantSupplierRepresentativeAssignments

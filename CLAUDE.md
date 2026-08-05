@@ -35,9 +35,20 @@ assembly gives no compile-time dependency rule.
 - Each bounded context has one or more **aggregate roots** — the entity that owns invariants and
   is the only entry point for changes to its cluster (e.g. `Order` is the aggregate root over its
   `SupplierOrder`/`OrderItem` children; nothing mutates an `OrderItem` except through `Order`).
-- `Domain/Services` holds **domain services** — business logic that doesn't naturally belong to
-  one entity (e.g. "which supplier offers are visible right now" spans `Supplier` + ordering
-  window + manager category, so it's a domain service, not a method on any single entity).
+- **Push logic into the models, as much as possible.** A model method should own any invariant or
+  rule that only needs the object's *own* state (validation, state transitions, calculations) -
+  e.g. `RestaurantUser.ActivateProfile(token, hash)` validates the token itself rather than
+  trusting the caller. `Domain/Services` exists for what a model genuinely can't do alone:
+  fetching/coordinating across repositories, calling other domains' services, sequencing steps -
+  a thin orchestrator, not a second home for business rules. The question to ask: "does this only
+  need data the object already holds?" → put it on the model. "Does this need to fetch, check
+  against other data, or call out?" → that's orchestration, stays in the service. Example: "which
+  supplier offers are visible right now" spans `Supplier` + ordering window + manager category and
+  needs querying, so it's a domain service, not a method on one entity.
+- Because of the above, **unit tests target `Domain/Models` almost exclusively** - a model has no
+  I/O, so its rules are testable with zero mocking. `Domain/Services` being a thin orchestrator
+  usually doesn't need its own unit tests; if it gets tested at all, that's through
+  integration/endpoint tests instead.
 - Domains **can** reference other domains' `Domain/Models` directly (e.g. `Restaurant.ChainId` is
   a real EF foreign key to `RestaurantChain`), and a domain's `Domain/Services` can call another
   domain's services directly. Bounded contexts organize the code, but they don't have to be
@@ -129,6 +140,12 @@ page-sized commits instead.
 **Verification**: prefer proving things live (run the app, hit the endpoint, build the Docker
 image and curl it) over trusting that code compiles. Clean up any throwaway test code
 (temporary endpoints, test containers/images) after verifying.
+
+**Comments**: write code that's self-explanatory by default — clear names, small focused
+methods — rather than leaning on comments to explain what it does. Only add a comment when the
+code genuinely can't speak for itself: a non-obvious edge case, a "why" that isn't visible from
+the code alone (e.g. why a check exists, why an order matters), or a gotcha future-you would
+otherwise trip over. Don't restate what the next line already says.
 
 **Domain service registration**: every domain service interface/implementation pair is registered
 in one place — `Infrastructure/Configuration/DomainServiceCollectionExtensions.AddDomainServices()`

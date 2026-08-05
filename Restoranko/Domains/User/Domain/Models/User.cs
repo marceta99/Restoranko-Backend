@@ -20,4 +20,9 @@ public abstract class User
         TokenVersion = 1;
         CreatedAt = DateTime.UtcNow;
     }
+
+    protected void SetPasswordHash(string passwordHash)
+    {
+        PasswordHash = passwordHash;
+    }
 }
