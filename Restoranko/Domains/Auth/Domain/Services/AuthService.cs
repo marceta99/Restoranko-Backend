@@ -40,4 +40,23 @@ public sealed class AuthService(
 
         return await emailSendingOutputAdapter.SendAsync(user.Email, organizationName, subject, body);
     }
+
+    public async Task<Result<string>> ActivateProfile(Guid token, string newPassword)
+    {
+        var restaurantUser = await restaurantUserRepository.GetFirstWhere(restaurantUser => restaurantUser.PasswordSetupToken == token);
+        if (restaurantUser is null)
+        {
+            return Error.NotFound("Auth.InvalidInviteToken", "This invite link is invalid or has already been used.");
+        }
+
+        var newPasswordHash = tokenGenerationOutputAdapter.HashPassword(newPassword);
+        if (!restaurantUser.ActivateProfile(token, newPasswordHash))
+        {
+            return Error.Validation("Auth.InviteTokenExpired", "This invite link has expired.");
+        }
+
+        await restaurantUserRepository.SaveChanges();
+
+        return tokenGenerationOutputAdapter.GenerateAccessToken(restaurantUser);
+    }
 }

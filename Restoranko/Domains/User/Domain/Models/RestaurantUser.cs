@@ -34,6 +34,7 @@ public abstract class RestaurantUser : User
         IsProfileActivated = true;
         PasswordSetupToken = null;
         PasswordSetupTokenExpiresAt = null;
+
         return true;
     }
 }
