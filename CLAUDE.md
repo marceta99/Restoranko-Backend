@@ -78,6 +78,9 @@ Restoranko/
     Persistence/     RestorankoDbContext, EF conventions, Migrations/
     Configuration/   DI registration extensions + Settings (options)
     Middleware/      global exception handler, request logging
+    Web/             ASP.NET Core-specific helpers shared across controllers (e.g.
+                     ErrorExtensions.ToErrorResponse) - things that need Microsoft.AspNetCore
+                     and so can't live in Shared/, but aren't domain-specific either
     (future)         Metrics/ · Analytics/ · ...
 ```
 

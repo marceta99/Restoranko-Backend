@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Restoranko.Domains.Auth.Dtos;
 using Restoranko.Domains.Auth.Ports.Input;
-using Restoranko.Shared;
+using Restoranko.Infrastructure.Web;
 
 namespace Restoranko.Domains.Auth.Adapters.Input;
 
@@ -14,16 +14,18 @@ public sealed class AuthController(IAuthService authService) : ControllerBase
     {
         var result = await authService.Login(request.Email, request.Password);
 
-        if (result.IsSuccess)
-        {
-            return Ok(new LoginResponseDto(result.Value));
-        }
+        return result.IsSuccess
+            ? Ok(new LoginResponseDto(result.Value))
+            : result.Error.ToErrorResponse();
+    }
 
-        return result.Error.Type switch
-        {
-            ErrorType.Validation => BadRequest(new { result.Error.Code, result.Error.Message }),
-            ErrorType.Unauthorized => Unauthorized(new { result.Error.Code, result.Error.Message }),
-            _ => StatusCode(StatusCodes.Status500InternalServerError, new { result.Error.Code, result.Error.Message })
-        };
+    [HttpPost("activate-profile")]
+    public async Task<IActionResult> ActivateProfile(ActivateProfileRequestDto request)
+    {
+        var result = await authService.ActivateProfile(request.Token, request.NewPassword);
+
+        return result.IsSuccess
+            ? Ok(new ActivateProfileResponseDto(result.Value))
+            : result.Error.ToErrorResponse();
     }
 }
