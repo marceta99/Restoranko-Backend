@@ -1,5 +1,6 @@
 using Restoranko.Domains.Chains.Domain.Models;
 using Restoranko.Domains.Chains.Dtos;
+using Restoranko.Domains.Chains.Mappers;
 using Restoranko.Domains.Chains.Ports.Input;
 using Restoranko.Domains.Restaurants.Domain.Models;
 using Restoranko.Domains.User.Domain.Models;
@@ -19,16 +20,28 @@ public sealed class ChainService(
         var result = new List<ChainListItemResponseDto>();
         foreach (var chain in chains)
         {
-            var restaurantCount = (await restaurantRepository.GetAllWhere(restaurant => restaurant.ChainId == chain.Id)).Count;
-            var admin = await chainAdminRepository.GetFirstWhere(chainAdmin => chainAdmin.ChainId == chain.Id);
-            var adminAccountStatus = admin is { IsProfileActivated: true }
-                ? ChainAdminAccountStatus.Active
-                : ChainAdminAccountStatus.Pending;
-
-            result.Add(new ChainListItemResponseDto(
-                chain.Id, chain.Name, chain.LogoUrl, admin?.Email ?? string.Empty, adminAccountStatus, restaurantCount));
+            result.Add(await BuildChainListItemResponseDto(chain));
         }
 
         return result;
+    }
+
+    public async Task<Result<ChainListItemResponseDto>> GetChainDetails(Guid chainId)
+    {
+        var chain = await chainRepository.GetById(chainId);
+        if (chain is null)
+        {
+            return ChainErrors.ChainNotFound;
+        }
+
+        return await BuildChainListItemResponseDto(chain);
+    }
+
+    private async Task<ChainListItemResponseDto> BuildChainListItemResponseDto(RestaurantChain chain)
+    {
+        var restaurantCount = (await restaurantRepository.GetAllWhere(restaurant => restaurant.ChainId == chain.Id)).Count;
+        var admin = await chainAdminRepository.GetFirstWhere(chainAdmin => chainAdmin.ChainId == chain.Id);
+
+        return chain.ToChainListItemResponseDto(admin, restaurantCount);
     }
 }

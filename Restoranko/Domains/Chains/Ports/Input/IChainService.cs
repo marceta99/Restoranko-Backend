@@ -1,8 +1,11 @@
 using Restoranko.Domains.Chains.Dtos;
+using Restoranko.Shared;
 
 namespace Restoranko.Domains.Chains.Ports.Input;
 
 public interface IChainService
 {
     Task<IReadOnlyList<ChainListItemResponseDto>> ListChains();
+
+    Task<Result<ChainListItemResponseDto>> GetChainDetails(Guid chainId);
 }

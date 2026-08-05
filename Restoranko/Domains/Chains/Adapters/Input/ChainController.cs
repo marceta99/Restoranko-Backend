@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Restoranko.Domains.Chains.Ports.Input;
 using Restoranko.Domains.User.Domain.Models;
+using Restoranko.Infrastructure.Web;
 
 namespace Restoranko.Domains.Chains.Adapters.Input;
 
@@ -16,5 +17,15 @@ public sealed class ChainController(IChainService chainService) : ControllerBase
         var chains = await chainService.ListChains();
 
         return Ok(chains);
+    }
+
+    [HttpGet("{id:guid}")]
+    public async Task<IActionResult> GetChainDetails(Guid id)
+    {
+        var chainDetails = await chainService.GetChainDetails(id);
+
+        return chainDetails.IsSuccess
+            ? Ok(chainDetails.Value)
+            : chainDetails.Error.ToErrorResponse();
     }
 }
