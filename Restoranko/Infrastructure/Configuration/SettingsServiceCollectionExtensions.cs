@@ -1,0 +1,13 @@
+namespace Restoranko.Infrastructure.Configuration;
+
+public static class SettingsServiceCollectionExtensions
+{
+    public static IServiceCollection AddSettings(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.Configure<TokenSettings>(configuration.GetSection("Jwt"));
+        services.Configure<EmailSettings>(configuration.GetSection("Email"));
+        services.Configure<ClientSettings>(configuration.GetSection("Client"));
+
+        return services;
+    }
+}

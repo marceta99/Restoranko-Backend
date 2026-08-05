@@ -5,7 +5,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddPersistence(builder.Configuration);
 builder.Services.AddCorsPolicy(builder.Configuration);
-builder.Services.AddDomainServices(builder.Configuration);
+builder.Services.AddSettings(builder.Configuration);
+builder.Services.AddDomainServices();
 builder.Services.AddJwtAuthentication(builder.Configuration);
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();

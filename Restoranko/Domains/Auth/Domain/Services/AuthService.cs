@@ -1,5 +1,8 @@
+using Microsoft.Extensions.Options;
 using Restoranko.Domains.Auth.Ports.Input;
 using Restoranko.Domains.Auth.Ports.Output;
+using Restoranko.Domains.User.Domain.Models;
+using Restoranko.Infrastructure.Configuration;
 using Restoranko.Shared;
 using UserEntity = Restoranko.Domains.User.Domain.Models.User;
 
@@ -7,8 +10,13 @@ namespace Restoranko.Domains.Auth.Domain.Services;
 
 public sealed class AuthService(
     IRepository<UserEntity> userRepository,
-    ITokenGenerationOutputAdapter tokenGenerationOutputAdapter) : IAuthService
+    IRepository<RestaurantUser> restaurantUserRepository,
+    ITokenGenerationOutputAdapter tokenGenerationOutputAdapter,
+    IEmailSendingOutputAdapter emailSendingOutputAdapter,
+    IOptions<ClientSettings> clientSettings) : IAuthService
 {
+    private readonly ClientSettings _clientSettings = clientSettings.Value;
+
     public async Task<Result<string>> Login(string email, string password)
     {
         var user = await userRepository.GetFirstWhere(u => u.Email == email);
@@ -18,5 +26,18 @@ public sealed class AuthService(
         }
 
         return tokenGenerationOutputAdapter.GenerateAccessToken(user);
+    }
+
+    public async Task<Result> InviteUser(RestaurantUser user, string organizationName)
+    {
+        user.GeneratePasswordSetupToken();
+        await restaurantUserRepository.SaveChanges();
+
+        var setPasswordUrl = $"{_clientSettings.BaseUrl}/activate-account?token={user.PasswordSetupToken}";
+        var subject = $"You've been invited to {organizationName} on Restoranko";
+        var body = $"<p>You've been invited to join {organizationName} on Restoranko.</p>" +
+                   $"<p><a href=\"{setPasswordUrl}\">Set your password to activate your account</a></p>";
+
+        return await emailSendingOutputAdapter.SendAsync(user.Email, organizationName, subject, body);
     }
 }
