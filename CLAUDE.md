@@ -113,6 +113,13 @@ Domains/<Ctx>/
              (domain entity → response DTO, e.g. `user.ToMeResponseDto()`) — one extension
              method per DTO in the relevant file, not one file per DTO. Only add the file for
              the direction actually needed; don't create an empty placeholder for the other.
+             **Only add a Mapper when there's real transformation logic** (e.g. branching per
+             entity subtype, like `ToMeResponseDto`). We're not doing strict Clean Architecture —
+             `Domain/Services` may construct and return a `Dtos/` type directly when its natural
+             result already matches the response shape 1:1 (e.g. `ChainService.ListChains()`
+             returns `IReadOnlyList<ChainListItemResponseDto>` straight from the service, no
+             intermediate domain type, no mapper). Don't invent a redundant intermediate value
+             type just to keep services "pure" of DTOs.
 ```
 Flow of a request: `Controller (Adapters/Input)` → `Ports/Input` interface → `Domain/Services`
 implementation → `Ports/Output` interfaces → `Adapters/Output` (EF repo, Twilio, SMTP).
