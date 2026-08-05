@@ -59,4 +59,9 @@ public sealed class AuthService(
 
         return tokenGenerationOutputAdapter.GenerateAccessToken(restaurantUser);
     }
+
+    public string GeneratePlaceholderPasswordHash()
+    {
+        return tokenGenerationOutputAdapter.HashPassword(Guid.NewGuid().ToString());
+    }
 }

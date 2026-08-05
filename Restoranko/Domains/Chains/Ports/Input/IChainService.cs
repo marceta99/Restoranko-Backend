@@ -8,4 +8,6 @@ public interface IChainService
     Task<IReadOnlyList<ChainListItemResponseDto>> ListChains();
 
     Task<Result<ChainListItemResponseDto>> GetChainDetails(Guid chainId);
+
+    Task<Result<ChainListItemResponseDto>> CreateChain(string name, string? logoUrl, string adminEmail);
 }

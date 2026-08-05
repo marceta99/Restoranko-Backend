@@ -3,4 +3,5 @@ namespace Restoranko.Domains.Chains.Domain;
 public static class ChainErrorCodes
 {
     public const string ChainNotFound = "CHAIN_NOT_FOUND";
+    public const string AdminEmailAlreadyExists = "ADMIN_EMAIL_ALREADY_EXISTS";
 }

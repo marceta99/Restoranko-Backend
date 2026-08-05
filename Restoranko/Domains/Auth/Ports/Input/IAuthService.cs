@@ -10,4 +10,6 @@ public interface IAuthService
     Task<Result> InviteUser(RestaurantUser user, string organizationName);
 
     Task<Result<string>> ActivateProfile(Guid token, string newPassword);
+
+    string GeneratePlaceholderPasswordHash();
 }

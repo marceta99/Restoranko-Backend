@@ -6,4 +6,7 @@ public static class ChainErrors
 {
     public static Error ChainNotFound =>
         Error.NotFound(ChainErrorCodes.ChainNotFound, "Chain not found.");
+
+    public static Error AdminEmailAlreadyExists =>
+        Error.Conflict(ChainErrorCodes.AdminEmailAlreadyExists, "A user with that email already exists.");
 }
