@@ -113,6 +113,20 @@ public sealed class ChainService(
         return await authService.InviteUser(admin, chain.Name);
     }
 
+    public async Task<Result> DeleteChain(Guid chainId)
+    {
+        var chain = await chainRepository.GetById(chainId);
+        if (chain is null)
+        {
+            return ChainErrors.ChainNotFound;
+        }
+
+        chainRepository.Remove(chain);
+        await chainRepository.SaveChanges();
+
+        return Result.Success();
+    }
+
     private async Task<ChainListItemResponseDto> BuildChainListItemResponseDto(RestaurantChain chain)
     {
         var restaurantCount = (await restaurantRepository.GetAllWhere(restaurant => restaurant.ChainId == chain.Id)).Count;

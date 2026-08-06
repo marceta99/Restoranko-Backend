@@ -53,4 +53,14 @@ public sealed class ChainController(IChainService chainService) : ControllerBase
             ? NoContent()
             : resendResult.Error.ToErrorResponse();
     }
+
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> DeleteChain(Guid id)
+    {
+        var deleteResult = await chainService.DeleteChain(id);
+
+        return deleteResult.IsSuccess
+            ? NoContent()
+            : deleteResult.Error.ToErrorResponse();
+    }
 }
