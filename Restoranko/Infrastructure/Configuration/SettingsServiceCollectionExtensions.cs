@@ -7,6 +7,7 @@ public static class SettingsServiceCollectionExtensions
         services.Configure<TokenSettings>(configuration.GetSection("Jwt"));
         services.Configure<EmailSettings>(configuration.GetSection("Email"));
         services.Configure<ClientSettings>(configuration.GetSection("Client"));
+        services.Configure<CloudinarySettings>(configuration.GetSection("Cloudinary"));
 
         return services;
     }
