@@ -81,12 +81,36 @@ Restoranko/
     Web/             ASP.NET Core-specific helpers shared across controllers (e.g.
                      ErrorExtensions.ToErrorResponse) - things that need Microsoft.AspNetCore
                      and so can't live in Shared/, but aren't domain-specific either
+    Domains/         infrastructure domains — see "Infrastructure Domains" below
     (future)         Metrics/ · Analytics/ · ...
 ```
 
 > `Shared` = pure kernel (no dependencies). `Infrastructure` = framework/technical plumbing.
 > The grouping folder is `Domains/`; each domain still has an inner `Domain/` layer
 > (`Domains/User/Domain/`) — repetitive but unambiguous.
+
+### Infrastructure Domains
+A third-party integration used by **more than one bounded context** (or likely to be) doesn't
+belong under `Domains/<BusinessCtx>/` — it lives under `Infrastructure/Domains/<Provider>/`
+instead. Example: image upload (Cloudinary) is needed by Chains today and will be needed by other
+domains later (restaurant/product photos, etc.) — it's a platform-wide technical capability, not a
+Chains concern.
+
+Infrastructure domains **do not** follow the hexagonal Ports/Adapters/Domain split — that's
+overkill when the whole "domain" already *is* an adapter around one external SDK. Instead, each
+gets a flat folder `Infrastructure/Domains/<Provider>/` containing:
+- an interface named after the **capability**, not the provider (e.g. `IStorageService`, not
+  `ICloudinaryService`) — this is what makes swapping providers later cheap: moving off Cloudinary
+  means adding a new implementation of `IStorageService`, not touching every caller
+- an implementation named after the **current provider** (e.g. `CloudinaryService`)
+- its own small error catalog if it needs one (e.g. `StorageErrorCodes`/`StorageErrors`), same
+  convention as business-domain error catalogs
+
+Registered via their own `AddInfrastructureDomains()` extension — separate from
+`AddDomainServices()`, which is for business-domain services only.
+
+`Infrastructure/Domains/Cloudinary/` (`IStorageService`/`CloudinaryService`) is the first
+infrastructure domain.
 
 ### Anatomy of a domain
 ```
@@ -202,6 +226,9 @@ in one place — `Infrastructure/Configuration/DomainServiceCollectionExtensions
 — one `services.AddScoped<IX, X>()` line per service, growing as domains add services. `Program.cs`
 just calls `AddDomainServices()` once (settings/options binding is separate — see
 `SettingsServiceCollectionExtensions.AddSettings()`); it never grows a line per new domain service.
+Infrastructure domains (see "Infrastructure Domains" above) register the same way, but through
+their own `InfrastructureDomainServiceCollectionExtensions.AddInfrastructureDomains()` — kept
+separate since they're a different kind of thing from business-domain services.
 
 **Migrations**: always generate via the EF Core CLI —
 `dotnet ef migrations add <Name> --output-dir Infrastructure/Persistence/Migrations` — never
