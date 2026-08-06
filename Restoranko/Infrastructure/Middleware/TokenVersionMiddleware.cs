@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Restoranko.Domains.User.Domain.Models;
+using Restoranko.Infrastructure.Persistence;
 using Restoranko.Shared;
 
 namespace Restoranko.Infrastructure.Middleware;

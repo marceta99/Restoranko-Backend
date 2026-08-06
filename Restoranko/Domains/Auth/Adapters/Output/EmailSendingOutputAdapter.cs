@@ -3,7 +3,7 @@ using System.Net.Mail;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Restoranko.Domains.Auth.Ports.Output;
-using Restoranko.Infrastructure.Configuration;
+using Restoranko.Infrastructure.Settings;
 using Restoranko.Shared;
 
 namespace Restoranko.Domains.Auth.Adapters.Output;

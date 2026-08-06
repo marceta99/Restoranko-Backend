@@ -4,7 +4,7 @@ using System.Text;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Restoranko.Domains.Auth.Ports.Output;
-using Restoranko.Infrastructure.Configuration;
+using Restoranko.Infrastructure.Settings;
 using Restoranko.Shared;
 using UserEntity = Restoranko.Domains.User.Domain.Models.User;
 

@@ -1,4 +1,4 @@
-using Restoranko.Infrastructure.Configuration;
+using Restoranko.Infrastructure.DIExtensions;
 using Restoranko.Infrastructure.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);

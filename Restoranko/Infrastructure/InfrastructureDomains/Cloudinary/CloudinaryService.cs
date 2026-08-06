@@ -2,10 +2,10 @@ using System.Net;
 using CloudinaryDotNet;
 using CloudinaryDotNet.Actions;
 using Microsoft.Extensions.Options;
-using Restoranko.Infrastructure.Configuration;
+using Restoranko.Infrastructure.Settings;
 using Restoranko.Shared;
 
-namespace Restoranko.Infrastructure.Domains.Cloudinary;
+namespace Restoranko.Infrastructure.InfrastructureDomains.Cloudinary;
 
 public sealed class CloudinaryService : IStorageService
 {

@@ -2,7 +2,8 @@ using Microsoft.Extensions.Options;
 using Restoranko.Domains.Auth.Ports.Input;
 using Restoranko.Domains.Auth.Ports.Output;
 using Restoranko.Domains.User.Domain.Models;
-using Restoranko.Infrastructure.Configuration;
+using Restoranko.Infrastructure.Persistence;
+using Restoranko.Infrastructure.Settings;
 using Restoranko.Shared;
 using UserEntity = Restoranko.Domains.User.Domain.Models.User;
 

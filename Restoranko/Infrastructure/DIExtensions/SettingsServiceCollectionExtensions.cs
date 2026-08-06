@@ -1,4 +1,6 @@
-namespace Restoranko.Infrastructure.Configuration;
+using Restoranko.Infrastructure.Settings;
+
+namespace Restoranko.Infrastructure.DIExtensions;
 
 public static class SettingsServiceCollectionExtensions
 {

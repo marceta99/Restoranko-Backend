@@ -1,6 +1,6 @@
 using Restoranko.Shared;
 
-namespace Restoranko.Infrastructure.Domains.Cloudinary;
+namespace Restoranko.Infrastructure.InfrastructureDomains.Cloudinary;
 
 public interface IStorageService
 {

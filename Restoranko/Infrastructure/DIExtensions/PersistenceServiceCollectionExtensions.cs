@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Restoranko.Infrastructure.Persistence;
 using Restoranko.Shared;
 
-namespace Restoranko.Infrastructure.Configuration;
+namespace Restoranko.Infrastructure.DIExtensions;
 
 public static class PersistenceServiceCollectionExtensions
 {

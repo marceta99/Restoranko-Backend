@@ -1,6 +1,6 @@
 using Restoranko.Domains.User.Domain.Models;
 
-namespace Restoranko.Infrastructure.Configuration;
+namespace Restoranko.Infrastructure.DIExtensions;
 
 public static class AuthorizationServiceCollectionExtensions
 {

@@ -5,6 +5,7 @@ using Restoranko.Domains.Chains.Mappers;
 using Restoranko.Domains.Chains.Ports.Input;
 using Restoranko.Domains.Restaurants.Domain.Models;
 using Restoranko.Domains.User.Domain.Models;
+using Restoranko.Infrastructure.Persistence;
 using Restoranko.Shared;
 using UserEntity = Restoranko.Domains.User.Domain.Models.User;
 

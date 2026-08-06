@@ -1,4 +1,5 @@
 using Restoranko.Domains.User.Ports.Input;
+using Restoranko.Infrastructure.Persistence;
 using Restoranko.Shared;
 using UserEntity = Restoranko.Domains.User.Domain.Models.User;
 

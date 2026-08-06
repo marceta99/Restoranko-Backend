@@ -1,6 +1,5 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
-using Restoranko.Shared;
 
 namespace Restoranko.Infrastructure.Persistence;
 

@@ -1,6 +1,6 @@
 using System.Linq.Expressions;
 
-namespace Restoranko.Shared;
+namespace Restoranko.Infrastructure.Persistence;
 
 public interface IRepository<T> where T : class
 {

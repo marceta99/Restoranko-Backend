@@ -1,4 +1,4 @@
-namespace Restoranko.Infrastructure.Configuration;
+namespace Restoranko.Infrastructure.Settings;
 
 public sealed class CloudinarySettings
 {

@@ -2,7 +2,7 @@ using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 
-namespace Restoranko.Infrastructure.Configuration;
+namespace Restoranko.Infrastructure.DIExtensions;
 
 public static class AuthenticationServiceCollectionExtensions
 {

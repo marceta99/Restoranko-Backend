@@ -7,7 +7,7 @@ using Restoranko.Domains.Chains.Ports.Input;
 using Restoranko.Domains.User.Domain.Services;
 using Restoranko.Domains.User.Ports.Input;
 
-namespace Restoranko.Infrastructure.Configuration;
+namespace Restoranko.Infrastructure.DIExtensions;
 
 public static class DomainServiceCollectionExtensions
 {

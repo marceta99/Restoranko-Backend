@@ -1,4 +1,6 @@
-namespace Restoranko.Shared;
+using Restoranko.Shared;
+
+namespace Restoranko.Infrastructure.Persistence;
 
 public interface IUnitOfWork : IDisposable
 {

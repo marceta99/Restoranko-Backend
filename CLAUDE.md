@@ -75,13 +75,19 @@ Restoranko/
                      Suppliers, Products, Pricing, Ordering, Messaging, Scheduling)
   Shared/            shared kernel — Result/Error, base types (pure: NO I/O, no framework)
   Infrastructure/    technical cross-cutting concerns
-    Persistence/     RestorankoDbContext, EF conventions, Migrations/
-    Configuration/   DI registration extensions + Settings (options)
+    Persistence/     RestorankoDbContext, EF conventions, Migrations/, IRepository<T>/
+                     Repository<T>, IUnitOfWork/UnitOfWork - interface + implementation
+                     co-located here (not in Shared/), since they're EF-shaped by nature
+    DIExtensions/    DI registration extensions (AddSettings, AddDomainServices,
+                     AddInfrastructureDomains, etc.)
+    Settings/        options classes only (TokenSettings, EmailSettings, ClientSettings,
+                     CloudinarySettings, ...) - separate from DIExtensions/ so "the DI
+                     registration code" and "the options shapes" don't mix in one folder
     Middleware/      global exception handler, request logging
     Web/             ASP.NET Core-specific helpers shared across controllers (e.g.
                      ErrorExtensions.ToErrorResponse) - things that need Microsoft.AspNetCore
                      and so can't live in Shared/, but aren't domain-specific either
-    Domains/         infrastructure domains — see "Infrastructure Domains" below
+    InfrastructureDomains/  infrastructure domains — see "Infrastructure Domains" below
     (future)         Metrics/ · Analytics/ · ...
 ```
 
@@ -91,14 +97,14 @@ Restoranko/
 
 ### Infrastructure Domains
 A third-party integration used by **more than one bounded context** (or likely to be) doesn't
-belong under `Domains/<BusinessCtx>/` — it lives under `Infrastructure/Domains/<Provider>/`
+belong under `Domains/<BusinessCtx>/` — it lives under `Infrastructure/InfrastructureDomains/<Provider>/`
 instead. Example: image upload (Cloudinary) is needed by Chains today and will be needed by other
 domains later (restaurant/product photos, etc.) — it's a platform-wide technical capability, not a
 Chains concern.
 
 Infrastructure domains **do not** follow the hexagonal Ports/Adapters/Domain split — that's
 overkill when the whole "domain" already *is* an adapter around one external SDK. Instead, each
-gets a flat folder `Infrastructure/Domains/<Provider>/` containing:
+gets a flat folder `Infrastructure/InfrastructureDomains/<Provider>/` containing:
 - an interface named after the **capability**, not the provider (e.g. `IStorageService`, not
   `ICloudinaryService`) — this is what makes swapping providers later cheap: moving off Cloudinary
   means adding a new implementation of `IStorageService`, not touching every caller
@@ -109,8 +115,8 @@ gets a flat folder `Infrastructure/Domains/<Provider>/` containing:
 Registered via their own `AddInfrastructureDomains()` extension — separate from
 `AddDomainServices()`, which is for business-domain services only.
 
-`Infrastructure/Domains/Cloudinary/` (`IStorageService`/`CloudinaryService`) is the first
-infrastructure domain.
+`Infrastructure/InfrastructureDomains/Cloudinary/` (`IStorageService`/`CloudinaryService`) is the
+first infrastructure domain.
 
 ### Anatomy of a domain
 ```
@@ -222,7 +228,7 @@ fully generic infrastructure code where the type parameter has no fixed business
 more specific name available).
 
 **Domain service registration**: every domain service interface/implementation pair is registered
-in one place — `Infrastructure/Configuration/DomainServiceCollectionExtensions.AddDomainServices()`
+in one place — `Infrastructure/DIExtensions/DomainServiceCollectionExtensions.AddDomainServices()`
 — one `services.AddScoped<IX, X>()` line per service, growing as domains add services. `Program.cs`
 just calls `AddDomainServices()` once (settings/options binding is separate — see
 `SettingsServiceCollectionExtensions.AddSettings()`); it never grows a line per new domain service.

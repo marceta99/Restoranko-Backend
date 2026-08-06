@@ -1,6 +1,6 @@
-using Restoranko.Infrastructure.Domains.Cloudinary;
+using Restoranko.Infrastructure.InfrastructureDomains.Cloudinary;
 
-namespace Restoranko.Infrastructure.Configuration;
+namespace Restoranko.Infrastructure.DIExtensions;
 
 public static class InfrastructureDomainServiceCollectionExtensions
 {

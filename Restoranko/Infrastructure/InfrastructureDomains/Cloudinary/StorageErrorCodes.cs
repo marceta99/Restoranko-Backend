@@ -1,4 +1,4 @@
-namespace Restoranko.Infrastructure.Domains.Cloudinary;
+namespace Restoranko.Infrastructure.InfrastructureDomains.Cloudinary;
 
 public static class StorageErrorCodes
 {
