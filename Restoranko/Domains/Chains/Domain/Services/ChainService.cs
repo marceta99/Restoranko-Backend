@@ -16,6 +16,7 @@ public sealed class ChainService(
     IRepository<RestaurantChain> chainRepository,
     IRepository<Restaurant> restaurantRepository,
     IRepository<RestaurantChainAdmin> chainAdminRepository,
+    IRepository<RestaurantUser> restaurantUserRepository,
     IRepository<UserEntity> userRepository,
     IAuthService authService,
     IStorageService storageService) : IChainService
@@ -39,6 +40,23 @@ public sealed class ChainService(
     public async Task<Result<ChainListItemResponseDto>> GetChainDetails(Guid chainId)
     {
         var chain = await chainRepository.GetById(chainId);
+        if (chain is null)
+        {
+            return ChainErrors.ChainNotFound;
+        }
+
+        return await BuildChainListItemResponseDto(chain);
+    }
+
+    public async Task<Result<ChainListItemResponseDto>> GetCurrentChain(Guid userId)
+    {
+        var restaurantUser = await restaurantUserRepository.GetById(userId);
+        if (restaurantUser is null)
+        {
+            return ChainErrors.ChainNotFound;
+        }
+
+        var chain = await chainRepository.GetById(restaurantUser.ChainId);
         if (chain is null)
         {
             return ChainErrors.ChainNotFound;
