@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Restoranko.Infrastructure.DIExtensions;
 using Restoranko.Infrastructure.Middleware;
 
@@ -10,7 +11,8 @@ builder.Services.AddInfrastructureDomains();
 builder.Services.AddDomainServices();
 builder.Services.AddJwtAuthentication(builder.Configuration);
 builder.Services.AddRoleAuthorizationPolicies();
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
