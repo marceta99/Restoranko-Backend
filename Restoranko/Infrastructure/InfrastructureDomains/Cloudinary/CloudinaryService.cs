@@ -20,12 +20,12 @@ public sealed class CloudinaryService : IStorageService
         _environment = cloudinarySettings.Environment;
     }
 
-    public async Task<Result<string>> Upload(Stream fileStream, string fileName)
+    public async Task<Result<string>> Upload(Stream fileStream, string fileName, string folder)
     {
         var uploadParams = new ImageUploadParams
         {
             File = new FileDescription(fileName, fileStream),
-            Folder = $"restoranko/{_environment}"
+            Folder = $"restoranko/{_environment}/{folder}"
         };
 
         var uploadResult = await _cloudinary.UploadAsync(uploadParams);

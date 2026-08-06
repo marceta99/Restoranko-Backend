@@ -68,7 +68,7 @@ public sealed class ChainService(
                 return ChainErrors.LogoTooLarge;
             }
 
-            var uploadResult = await storageService.Upload(logo.Stream, logo.FileName);
+            var uploadResult = await storageService.Upload(logo.Stream, logo.FileName, StorageFolders.ChainLogos);
             if (!uploadResult.IsSuccess)
             {
                 return uploadResult.Error;

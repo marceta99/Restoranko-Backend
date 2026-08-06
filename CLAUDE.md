@@ -208,6 +208,16 @@ page-sized commits instead.
 image and curl it) over trusting that code compiles. Clean up any throwaway test code
 (temporary endpoints, test containers/images) after verifying.
 
+**Local secrets**: never commit a real secret value, including "throwaway" dev-only ones —
+`appsettings.Development.json` keeps empty placeholders for every secret key (`Jwt:Secret`,
+`Email:Password`, `Cloudinary:ApiSecret`, etc.), same as `appsettings.json` does for prod. Real
+local values live in **.NET User Secrets** instead (`dotnet user-secrets set "Section:Key"
+"value"`, run from `Restoranko/`) — stored outside the repo entirely, in the user's profile
+folder, keyed by the `<UserSecretsId>` GUID in `Restoranko.csproj` (that GUID itself is just an
+identifier, safe to commit). ASP.NET Core loads User Secrets automatically in `Development` with
+higher precedence than `appsettings.*.json`, so `IOptions<T>` binding needs zero code changes.
+Prod secrets stay exactly as they already are — Railway environment variables, never in git.
+
 **Comments**: write code that's self-explanatory by default — clear names, small focused
 methods — rather than leaning on comments to explain what it does. Only add a comment when the
 code genuinely can't speak for itself: a non-obvious edge case, a "why" that isn't visible from
