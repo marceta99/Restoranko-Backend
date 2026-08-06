@@ -4,6 +4,8 @@ using Restoranko.Domains.Auth.Ports.Input;
 using Restoranko.Domains.Auth.Ports.Output;
 using Restoranko.Domains.Chains.Domain.Services;
 using Restoranko.Domains.Chains.Ports.Input;
+using Restoranko.Domains.Restaurants.Domain.Services;
+using Restoranko.Domains.Restaurants.Ports.Input;
 using Restoranko.Domains.User.Domain.Services;
 using Restoranko.Domains.User.Ports.Input;
 
@@ -18,6 +20,7 @@ public static class DomainServiceCollectionExtensions
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IUserService, UserService>();
         services.AddScoped<IChainService, ChainService>();
+        services.AddScoped<IRestaurantService, RestaurantService>();
 
         return services;
     }

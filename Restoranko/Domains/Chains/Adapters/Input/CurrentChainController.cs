@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Restoranko.Domains.Chains.Ports.Input;
@@ -15,8 +14,7 @@ public sealed class CurrentChainController(IChainService chainService) : Control
     [HttpGet]
     public async Task<IActionResult> GetCurrentChain()
     {
-        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if (!Guid.TryParse(userIdClaim, out var userId))
+        if (!User.TryGetUserId(out var userId))
         {
             return Unauthorized();
         }
