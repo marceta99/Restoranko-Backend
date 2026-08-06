@@ -86,7 +86,11 @@ public sealed class ChainService(
 
         await chainRepository.SaveChanges();
 
-        await authService.InviteUser(admin, chain.Name);
+        var inviteResult = await authService.InviteUser(admin, chain.Name);
+        if (!inviteResult.IsSuccess)
+        {
+            return inviteResult.Error;
+        }
 
         return chain.ToChainListItemResponseDto(admin, restaurantCount: 0);
     }
