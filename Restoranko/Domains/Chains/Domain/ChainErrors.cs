@@ -15,4 +15,7 @@ public static class ChainErrors
 
     public static Error LogoTooLarge =>
         Error.Validation(ChainErrorCodes.LogoTooLarge, "Logo must be smaller than 5MB.");
+
+    public static Error AdminAlreadyActivated =>
+        Error.Conflict(ChainErrorCodes.AdminAlreadyActivated, "This chain's admin has already activated their account.");
 }

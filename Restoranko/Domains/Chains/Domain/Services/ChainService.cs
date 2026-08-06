@@ -91,6 +91,28 @@ public sealed class ChainService(
         return chain.ToChainListItemResponseDto(admin, restaurantCount: 0);
     }
 
+    public async Task<Result> ResendInvite(Guid chainId)
+    {
+        var chain = await chainRepository.GetById(chainId);
+        if (chain is null)
+        {
+            return ChainErrors.ChainNotFound;
+        }
+
+        var admin = await chainAdminRepository.GetFirstWhere(chainAdmin => chainAdmin.ChainId == chainId);
+        if (admin is null)
+        {
+            return ChainErrors.ChainNotFound;
+        }
+
+        if (admin.IsProfileActivated)
+        {
+            return ChainErrors.AdminAlreadyActivated;
+        }
+
+        return await authService.InviteUser(admin, chain.Name);
+    }
+
     private async Task<ChainListItemResponseDto> BuildChainListItemResponseDto(RestaurantChain chain)
     {
         var restaurantCount = (await restaurantRepository.GetAllWhere(restaurant => restaurant.ChainId == chain.Id)).Count;

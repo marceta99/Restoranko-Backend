@@ -43,4 +43,14 @@ public sealed class ChainController(IChainService chainService) : ControllerBase
             ? Ok(createdChain.Value)
             : createdChain.Error.ToErrorResponse();
     }
+
+    [HttpPost("{id:guid}/resend-invite")]
+    public async Task<IActionResult> ResendInvite(Guid id)
+    {
+        var resendResult = await chainService.ResendInvite(id);
+
+        return resendResult.IsSuccess
+            ? NoContent()
+            : resendResult.Error.ToErrorResponse();
+    }
 }

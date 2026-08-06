@@ -10,4 +10,6 @@ public interface IChainService
     Task<Result<ChainListItemResponseDto>> GetChainDetails(Guid chainId);
 
     Task<Result<ChainListItemResponseDto>> CreateChain(string name, ChainLogoUploadDto? logo, string adminEmail);
+
+    Task<Result> ResendInvite(Guid chainId);
 }
