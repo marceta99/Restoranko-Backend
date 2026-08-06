@@ -9,5 +9,5 @@ public interface IChainService
 
     Task<Result<ChainListItemResponseDto>> GetChainDetails(Guid chainId);
 
-    Task<Result<ChainListItemResponseDto>> CreateChain(string name, string? logoUrl, string adminEmail);
+    Task<Result<ChainListItemResponseDto>> CreateChain(string name, ChainLogoUploadDto? logo, string adminEmail);
 }

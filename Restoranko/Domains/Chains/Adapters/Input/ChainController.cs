@@ -31,9 +31,13 @@ public sealed class ChainController(IChainService chainService) : ControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> CreateChain(CreateChainRequestDto request)
+    public async Task<IActionResult> CreateChain([FromForm] CreateChainRequestDto request)
     {
-        var createdChain = await chainService.CreateChain(request.Name, request.LogoUrl, request.AdminEmail);
+        ChainLogoUploadDto? logo = request.Logo is null
+            ? null
+            : new ChainLogoUploadDto(request.Logo.OpenReadStream(), request.Logo.FileName, request.Logo.ContentType, request.Logo.Length);
+
+        var createdChain = await chainService.CreateChain(request.Name, logo, request.AdminEmail);
 
         return createdChain.IsSuccess
             ? Ok(createdChain.Value)
