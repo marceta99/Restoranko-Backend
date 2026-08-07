@@ -179,7 +179,10 @@ Scalars that come from route/auth context rather than the request body - the cal
 `DomainModelDto`; they stay ordinary method parameters alongside it, e.g.
 `Task<Result<RestaurantModelDto>> CreateRestaurant(Guid userId, CreateRestaurantModelDto request)`.
 A use-case with no request body (e.g. `ListRestaurants(Guid userId)`) only gets a return-side
-`DomainModelDto`, no input one.
+`DomainModelDto`, no input one. Likewise, a use-case that returns one bare scalar (e.g.
+`AuthService.Login` returning just the access token as `Result<string>`) doesn't get a
+one-field wrapper `DomainModelDto` either - there's no real shape to separate from a WebDto
+in that case, so the controller constructs the `ResponseWebDto` directly from the scalar.
 
 ### Dependency rules (enforced by architecture tests)
 1. `Domain/*` must not reference `Adapters/*`, ASP.NET Core, or EF Core types.

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
-using Restoranko.Domains.Auth.Dtos;
 using Restoranko.Domains.Auth.Ports.Input;
+using Restoranko.Domains.Auth.Web.Mappers;
+using Restoranko.Domains.Auth.Web.WebDtos;
 using Restoranko.Infrastructure.Web;
 
 namespace Restoranko.Domains.Auth.Adapters.Input;
@@ -10,22 +11,22 @@ namespace Restoranko.Domains.Auth.Adapters.Input;
 public sealed class AuthController(IAuthService authService) : ControllerBase
 {
     [HttpPost("login")]
-    public async Task<IActionResult> Login(LoginRequestDto request)
+    public async Task<IActionResult> Login(LoginRequestWebDto request)
     {
-        var accessToken = await authService.Login(request.Email, request.Password);
+        var accessToken = await authService.Login(request.ToLoginModelDto());
 
         return accessToken.IsSuccess
-            ? Ok(new LoginResponseDto(accessToken.Value))
+            ? Ok(new LoginResponseWebDto(accessToken.Value))
             : accessToken.Error.ToErrorResponse();
     }
 
     [HttpPost("activate-profile")]
-    public async Task<IActionResult> ActivateProfile(ActivateProfileRequestDto request)
+    public async Task<IActionResult> ActivateProfile(ActivateProfileRequestWebDto request)
     {
-        var accessToken = await authService.ActivateProfile(request.Token, request.NewPassword);
+        var accessToken = await authService.ActivateProfile(request.ToActivateProfileModelDto());
 
         return accessToken.IsSuccess
-            ? Ok(new ActivateProfileResponseDto(accessToken.Value))
+            ? Ok(new ActivateProfileResponseWebDto(accessToken.Value))
             : accessToken.Error.ToErrorResponse();
     }
 }

@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Options;
+using Restoranko.Domains.Auth.Domain.DomainModelDtos;
 using Restoranko.Domains.Auth.Ports.Input;
 using Restoranko.Domains.Auth.Ports.Output;
 using Restoranko.Domains.User.Domain.Models;
@@ -18,10 +19,10 @@ public sealed class AuthService(
 {
     private readonly ClientSettings _clientSettings = clientSettings.Value;
 
-    public async Task<Result<string>> Login(string email, string password)
+    public async Task<Result<string>> Login(LoginModelDto request)
     {
-        var user = await userRepository.GetFirstWhere(user => user.Email == email);
-        if (user is null || !tokenGenerationOutputAdapter.VerifyPassword(password, user.PasswordHash))
+        var user = await userRepository.GetFirstWhere(user => user.Email == request.Email);
+        if (user is null || !tokenGenerationOutputAdapter.VerifyPassword(request.Password, user.PasswordHash))
         {
             return AuthErrors.InvalidCredentials;
         }
@@ -42,16 +43,16 @@ public sealed class AuthService(
         return await emailSendingOutputAdapter.SendAsync(user.Email, organizationName, subject, body);
     }
 
-    public async Task<Result<string>> ActivateProfile(Guid token, string newPassword)
+    public async Task<Result<string>> ActivateProfile(ActivateProfileModelDto request)
     {
-        var restaurantUser = await restaurantUserRepository.GetFirstWhere(restaurantUser => restaurantUser.PasswordSetupToken == token);
+        var restaurantUser = await restaurantUserRepository.GetFirstWhere(restaurantUser => restaurantUser.PasswordSetupToken == request.Token);
         if (restaurantUser is null)
         {
             return AuthErrors.InvalidInviteToken;
         }
 
-        var newPasswordHash = tokenGenerationOutputAdapter.HashPassword(newPassword);
-        if (!restaurantUser.ActivateProfile(token, newPasswordHash))
+        var newPasswordHash = tokenGenerationOutputAdapter.HashPassword(request.NewPassword);
+        if (!restaurantUser.ActivateProfile(request.Token, newPasswordHash))
         {
             return AuthErrors.InviteTokenExpired;
         }
