@@ -1,0 +1,38 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Restoranko.Domains.Suppliers.Dtos;
+using Restoranko.Domains.Suppliers.Mappers;
+using Restoranko.Domains.Suppliers.Ports.Input;
+using Restoranko.Domains.User.Domain.Models;
+using Restoranko.Infrastructure.Web;
+
+namespace Restoranko.Domains.Suppliers.Adapters.Input;
+
+[ApiController]
+[Route("api/suppliers")]
+public sealed class SupplierController(ISupplierService supplierService) : ControllerBase
+{
+    [HttpPost]
+    [Authorize(Policy = nameof(Role.RestaurantChainAdmin))]
+    public async Task<IActionResult> CreateSupplier(CreateSupplierRequestDto request)
+    {
+        if (!User.TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var priceReminderSchedule = request.PriceReminderSchedule.ToPriceReminderSchedule();
+
+        var createdSupplierResult = await supplierService.CreateSupplier(
+            userId,
+            request.CompanyName,
+            request.Category,
+            request.IsAllDay,
+            request.OrderCutoffTime,
+            priceReminderSchedule);
+
+        return createdSupplierResult.IsSuccess
+            ? Ok(createdSupplierResult.Value)
+            : createdSupplierResult.Error.ToErrorResponse();
+    }
+}

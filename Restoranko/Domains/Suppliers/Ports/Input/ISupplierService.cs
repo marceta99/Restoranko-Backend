@@ -1,0 +1,16 @@
+using Restoranko.Domains.Suppliers.Domain.Models;
+using Restoranko.Domains.Suppliers.Dtos;
+using Restoranko.Shared;
+
+namespace Restoranko.Domains.Suppliers.Ports.Input;
+
+public interface ISupplierService
+{
+    Task<Result<SupplierResponseDto>> CreateSupplier(
+        Guid userId,
+        string companyName,
+        SupplierCategory category,
+        bool isAllDay,
+        TimeOnly? orderCutoffTime,
+        PriceReminderSchedule priceReminderSchedule);
+}
