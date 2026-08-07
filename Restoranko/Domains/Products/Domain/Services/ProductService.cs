@@ -49,4 +49,31 @@ public sealed class ProductService(
 
         return products.Select(product => product.ToProductModelDto()).ToList();
     }
+
+    public async Task<Result<ProductModelDto>> UpdateProduct(Guid userId, Guid productId, UpdateProductModelDto updatedProduct)
+    {
+        var restaurantUser = await restaurantUserRepository.GetById(userId);
+        if (restaurantUser is null)
+        {
+            return ProductErrors.RestaurantUserNotFound;
+        }
+
+        var product = await productRepository.GetById(productId);
+        if (product is null || product.ChainId != restaurantUser.ChainId)
+        {
+            return ProductErrors.ProductNotFound;
+        }
+
+        var nameTaken = await productRepository.Any(otherProduct =>
+            otherProduct.Id != productId && otherProduct.ChainId == restaurantUser.ChainId && otherProduct.Name == updatedProduct.Name);
+        if (nameTaken)
+        {
+            return ProductErrors.ProductNameAlreadyExists;
+        }
+
+        product.UpdateDetails(updatedProduct.Name, updatedProduct.Category, updatedProduct.UnitOfMeasure);
+        await productRepository.SaveChanges();
+
+        return product.ToProductModelDto();
+    }
 }

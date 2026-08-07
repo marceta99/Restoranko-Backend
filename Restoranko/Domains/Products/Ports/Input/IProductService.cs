@@ -8,4 +8,6 @@ public interface IProductService
     Task<Result<ProductModelDto>> CreateProduct(Guid userId, CreateProductModelDto newProduct);
 
     Task<Result<IReadOnlyList<ProductModelDto>>> ListProducts(Guid userId, string? search);
+
+    Task<Result<ProductModelDto>> UpdateProduct(Guid userId, Guid productId, UpdateProductModelDto updatedProduct);
 }

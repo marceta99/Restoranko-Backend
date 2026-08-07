@@ -43,4 +43,20 @@ public sealed class ProductController(IProductService productService) : Controll
             ? Ok(productsResult.Value.Select(product => product.ToProductResponseWebDto()))
             : productsResult.Error.ToErrorResponse();
     }
+
+    [HttpPut("{id:guid}")]
+    [Authorize(Policy = nameof(Role.RestaurantChainAdmin))]
+    public async Task<IActionResult> UpdateProduct(Guid id, UpdateProductRequestWebDto request)
+    {
+        if (!User.TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var updatedProductResult = await productService.UpdateProduct(userId, id, request.ToUpdateProductModelDto());
+
+        return updatedProductResult.IsSuccess
+            ? Ok(updatedProductResult.Value.ToProductResponseWebDto())
+            : updatedProductResult.Error.ToErrorResponse();
+    }
 }

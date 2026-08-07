@@ -18,4 +18,11 @@ public sealed class Product
         UnitOfMeasure = unitOfMeasure;
         CreatedAt = DateTime.UtcNow;
     }
+
+    public void UpdateDetails(string name, ProductCategory category, UnitOfMeasure unitOfMeasure)
+    {
+        Name = name;
+        Category = category;
+        UnitOfMeasure = unitOfMeasure;
+    }
 }

@@ -7,4 +7,7 @@ public static class ProductRequestMapperExtensions
 {
     public static CreateProductModelDto ToCreateProductModelDto(this CreateProductRequestWebDto request) =>
         new(request.Name, request.Category, request.UnitOfMeasure);
+
+    public static UpdateProductModelDto ToUpdateProductModelDto(this UpdateProductRequestWebDto request) =>
+        new(request.Name, request.Category, request.UnitOfMeasure);
 }
