@@ -75,4 +75,20 @@ public sealed class ProductController(IProductService productService) : Controll
             ? NoContent()
             : linkResult.Error.ToErrorResponse();
     }
+
+    [HttpGet("{productId:guid}/suppliers-offers")]
+    [Authorize(Policy = nameof(Role.RestaurantChainAdmin))]
+    public async Task<IActionResult> ListOffersForProduct(Guid productId)
+    {
+        if (!User.TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var offersResult = await productService.ListSuppliersOffersForProduct(userId, productId);
+
+        return offersResult.IsSuccess
+            ? Ok(offersResult.Value.Select(offer => offer.ToSupplierOfferResponseWebDto()))
+            : offersResult.Error.ToErrorResponse();
+    }
 }

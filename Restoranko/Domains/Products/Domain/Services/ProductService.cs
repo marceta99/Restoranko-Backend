@@ -113,4 +113,25 @@ public sealed class ProductService(
 
         return Result.Success();
     }
+
+    public async Task<Result<IReadOnlyList<SupplierOfferModelDto>>> ListSuppliersOffersForProduct(Guid userId, Guid productId)
+    {
+        var restaurantUser = await restaurantUserRepository.GetById(userId);
+        if (restaurantUser is null)
+        {
+            return ProductErrors.RestaurantUserNotFound;
+        }
+
+        var product = await productRepository.GetById(productId);
+        if (product is null || product.ChainId != restaurantUser.ChainId)
+        {
+            return ProductErrors.ProductNotFound;
+        }
+
+        var supplierProducts = await supplierProductRepository.GetAllWhere(supplierProduct => supplierProduct.ProductId == productId);
+        var supplierIds = supplierProducts.Select(supplierProduct => supplierProduct.SupplierId).ToList();
+        var suppliers = await supplierRepository.GetAllWhere(supplier => supplierIds.Contains(supplier.Id));
+
+        return supplierProducts.ToSupplierOfferModelDtos(suppliers);
+    }
 }
