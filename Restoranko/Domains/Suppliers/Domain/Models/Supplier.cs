@@ -48,4 +48,9 @@ public sealed class Supplier
         OrderCutoffTime = orderCutoffTime;
         PriceReminderSchedule = priceReminderSchedule;
     }
+
+    public void SetRemindersEnabled(bool remindersEnabled)
+    {
+        PriceReminderSchedule = PriceReminderSchedule with { RemindersEnabled = remindersEnabled };
+    }
 }

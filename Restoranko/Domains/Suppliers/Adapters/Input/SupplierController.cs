@@ -75,4 +75,20 @@ public sealed class SupplierController(ISupplierService supplierService) : Contr
             ? Ok(updatedSupplierResult.Value.ToSupplierResponseWebDto())
             : updatedSupplierResult.Error.ToErrorResponse();
     }
+
+    [HttpPut("{supplierId:guid}/toggle-reminders")]
+    [Authorize(Policy = nameof(Role.RestaurantChainAdmin))]
+    public async Task<IActionResult> ToggleReminders(Guid supplierId, ToggleRemindersRequestWebDto request)
+    {
+        if (!User.TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var toggledSupplierResult = await supplierService.ToggleReminders(userId, supplierId, request.RemindersEnabled);
+
+        return toggledSupplierResult.IsSuccess
+            ? Ok(toggledSupplierResult.Value.ToSupplierResponseWebDto())
+            : toggledSupplierResult.Error.ToErrorResponse();
+    }
 }

@@ -201,4 +201,24 @@ public sealed class SupplierService(
 
         return Result.Success();
     }
+
+    public async Task<Result<SupplierModelDto>> ToggleReminders(Guid userId, Guid supplierId, bool remindersEnabled)
+    {
+        var restaurantUser = await restaurantUserRepository.GetById(userId);
+        if (restaurantUser is null)
+        {
+            return SupplierErrors.RestaurantUserNotFound;
+        }
+
+        var supplier = await supplierRepository.GetById(supplierId);
+        if (supplier is null || supplier.ChainId != restaurantUser.ChainId)
+        {
+            return SupplierErrors.SupplierNotFound;
+        }
+
+        supplier.SetRemindersEnabled(remindersEnabled);
+        await supplierRepository.SaveChanges();
+
+        return supplier.ToSupplierModelDto();
+    }
 }
