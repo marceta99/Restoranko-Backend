@@ -19,4 +19,6 @@ public interface ISupplierService
 
     Task<Result<SalesRepresentativeModelDto>> UpdateSalesRepresentative(
         Guid userId, Guid supplierId, Guid salesRepresentativeId, UpdateSalesRepresentativeModelDto updatedSalesRepresentative);
+
+    Task<Result> SetRestaurantRepresentative(Guid userId, Guid supplierId, Guid restaurantId, Guid salesRepresentativeId);
 }

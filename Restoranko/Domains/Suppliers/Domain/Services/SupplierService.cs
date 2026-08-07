@@ -1,3 +1,4 @@
+using Restoranko.Domains.Restaurants.Domain.Models;
 using Restoranko.Domains.Suppliers.Domain.DomainModelDtos;
 using Restoranko.Domains.Suppliers.Domain.Mappers;
 using Restoranko.Domains.Suppliers.Domain.Models;
@@ -11,7 +12,9 @@ namespace Restoranko.Domains.Suppliers.Domain.Services;
 public sealed class SupplierService(
     IRepository<Supplier> supplierRepository,
     IRepository<RestaurantUser> restaurantUserRepository,
-    IRepository<SalesRepresentative> salesRepresentativeRepository) : ISupplierService
+    IRepository<SalesRepresentative> salesRepresentativeRepository,
+    IRepository<Restaurant> restaurantRepository,
+    IRepository<RestaurantSupplierRepresentativeAssignment> assignmentRepository) : ISupplierService
 {
     public async Task<Result<SupplierModelDto>> CreateSupplier(Guid userId, CreateSupplierModelDto request)
     {
@@ -148,5 +151,54 @@ public sealed class SupplierService(
         await salesRepresentativeRepository.SaveChanges();
 
         return salesRepresentative.ToSalesRepresentativeModelDto();
+    }
+
+    public async Task<Result> SetRestaurantRepresentative(Guid userId, Guid supplierId, Guid restaurantId, Guid salesRepresentativeId)
+    {
+        var restaurantUser = await restaurantUserRepository.GetById(userId);
+        if (restaurantUser is null)
+        {
+            return SupplierErrors.RestaurantUserNotFound;
+        }
+
+        var supplier = await supplierRepository.GetById(supplierId);
+        if (supplier is null || supplier.ChainId != restaurantUser.ChainId)
+        {
+            return SupplierErrors.SupplierNotFound;
+        }
+
+        var restaurant = await restaurantRepository.GetById(restaurantId);
+        if (restaurant is null || restaurant.ChainId != restaurantUser.ChainId)
+        {
+            return SupplierErrors.RestaurantNotFound;
+        }
+
+        var salesRepresentative = await salesRepresentativeRepository.GetById(salesRepresentativeId);
+        if (salesRepresentative is null || salesRepresentative.SupplierId != supplierId)
+        {
+            return SupplierErrors.SalesRepresentativeNotFound;
+        }
+
+        var existingAssignment = await assignmentRepository.GetFirstWhere(assignment =>
+            assignment.SupplierId == supplierId && assignment.RestaurantId == restaurantId);
+
+        if (existingAssignment is not null)
+        {
+            if (existingAssignment.SalesRepresentativeId == salesRepresentativeId)
+            {
+                return SupplierErrors.RepresentativeAlreadyAssignedToRestaurant;
+            }
+
+            existingAssignment.ReassignRepresentative(salesRepresentativeId);
+        }
+        else
+        {
+            var assignment = new RestaurantSupplierRepresentativeAssignment(supplierId, restaurantId, salesRepresentativeId);
+            await assignmentRepository.Add(assignment);
+        }
+
+        await assignmentRepository.SaveChanges();
+
+        return Result.Success();
     }
 }

@@ -14,4 +14,9 @@ public sealed class RestaurantSupplierRepresentativeAssignment
         RestaurantId = restaurantId;
         SalesRepresentativeId = salesRepresentativeId;
     }
+
+    public void ReassignRepresentative(Guid salesRepresentativeId)
+    {
+        SalesRepresentativeId = salesRepresentativeId;
+    }
 }

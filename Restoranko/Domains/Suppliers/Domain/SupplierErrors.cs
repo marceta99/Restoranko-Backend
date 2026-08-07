@@ -15,4 +15,12 @@ public static class SupplierErrors
     public static Error SalesRepresentativeNotFound => Error.NotFound(
         SupplierErrorCodes.SalesRepresentativeNotFound,
         "Sales representative not found.");
+
+    public static Error RestaurantNotFound => Error.NotFound(
+        SupplierErrorCodes.RestaurantNotFound,
+        "Restaurant not found.");
+
+    public static Error RepresentativeAlreadyAssignedToRestaurant => Error.Conflict(
+        SupplierErrorCodes.RepresentativeAlreadyAssignedToRestaurant,
+        "This sales representative is already assigned to this restaurant.");
 }
