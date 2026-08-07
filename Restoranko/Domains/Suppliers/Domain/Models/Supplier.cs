@@ -34,4 +34,18 @@ public sealed class Supplier
         PriceUpdateToken = Guid.NewGuid();
         CreatedAt = DateTime.UtcNow;
     }
+
+    public void UpdateDetails(
+        string companyName,
+        SupplierCategory category,
+        bool isAllDay,
+        TimeOnly? orderCutoffTime,
+        PriceReminderSchedule priceReminderSchedule)
+    {
+        CompanyName = companyName;
+        Category = category;
+        IsAllDay = isAllDay;
+        OrderCutoffTime = orderCutoffTime;
+        PriceReminderSchedule = priceReminderSchedule;
+    }
 }

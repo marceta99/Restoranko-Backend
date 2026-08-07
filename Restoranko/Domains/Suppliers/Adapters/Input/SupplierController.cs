@@ -67,4 +67,29 @@ public sealed class SupplierController(ISupplierService supplierService) : Contr
             ? Ok(supplierDetailsResult.Value)
             : supplierDetailsResult.Error.ToErrorResponse();
     }
+
+    [HttpPut("{id:guid}")]
+    [Authorize(Policy = nameof(Role.RestaurantChainAdmin))]
+    public async Task<IActionResult> UpdateSupplier(Guid id, UpdateSupplierRequestDto request)
+    {
+        if (!User.TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var priceReminderSchedule = request.PriceReminderSchedule.ToPriceReminderSchedule();
+
+        var updatedSupplierResult = await supplierService.UpdateSupplier(
+            userId,
+            id,
+            request.CompanyName,
+            request.Category,
+            request.IsAllDay,
+            request.OrderCutoffTime,
+            priceReminderSchedule);
+
+        return updatedSupplierResult.IsSuccess
+            ? Ok(updatedSupplierResult.Value)
+            : updatedSupplierResult.Error.ToErrorResponse();
+    }
 }

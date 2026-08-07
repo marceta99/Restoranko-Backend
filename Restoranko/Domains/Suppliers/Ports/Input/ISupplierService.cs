@@ -17,4 +17,13 @@ public interface ISupplierService
     Task<Result<IReadOnlyList<SupplierResponseDto>>> ListSuppliers(Guid userId);
 
     Task<Result<SupplierResponseDto>> GetSupplierDetails(Guid userId, Guid supplierId);
+
+    Task<Result<SupplierResponseDto>> UpdateSupplier(
+        Guid userId,
+        Guid supplierId,
+        string companyName,
+        SupplierCategory category,
+        bool isAllDay,
+        TimeOnly? orderCutoffTime,
+        PriceReminderSchedule priceReminderSchedule);
 }

@@ -62,4 +62,31 @@ public sealed class SupplierService(
 
         return supplier.ToSupplierResponseDto();
     }
+
+    public async Task<Result<SupplierResponseDto>> UpdateSupplier(
+        Guid userId,
+        Guid supplierId,
+        string companyName,
+        SupplierCategory category,
+        bool isAllDay,
+        TimeOnly? orderCutoffTime,
+        PriceReminderSchedule priceReminderSchedule)
+    {
+        var restaurantUser = await restaurantUserRepository.GetById(userId);
+        if (restaurantUser is null)
+        {
+            return SupplierErrors.CallerHasNoChain;
+        }
+
+        var supplier = await supplierRepository.GetById(supplierId);
+        if (supplier is null || supplier.ChainId != restaurantUser.ChainId)
+        {
+            return SupplierErrors.SupplierNotFound;
+        }
+
+        supplier.UpdateDetails(companyName, category, isAllDay, orderCutoffTime, priceReminderSchedule);
+        await supplierRepository.SaveChanges();
+
+        return supplier.ToSupplierResponseDto();
+    }
 }
