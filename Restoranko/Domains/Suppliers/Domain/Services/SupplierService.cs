@@ -32,4 +32,34 @@ public sealed class SupplierService(
 
         return createdSupplier.ToSupplierResponseDto();
     }
+
+    public async Task<Result<IReadOnlyList<SupplierResponseDto>>> ListSuppliers(Guid userId)
+    {
+        var restaurantUser = await restaurantUserRepository.GetById(userId);
+        if (restaurantUser is null)
+        {
+            return SupplierErrors.CallerHasNoChain;
+        }
+
+        var suppliers = await supplierRepository.GetAllWhere(supplier => supplier.ChainId == restaurantUser.ChainId);
+
+        return suppliers.Select(supplier => supplier.ToSupplierResponseDto()).ToList();
+    }
+
+    public async Task<Result<SupplierResponseDto>> GetSupplierDetails(Guid userId, Guid supplierId)
+    {
+        var restaurantUser = await restaurantUserRepository.GetById(userId);
+        if (restaurantUser is null)
+        {
+            return SupplierErrors.CallerHasNoChain;
+        }
+
+        var supplier = await supplierRepository.GetById(supplierId);
+        if (supplier is null || supplier.ChainId != restaurantUser.ChainId)
+        {
+            return SupplierErrors.SupplierNotFound;
+        }
+
+        return supplier.ToSupplierResponseDto();
+    }
 }

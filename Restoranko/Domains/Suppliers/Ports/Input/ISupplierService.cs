@@ -13,4 +13,8 @@ public interface ISupplierService
         bool isAllDay,
         TimeOnly? orderCutoffTime,
         PriceReminderSchedule priceReminderSchedule);
+
+    Task<Result<IReadOnlyList<SupplierResponseDto>>> ListSuppliers(Guid userId);
+
+    Task<Result<SupplierResponseDto>> GetSupplierDetails(Guid userId, Guid supplierId);
 }
