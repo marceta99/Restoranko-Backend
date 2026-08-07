@@ -127,46 +127,68 @@ Domains/<Ctx>/
              each implements an interface from Ports/Output. EF configs are named
              `<Entity>DbConfiguration` (e.g. `RestaurantChainDbConfiguration`).
   Ports/
-    Input/   use-case interfaces the domain exposes (implemented by Domain/Services)
+    Input/   use-case interfaces the domain exposes (implemented by Domain/Services) -
+             signatures are expressed only in DomainModelDtos/entities/scalars, never
+             in WebDtos
     Output/  interfaces the domain needs from outside (repositories, messaging)
   Domain/
-    Models/       entities & value objects — pure, no EF/ASP.NET types
-    Exceptions/   domain-specific exceptions
-    Services/     application/domain services: implement Ports/Input, depend on Ports/Output,
-                  orchestrate Models
-  Dtos/      request/response DTOs, as `sealed record`s named `<UseCase>RequestDto`/
-             `<UseCase>ResponseDto` (e.g. `LoginRequestDto`) — a domain-level folder, one
-             file per DTO, not nested under Adapters/Input
-  Mappers/   mapping logic as extension methods, split by direction into two files:
-             `<Domain>RequestMapperExtensions.cs` (request DTO → domain call/value, e.g.
-             `loginRequestDto.ToLoginArgs()`) and `<Domain>ResponseMapperExtensions.cs`
-             (domain entity → response DTO, e.g. `user.ToMeResponseDto()`) — one extension
-             method per DTO in the relevant file, not one file per DTO. Only add the file for
-             the direction actually needed; don't create an empty placeholder for the other.
-             **Only add a Mapper when there's real transformation logic** (e.g. branching per
-             entity subtype, like `ToMeResponseDto`). We're not doing strict Clean Architecture —
-             `Domain/Services` may construct and return a `Dtos/` type directly when its natural
-             result already matches the response shape 1:1 (e.g. `ChainService.ListChains()`
-             returns `IReadOnlyList<ChainListItemResponseDto>` straight from the service, no
-             intermediate domain type, no mapper). Don't invent a redundant intermediate value
-             type just to keep services "pure" of DTOs.
-             **When a service needs both I/O and real transformation logic for the same DTO,
-             split them**: the service method fetches (repository calls stay in `Domain/Services`
-             - a `Mappers/` extension can't do I/O), then hands the fetched pieces to a `Mappers/`
-             extension that does the pure combining/branching and returns the DTO. Example:
-             `ChainService` fetches a chain's restaurant count and admin, then calls
-             `chain.ToChainListItemResponseDto(admin, restaurantCount)` - which computes
-             `ChainAdminAccountStatus` from `admin.IsProfileActivated` - rather than doing that
-             computation inline in the service.
+    Models/           entities & value objects — pure, no EF/ASP.NET types
+    Exceptions/       domain-specific exceptions
+    Services/         application/domain services: implement Ports/Input, depend on
+                      Ports/Output, orchestrate Models
+    DomainModelDtos/  the only DTO-shaped types Domain/Services and Ports/Input know
+                      about - one per use-case input/output, `sealed record`s named
+                      `<UseCase>ModelDto` (e.g. `CreateChainModelDto`,
+                      `ChainListItemModelDto`). Services never see a WebDto.
+  Web/       controller-facing layer — the only place WebDto <-> DomainModelDto
+             translation happens
+    WebDtos/   HTTP request/response shapes, as `sealed record`s named
+               `<UseCase>RequestWebDto`/`<UseCase>ResponseWebDto` (e.g.
+               `CreateChainRequestWebDto`, `ChainListItemResponseWebDto`) - one file
+               per DTO
+    Mappers/   mapping extension methods, split by direction into two files:
+               `<Domain>RequestMapperExtensions.cs` (`<X>RequestWebDto` →
+               `<X>ModelDto`, e.g. `createChainRequestWebDto.ToCreateChainModelDto()`)
+               and `<Domain>ResponseMapperExtensions.cs` (`<X>ModelDto` →
+               `<X>ResponseWebDto`, e.g.
+               `chainListItemModelDto.ToChainListItemResponseWebDto()`) - one
+               extension method per DTO in the relevant file. Only add the file for
+               the direction actually needed; don't create an empty placeholder for
+               the other.
 ```
-Flow of a request: `Controller (Adapters/Input)` → `Ports/Input` interface → `Domain/Services`
-implementation → `Ports/Output` interfaces → `Adapters/Output` (EF repo, Twilio, SMTP).
+Flow of a request: `Controller (Adapters/Input)` maps a `WebDtos/` request to a
+`DomainModelDtos/` type via `Web/Mappers/`, calls `Ports/Input`, `Domain/Services`
+orchestrates `Models` and returns a `DomainModelDtos/` type, the controller maps that back
+to a `WebDtos/` response type via `Web/Mappers/`. Neither `Domain/Services` nor `Ports/*`
+ever import from `Web/`.
+
+**Why the split**: keeps `Domain/Services` free of any HTTP-shaped concern (JSON naming,
+what a client happened to send, multipart form quirks) - a service's public contract is
+defined purely in terms of the domain's own `DomainModelDtos`, entities, and scalars. `Web/`
+is where "how the outside world talks to this domain over HTTP" lives, entirely separate
+from "what this domain's use-cases actually need." This **supersedes** the earlier rule that
+let `Domain/Services` construct and return a response-shaped DTO directly when it matched
+1:1 - every service use-case now has its own `DomainModelDtos/` type and a mapper at the
+`Web/` boundary, even for the simplest 1:1 cases. A mapper at that boundary is no longer
+optional/"only when there's real transformation" - it's mandatory infrastructure for every
+use-case, since it's also where `WebDto <-> ModelDto` translation is required to happen at
+all.
+
+Scalars that come from route/auth context rather than the request body - the caller's
+`userId` (from the JWT), a resource `id` (from the route) - are **not** wrapped into a
+`DomainModelDto`; they stay ordinary method parameters alongside it, e.g.
+`Task<Result<RestaurantModelDto>> CreateRestaurant(Guid userId, CreateRestaurantModelDto request)`.
+A use-case with no request body (e.g. `ListRestaurants(Guid userId)`) only gets a return-side
+`DomainModelDto`, no input one.
 
 ### Dependency rules (enforced by architecture tests)
 1. `Domain/*` must not reference `Adapters/*`, ASP.NET Core, or EF Core types.
 2. `Ports/*` are interfaces only.
 3. `Adapters/Input` depends on `Ports/Input`; `Adapters/Output` implements `Ports/Output`.
 4. `Shared/` has no I/O and no framework dependencies.
+5. `Domain/*` and `Ports/*` must not reference `Web/*` - a `DomainModelDto` never becomes a
+   WebDto by accident, translation only happens inside `Web/Mappers/`. (Not yet backed by its
+   own NetArchTest rule - add one once the domain-by-domain DTO-split migration is further along.)
 
 ### Pragmatic exceptions
 - **One shared `RestorankoDbContext`** (`Infrastructure/Persistence/`) over a single MySQL
