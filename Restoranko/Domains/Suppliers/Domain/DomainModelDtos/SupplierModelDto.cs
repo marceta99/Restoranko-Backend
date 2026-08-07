@@ -1,11 +1,11 @@
 using Restoranko.Domains.Suppliers.Domain.Models;
 
-namespace Restoranko.Domains.Suppliers.Dtos;
+namespace Restoranko.Domains.Suppliers.Domain.DomainModelDtos;
 
-public sealed record SupplierResponseDto(
+public sealed record SupplierModelDto(
     Guid Id,
     string CompanyName,
     SupplierCategory Category,
     bool IsAllDay,
     TimeOnly? OrderCutoffTime,
-    PriceReminderScheduleDto PriceReminderSchedule);
+    PriceReminderSchedule PriceReminderSchedule);

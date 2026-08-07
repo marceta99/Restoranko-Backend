@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Restoranko.Domains.Suppliers.Dtos;
-using Restoranko.Domains.Suppliers.Mappers;
 using Restoranko.Domains.Suppliers.Ports.Input;
+using Restoranko.Domains.Suppliers.Web.Mappers;
+using Restoranko.Domains.Suppliers.Web.WebDtos;
 using Restoranko.Domains.User.Domain.Models;
 using Restoranko.Infrastructure.Web;
 
@@ -14,25 +14,17 @@ public sealed class SupplierController(ISupplierService supplierService) : Contr
 {
     [HttpPost]
     [Authorize(Policy = nameof(Role.RestaurantChainAdmin))]
-    public async Task<IActionResult> CreateSupplier(CreateSupplierRequestDto request)
+    public async Task<IActionResult> CreateSupplier(CreateSupplierRequestWebDto request)
     {
         if (!User.TryGetUserId(out var userId))
         {
             return Unauthorized();
         }
 
-        var priceReminderSchedule = request.PriceReminderSchedule.ToPriceReminderSchedule();
-
-        var createdSupplierResult = await supplierService.CreateSupplier(
-            userId,
-            request.CompanyName,
-            request.Category,
-            request.IsAllDay,
-            request.OrderCutoffTime,
-            priceReminderSchedule);
+        var createdSupplierResult = await supplierService.CreateSupplier(userId, request.ToCreateSupplierModelDto());
 
         return createdSupplierResult.IsSuccess
-            ? Ok(createdSupplierResult.Value)
+            ? Ok(createdSupplierResult.Value.ToSupplierResponseWebDto())
             : createdSupplierResult.Error.ToErrorResponse();
     }
 
@@ -48,7 +40,7 @@ public sealed class SupplierController(ISupplierService supplierService) : Contr
         var suppliersResult = await supplierService.ListSuppliers(userId);
 
         return suppliersResult.IsSuccess
-            ? Ok(suppliersResult.Value)
+            ? Ok(suppliersResult.Value.Select(supplier => supplier.ToSupplierResponseWebDto()))
             : suppliersResult.Error.ToErrorResponse();
     }
 
@@ -64,32 +56,23 @@ public sealed class SupplierController(ISupplierService supplierService) : Contr
         var supplierDetailsResult = await supplierService.GetSupplierDetails(userId, id);
 
         return supplierDetailsResult.IsSuccess
-            ? Ok(supplierDetailsResult.Value)
+            ? Ok(supplierDetailsResult.Value.ToSupplierResponseWebDto())
             : supplierDetailsResult.Error.ToErrorResponse();
     }
 
     [HttpPut("{id:guid}")]
     [Authorize(Policy = nameof(Role.RestaurantChainAdmin))]
-    public async Task<IActionResult> UpdateSupplier(Guid id, UpdateSupplierRequestDto request)
+    public async Task<IActionResult> UpdateSupplier(Guid id, UpdateSupplierRequestWebDto request)
     {
         if (!User.TryGetUserId(out var userId))
         {
             return Unauthorized();
         }
 
-        var priceReminderSchedule = request.PriceReminderSchedule.ToPriceReminderSchedule();
-
-        var updatedSupplierResult = await supplierService.UpdateSupplier(
-            userId,
-            id,
-            request.CompanyName,
-            request.Category,
-            request.IsAllDay,
-            request.OrderCutoffTime,
-            priceReminderSchedule);
+        var updatedSupplierResult = await supplierService.UpdateSupplier(userId, id, request.ToUpdateSupplierModelDto());
 
         return updatedSupplierResult.IsSuccess
-            ? Ok(updatedSupplierResult.Value)
+            ? Ok(updatedSupplierResult.Value.ToSupplierResponseWebDto())
             : updatedSupplierResult.Error.ToErrorResponse();
     }
 }

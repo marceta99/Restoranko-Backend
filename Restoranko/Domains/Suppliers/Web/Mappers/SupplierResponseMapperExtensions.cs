@@ -1,0 +1,20 @@
+using Restoranko.Domains.Suppliers.Domain.DomainModelDtos;
+using Restoranko.Domains.Suppliers.Domain.Models;
+using Restoranko.Domains.Suppliers.Web.WebDtos;
+
+namespace Restoranko.Domains.Suppliers.Web.Mappers;
+
+public static class SupplierResponseMapperExtensions
+{
+    public static PriceReminderScheduleWebDto ToPriceReminderScheduleWebDto(this PriceReminderSchedule schedule) =>
+        new(schedule.RemindersEnabled, schedule.Frequency, schedule.DayOfWeek, schedule.DayOfMonth, schedule.TimeOfDay);
+
+    public static SupplierResponseWebDto ToSupplierResponseWebDto(this SupplierModelDto supplierModelDto) =>
+        new(
+            supplierModelDto.Id,
+            supplierModelDto.CompanyName,
+            supplierModelDto.Category,
+            supplierModelDto.IsAllDay,
+            supplierModelDto.OrderCutoffTime,
+            supplierModelDto.PriceReminderSchedule.ToPriceReminderScheduleWebDto());
+}

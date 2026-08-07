@@ -1,6 +1,6 @@
+using Restoranko.Domains.Suppliers.Domain.DomainModelDtos;
+using Restoranko.Domains.Suppliers.Domain.Mappers;
 using Restoranko.Domains.Suppliers.Domain.Models;
-using Restoranko.Domains.Suppliers.Dtos;
-using Restoranko.Domains.Suppliers.Mappers;
 using Restoranko.Domains.Suppliers.Ports.Input;
 using Restoranko.Domains.User.Domain.Models;
 using Restoranko.Infrastructure.Persistence;
@@ -12,13 +12,7 @@ public sealed class SupplierService(
     IRepository<Supplier> supplierRepository,
     IRepository<RestaurantUser> restaurantUserRepository) : ISupplierService
 {
-    public async Task<Result<SupplierResponseDto>> CreateSupplier(
-        Guid userId,
-        string companyName,
-        SupplierCategory category,
-        bool isAllDay,
-        TimeOnly? orderCutoffTime,
-        PriceReminderSchedule priceReminderSchedule)
+    public async Task<Result<SupplierModelDto>> CreateSupplier(Guid userId, CreateSupplierModelDto request)
     {
         var restaurantUser = await restaurantUserRepository.GetById(userId);
         if (restaurantUser is null)
@@ -26,14 +20,15 @@ public sealed class SupplierService(
             return SupplierErrors.CallerHasNoChain;
         }
 
-        var supplier = new Supplier(restaurantUser.ChainId, companyName, category, isAllDay, orderCutoffTime, priceReminderSchedule);
+        var supplier = new Supplier(
+            restaurantUser.ChainId, request.CompanyName, request.Category, request.IsAllDay, request.OrderCutoffTime, request.PriceReminderSchedule);
         var createdSupplier = await supplierRepository.AddAndReturn(supplier);
         await supplierRepository.SaveChanges();
 
-        return createdSupplier.ToSupplierResponseDto();
+        return createdSupplier.ToSupplierModelDto();
     }
 
-    public async Task<Result<IReadOnlyList<SupplierResponseDto>>> ListSuppliers(Guid userId)
+    public async Task<Result<IReadOnlyList<SupplierModelDto>>> ListSuppliers(Guid userId)
     {
         var restaurantUser = await restaurantUserRepository.GetById(userId);
         if (restaurantUser is null)
@@ -43,10 +38,10 @@ public sealed class SupplierService(
 
         var suppliers = await supplierRepository.GetAllWhere(supplier => supplier.ChainId == restaurantUser.ChainId);
 
-        return suppliers.Select(supplier => supplier.ToSupplierResponseDto()).ToList();
+        return suppliers.Select(supplier => supplier.ToSupplierModelDto()).ToList();
     }
 
-    public async Task<Result<SupplierResponseDto>> GetSupplierDetails(Guid userId, Guid supplierId)
+    public async Task<Result<SupplierModelDto>> GetSupplierDetails(Guid userId, Guid supplierId)
     {
         var restaurantUser = await restaurantUserRepository.GetById(userId);
         if (restaurantUser is null)
@@ -60,17 +55,10 @@ public sealed class SupplierService(
             return SupplierErrors.SupplierNotFound;
         }
 
-        return supplier.ToSupplierResponseDto();
+        return supplier.ToSupplierModelDto();
     }
 
-    public async Task<Result<SupplierResponseDto>> UpdateSupplier(
-        Guid userId,
-        Guid supplierId,
-        string companyName,
-        SupplierCategory category,
-        bool isAllDay,
-        TimeOnly? orderCutoffTime,
-        PriceReminderSchedule priceReminderSchedule)
+    public async Task<Result<SupplierModelDto>> UpdateSupplier(Guid userId, Guid supplierId, UpdateSupplierModelDto request)
     {
         var restaurantUser = await restaurantUserRepository.GetById(userId);
         if (restaurantUser is null)
@@ -84,9 +72,9 @@ public sealed class SupplierService(
             return SupplierErrors.SupplierNotFound;
         }
 
-        supplier.UpdateDetails(companyName, category, isAllDay, orderCutoffTime, priceReminderSchedule);
+        supplier.UpdateDetails(request.CompanyName, request.Category, request.IsAllDay, request.OrderCutoffTime, request.PriceReminderSchedule);
         await supplierRepository.SaveChanges();
 
-        return supplier.ToSupplierResponseDto();
+        return supplier.ToSupplierModelDto();
     }
 }
