@@ -10,4 +10,12 @@ public static class ProductResponseMapperExtensions
 
     public static SupplierOfferResponseWebDto ToSupplierOfferResponseWebDto(this SupplierOfferModelDto supplierOfferModelDto) =>
         new(supplierOfferModelDto.SupplierId, supplierOfferModelDto.SupplierCompanyName, supplierOfferModelDto.CurrentPrice);
+
+    public static ProductOfferResponseWebDto ToProductOfferResponseWebDto(this ProductOfferModelDto productOfferModelDto) =>
+        new(
+            productOfferModelDto.ProductId,
+            productOfferModelDto.ProductName,
+            productOfferModelDto.Category,
+            productOfferModelDto.UnitOfMeasure,
+            productOfferModelDto.CurrentPrice);
 }

@@ -14,4 +14,6 @@ public interface IProductService
     Task<Result> LinkSupplierProduct(Guid userId, Guid productId, Guid supplierId);
 
     Task<Result<IReadOnlyList<SupplierOfferModelDto>>> ListSuppliersOffersForProduct(Guid userId, Guid productId);
+
+    Task<Result<IReadOnlyList<ProductOfferModelDto>>> ListProductsForSupplier(Guid userId, Guid supplierId);
 }

@@ -22,4 +22,19 @@ public static class ProductDomainModelMapper
                 supplierProduct.CurrentPrice))
             .ToList();
     }
+
+    public static List<ProductOfferModelDto> ToProductOfferModelDtos(
+        this IEnumerable<SupplierProduct> supplierProducts,
+        IEnumerable<Product> products)
+    {
+        var productsById = products.ToDictionary(product => product.Id);
+
+        return supplierProducts
+            .Select(supplierProduct =>
+            {
+                var product = productsById[supplierProduct.ProductId];
+                return new ProductOfferModelDto(product.Id, product.Name, product.Category, product.UnitOfMeasure, supplierProduct.CurrentPrice);
+            })
+            .ToList();
+    }
 }
