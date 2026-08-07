@@ -27,4 +27,20 @@ public sealed class ProductController(IProductService productService) : Controll
             ? Ok(createdProductResult.Value.ToProductResponseWebDto())
             : createdProductResult.Error.ToErrorResponse();
     }
+
+    [HttpGet]
+    [Authorize(Policy = nameof(Role.RestaurantChainAdmin))]
+    public async Task<IActionResult> ListProducts(string? search)
+    {
+        if (!User.TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var productsResult = await productService.ListProducts(userId, search);
+
+        return productsResult.IsSuccess
+            ? Ok(productsResult.Value.Select(product => product.ToProductResponseWebDto()))
+            : productsResult.Error.ToErrorResponse();
+    }
 }

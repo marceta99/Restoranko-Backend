@@ -33,4 +33,20 @@ public sealed class ProductService(
 
         return createdProduct.ToProductModelDto();
     }
+
+    public async Task<Result<IReadOnlyList<ProductModelDto>>> ListProducts(Guid userId, string? search)
+    {
+        var restaurantUser = await restaurantUserRepository.GetById(userId);
+        if (restaurantUser is null)
+        {
+            return ProductErrors.RestaurantUserNotFound;
+        }
+
+        var products = string.IsNullOrWhiteSpace(search)
+            ? await productRepository.GetAllWhere(product => product.ChainId == restaurantUser.ChainId)
+            : await productRepository.GetAllWhere(product =>
+                product.ChainId == restaurantUser.ChainId && product.Name.Contains(search));
+
+        return products.Select(product => product.ToProductModelDto()).ToList();
+    }
 }
