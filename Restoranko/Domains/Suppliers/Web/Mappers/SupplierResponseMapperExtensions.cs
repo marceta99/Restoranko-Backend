@@ -26,4 +26,11 @@ public static class SupplierResponseMapperExtensions
             salesRepresentativeModelDto.PhoneNumber,
             salesRepresentativeModelDto.Email,
             salesRepresentativeModelDto.PreferredChannel);
+
+    public static RestaurantRepresentativeResponseWebDto ToRestaurantRepresentativeResponseWebDto(this RestaurantRepresentativeModelDto restaurantRepresentativeModelDto) =>
+        new(
+            restaurantRepresentativeModelDto.RestaurantId,
+            restaurantRepresentativeModelDto.RestaurantName,
+            restaurantRepresentativeModelDto.SalesRepresentativeId,
+            restaurantRepresentativeModelDto.SalesRepresentativeFullName);
 }

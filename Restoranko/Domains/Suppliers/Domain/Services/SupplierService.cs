@@ -202,6 +202,27 @@ public sealed class SupplierService(
         return Result.Success();
     }
 
+    public async Task<Result<IReadOnlyList<RestaurantRepresentativeModelDto>>> ListRestaurantRepresentatives(Guid userId, Guid supplierId)
+    {
+        var restaurantUser = await restaurantUserRepository.GetById(userId);
+        if (restaurantUser is null)
+        {
+            return SupplierErrors.RestaurantUserNotFound;
+        }
+
+        var supplier = await supplierRepository.GetById(supplierId);
+        if (supplier is null || supplier.ChainId != restaurantUser.ChainId)
+        {
+            return SupplierErrors.SupplierNotFound;
+        }
+
+        var restaurants = await restaurantRepository.GetAllWhere(restaurant => restaurant.ChainId == restaurantUser.ChainId);
+        var assignments = await assignmentRepository.GetAllWhere(assignment => assignment.SupplierId == supplierId);
+        var salesRepresentatives = await salesRepresentativeRepository.GetAllWhere(salesRepresentative => salesRepresentative.SupplierId == supplierId);
+
+        return restaurants.ToRestaurantRepresentativeModelDtos(assignments, salesRepresentatives);
+    }
+
     public async Task<Result<SupplierModelDto>> ToggleReminders(Guid userId, Guid supplierId, bool remindersEnabled)
     {
         var restaurantUser = await restaurantUserRepository.GetById(userId);

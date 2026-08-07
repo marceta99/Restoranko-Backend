@@ -23,6 +23,8 @@ public interface ISupplierService
 
     Task<Result> SetRestaurantRepresentative(Guid userId, Guid supplierId, Guid restaurantId, Guid salesRepresentativeId);
 
+    Task<Result<IReadOnlyList<RestaurantRepresentativeModelDto>>> ListRestaurantRepresentatives(Guid userId, Guid supplierId);
+
     Task<Result<SupplierModelDto>> ToggleReminders(Guid userId, Guid supplierId, bool remindersEnabled);
 
     Task<Result<SalesRepresentativeModelDto>> SetPreferredChannel(Guid userId, Guid supplierId, Guid salesRepresentativeId, Channel preferredChannel);
