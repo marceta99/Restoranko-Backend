@@ -1,17 +1,17 @@
-using Restoranko.Domains.Chains.Dtos;
+using Restoranko.Domains.Chains.Domain.DomainModelDtos;
 using Restoranko.Shared;
 
 namespace Restoranko.Domains.Chains.Ports.Input;
 
 public interface IChainService
 {
-    Task<IReadOnlyList<ChainListItemResponseDto>> ListChains();
+    Task<IReadOnlyList<ChainListItemModelDto>> ListChains();
 
-    Task<Result<ChainListItemResponseDto>> GetChainDetails(Guid chainId);
+    Task<Result<ChainListItemModelDto>> GetChainDetails(Guid chainId);
 
-    Task<Result<ChainListItemResponseDto>> GetCurrentChain(Guid userId);
+    Task<Result<ChainListItemModelDto>> GetCurrentChain(Guid userId);
 
-    Task<Result<ChainListItemResponseDto>> CreateChain(string name, ChainLogoUploadDto? logo, string adminEmail);
+    Task<Result<ChainListItemModelDto>> CreateChain(CreateChainModelDto request);
 
     Task<Result> ResendInvite(Guid chainId);
 

@@ -1,4 +1,4 @@
-namespace Restoranko.Domains.Chains.Dtos;
+namespace Restoranko.Domains.Chains.Domain.DomainModelDtos;
 
 public enum ChainAdminAccountStatus
 {

@@ -1,7 +1,7 @@
 using Restoranko.Domains.Auth.Ports.Input;
+using Restoranko.Domains.Chains.Domain.DomainModelDtos;
+using Restoranko.Domains.Chains.Domain.Mappers;
 using Restoranko.Domains.Chains.Domain.Models;
-using Restoranko.Domains.Chains.Dtos;
-using Restoranko.Domains.Chains.Mappers;
 using Restoranko.Domains.Chains.Ports.Input;
 using Restoranko.Domains.Restaurants.Domain.Models;
 using Restoranko.Domains.User.Domain.Models;
@@ -24,20 +24,20 @@ public sealed class ChainService(
     private const long MaxLogoSizeBytes = 5 * 1024 * 1024;
     private static readonly string[] AllowedLogoContentTypes = ["image/png", "image/jpeg"];
 
-    public async Task<IReadOnlyList<ChainListItemResponseDto>> ListChains()
+    public async Task<IReadOnlyList<ChainListItemModelDto>> ListChains()
     {
         var chains = await chainRepository.GetAll();
 
-        var result = new List<ChainListItemResponseDto>();
+        var result = new List<ChainListItemModelDto>();
         foreach (var chain in chains)
         {
-            result.Add(await BuildChainListItemResponseDto(chain));
+            result.Add(await BuildChainListItemModelDto(chain));
         }
 
         return result;
     }
 
-    public async Task<Result<ChainListItemResponseDto>> GetChainDetails(Guid chainId)
+    public async Task<Result<ChainListItemModelDto>> GetChainDetails(Guid chainId)
     {
         var chain = await chainRepository.GetById(chainId);
         if (chain is null)
@@ -45,10 +45,10 @@ public sealed class ChainService(
             return ChainErrors.ChainNotFound;
         }
 
-        return await BuildChainListItemResponseDto(chain);
+        return await BuildChainListItemModelDto(chain);
     }
 
-    public async Task<Result<ChainListItemResponseDto>> GetCurrentChain(Guid userId)
+    public async Task<Result<ChainListItemModelDto>> GetCurrentChain(Guid userId)
     {
         var restaurantUser = await restaurantUserRepository.GetById(userId);
         if (restaurantUser is null)
@@ -62,31 +62,31 @@ public sealed class ChainService(
             return ChainErrors.ChainNotFound;
         }
 
-        return await BuildChainListItemResponseDto(chain);
+        return await BuildChainListItemModelDto(chain);
     }
 
-    public async Task<Result<ChainListItemResponseDto>> CreateChain(string name, ChainLogoUploadDto? logo, string adminEmail)
+    public async Task<Result<ChainListItemModelDto>> CreateChain(CreateChainModelDto request)
     {
-        var adminEmailTaken = await userRepository.Any(user => user.Email == adminEmail);
+        var adminEmailTaken = await userRepository.Any(user => user.Email == request.AdminEmail);
         if (adminEmailTaken)
         {
             return ChainErrors.AdminEmailAlreadyExists;
         }
 
         string? logoUrl = null;
-        if (logo is not null)
+        if (request.Logo is not null)
         {
-            if (!AllowedLogoContentTypes.Contains(logo.ContentType))
+            if (!AllowedLogoContentTypes.Contains(request.Logo.ContentType))
             {
                 return ChainErrors.InvalidLogoFileType;
             }
 
-            if (logo.SizeBytes > MaxLogoSizeBytes)
+            if (request.Logo.SizeBytes > MaxLogoSizeBytes)
             {
                 return ChainErrors.LogoTooLarge;
             }
 
-            var uploadResult = await storageService.Upload(logo.Stream, logo.FileName, StorageFolders.ChainLogos);
+            var uploadResult = await storageService.Upload(request.Logo.Stream, request.Logo.FileName, StorageFolders.ChainLogos);
             if (!uploadResult.IsSuccess)
             {
                 return uploadResult.Error;
@@ -95,11 +95,11 @@ public sealed class ChainService(
             logoUrl = uploadResult.Value;
         }
 
-        var chain = new RestaurantChain(name, logoUrl);
+        var chain = new RestaurantChain(request.Name, logoUrl);
         await chainRepository.Add(chain);
 
         var placeholderPasswordHash = authService.GeneratePlaceholderPasswordHash();
-        var admin = new RestaurantChainAdmin(adminEmail, placeholderPasswordHash, string.Empty, chain.Id);
+        var admin = new RestaurantChainAdmin(request.AdminEmail, placeholderPasswordHash, string.Empty, chain.Id);
         await chainAdminRepository.Add(admin);
 
         await chainRepository.SaveChanges();
@@ -110,7 +110,7 @@ public sealed class ChainService(
             return inviteResult.Error;
         }
 
-        return chain.ToChainListItemResponseDto(admin, restaurantCount: 0);
+        return chain.ToChainListItemModelDto(admin, restaurantCount: 0);
     }
 
     public async Task<Result> ResendInvite(Guid chainId)
@@ -149,11 +149,11 @@ public sealed class ChainService(
         return Result.Success();
     }
 
-    private async Task<ChainListItemResponseDto> BuildChainListItemResponseDto(RestaurantChain chain)
+    private async Task<ChainListItemModelDto> BuildChainListItemModelDto(RestaurantChain chain)
     {
         var restaurantCount = (await restaurantRepository.GetAllWhere(restaurant => restaurant.ChainId == chain.Id)).Count;
         var admin = await chainAdminRepository.GetFirstWhere(chainAdmin => chainAdmin.ChainId == chain.Id);
 
-        return chain.ToChainListItemResponseDto(admin, restaurantCount);
+        return chain.ToChainListItemModelDto(admin, restaurantCount);
     }
 }

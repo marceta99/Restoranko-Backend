@@ -1,6 +1,6 @@
-namespace Restoranko.Domains.Chains.Dtos;
+namespace Restoranko.Domains.Chains.Domain.DomainModelDtos;
 
-public sealed record ChainListItemResponseDto(
+public sealed record ChainListItemModelDto(
     Guid Id,
     string Name,
     string? LogoUrl,
