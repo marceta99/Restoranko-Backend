@@ -17,4 +17,7 @@ public static class SupplierRequestMapperExtensions
 
     public static CreateSalesRepresentativeModelDto ToCreateSalesRepresentativeModelDto(this CreateSalesRepresentativeRequestWebDto request) =>
         new(request.FullName, request.PhoneNumber, request.Email, request.PreferredChannel);
+
+    public static UpdateSalesRepresentativeModelDto ToUpdateSalesRepresentativeModelDto(this UpdateSalesRepresentativeRequestWebDto request) =>
+        new(request.FullName, request.PhoneNumber, request.Email, request.PreferredChannel);
 }

@@ -118,4 +118,35 @@ public sealed class SupplierService(
 
         return salesRepresentatives.Select(salesRepresentative => salesRepresentative.ToSalesRepresentativeModelDto()).ToList();
     }
+
+    public async Task<Result<SalesRepresentativeModelDto>> UpdateSalesRepresentative(
+        Guid userId, Guid supplierId, Guid salesRepresentativeId, UpdateSalesRepresentativeModelDto updatedSalesRepresentative)
+    {
+        var restaurantUser = await restaurantUserRepository.GetById(userId);
+        if (restaurantUser is null)
+        {
+            return SupplierErrors.RestaurantUserNotFound;
+        }
+
+        var supplier = await supplierRepository.GetById(supplierId);
+        if (supplier is null || supplier.ChainId != restaurantUser.ChainId)
+        {
+            return SupplierErrors.SupplierNotFound;
+        }
+
+        var salesRepresentative = await salesRepresentativeRepository.GetById(salesRepresentativeId);
+        if (salesRepresentative is null || salesRepresentative.SupplierId != supplierId)
+        {
+            return SupplierErrors.SalesRepresentativeNotFound;
+        }
+
+        salesRepresentative.UpdateDetails(
+            updatedSalesRepresentative.FullName,
+            updatedSalesRepresentative.PhoneNumber,
+            updatedSalesRepresentative.Email,
+            updatedSalesRepresentative.PreferredChannel);
+        await salesRepresentativeRepository.SaveChanges();
+
+        return salesRepresentative.ToSalesRepresentativeModelDto();
+    }
 }

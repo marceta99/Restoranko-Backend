@@ -43,4 +43,21 @@ public sealed class SalesRepresentativeController(ISupplierService supplierServi
             ? Ok(salesRepresentativesResult.Value.Select(salesRepresentative => salesRepresentative.ToSalesRepresentativeResponseWebDto()))
             : salesRepresentativesResult.Error.ToErrorResponse();
     }
+
+    [HttpPut("{id:guid}")]
+    [Authorize(Policy = nameof(Role.RestaurantChainAdmin))]
+    public async Task<IActionResult> UpdateSalesRepresentative(Guid supplierId, Guid id, UpdateSalesRepresentativeRequestWebDto request)
+    {
+        if (!User.TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var updatedSalesRepresentativeResult = await supplierService.UpdateSalesRepresentative(
+            userId, supplierId, id, request.ToUpdateSalesRepresentativeModelDto());
+
+        return updatedSalesRepresentativeResult.IsSuccess
+            ? Ok(updatedSalesRepresentativeResult.Value.ToSalesRepresentativeResponseWebDto())
+            : updatedSalesRepresentativeResult.Error.ToErrorResponse();
+    }
 }

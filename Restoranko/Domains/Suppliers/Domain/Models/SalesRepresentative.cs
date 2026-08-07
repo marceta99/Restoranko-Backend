@@ -20,4 +20,12 @@ public sealed class SalesRepresentative
         PreferredChannel = preferredChannel;
         CreatedAt = DateTime.UtcNow;
     }
+
+    public void UpdateDetails(string fullName, string phoneNumber, string? email, Channel preferredChannel)
+    {
+        FullName = fullName;
+        PhoneNumber = phoneNumber;
+        Email = email;
+        PreferredChannel = preferredChannel;
+    }
 }

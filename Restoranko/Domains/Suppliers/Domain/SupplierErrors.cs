@@ -11,4 +11,8 @@ public static class SupplierErrors
     public static Error SupplierNotFound => Error.NotFound(
         SupplierErrorCodes.SupplierNotFound,
         "Supplier not found.");
+
+    public static Error SalesRepresentativeNotFound => Error.NotFound(
+        SupplierErrorCodes.SalesRepresentativeNotFound,
+        "Sales representative not found.");
 }
