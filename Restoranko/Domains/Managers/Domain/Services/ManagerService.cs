@@ -1,7 +1,9 @@
 using Restoranko.Domains.Auth.Ports.Input;
 using Restoranko.Domains.Chains.Domain.Models;
+using Restoranko.Domains.Managers.Domain.Models;
 using Restoranko.Domains.Managers.Dtos;
 using Restoranko.Domains.Managers.Ports.Input;
+using Restoranko.Domains.Restaurants.Domain.Models;
 using Restoranko.Domains.User.Domain.Models;
 using Restoranko.Infrastructure.Persistence;
 using Restoranko.Shared;
@@ -14,6 +16,8 @@ public sealed class ManagerService(
     IRepository<RestaurantUser> restaurantUserRepository,
     IRepository<UserEntity> userRepository,
     IRepository<RestaurantChain> chainRepository,
+    IRepository<Restaurant> restaurantRepository,
+    IRepository<RestaurantManagerAssignment> assignmentRepository,
     IAuthService authService) : IManagerService
 {
     public async Task<Result<ManagerResponseDto>> CreateManager(Guid userId, string email, string fullName, ManagerType managerType, string phoneNumber)
@@ -48,5 +52,66 @@ public sealed class ManagerService(
         }
 
         return new ManagerResponseDto(manager.Id, manager.Email, manager.FullName, manager.ManagerType, manager.PhoneNumber);
+    }
+
+    public async Task<Result> AssignManagerToRestaurant(Guid userId, Guid managerId, Guid restaurantId)
+    {
+        var restaurantUser = await restaurantUserRepository.GetById(userId);
+        if (restaurantUser is null)
+        {
+            return ManagerErrors.CallerHasNoChain;
+        }
+
+        var manager = await managerRepository.GetById(managerId);
+        if (manager is null || manager.ChainId != restaurantUser.ChainId)
+        {
+            return ManagerErrors.ManagerNotFound;
+        }
+
+        var restaurant = await restaurantRepository.GetById(restaurantId);
+        if (restaurant is null || restaurant.ChainId != restaurantUser.ChainId)
+        {
+            return ManagerErrors.RestaurantNotFound;
+        }
+
+        var alreadyAssigned = await assignmentRepository.Any(assignment =>
+            assignment.ManagerId == managerId && assignment.RestaurantId == restaurantId);
+        if (alreadyAssigned)
+        {
+            return ManagerErrors.AlreadyAssigned;
+        }
+
+        var assignment = new RestaurantManagerAssignment(managerId, restaurantId);
+        await assignmentRepository.Add(assignment);
+        await assignmentRepository.SaveChanges();
+
+        return Result.Success();
+    }
+
+    public async Task<Result> UnassignManagerFromRestaurant(Guid userId, Guid managerId, Guid restaurantId)
+    {
+        var restaurantUser = await restaurantUserRepository.GetById(userId);
+        if (restaurantUser is null)
+        {
+            return ManagerErrors.CallerHasNoChain;
+        }
+
+        var manager = await managerRepository.GetById(managerId);
+        if (manager is null || manager.ChainId != restaurantUser.ChainId)
+        {
+            return ManagerErrors.ManagerNotFound;
+        }
+
+        var assignment = await assignmentRepository.GetFirstWhere(assignment =>
+            assignment.ManagerId == managerId && assignment.RestaurantId == restaurantId);
+        if (assignment is null)
+        {
+            return ManagerErrors.AssignmentNotFound;
+        }
+
+        assignmentRepository.Remove(assignment);
+        await assignmentRepository.SaveChanges();
+
+        return Result.Success();
     }
 }

@@ -45,6 +45,28 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
                     b.ToTable("RestaurantChains", (string)null);
                 });
 
+            modelBuilder.Entity("Restoranko.Domains.Managers.Domain.Models.RestaurantManagerAssignment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid>("ManagerId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid>("RestaurantId")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RestaurantId");
+
+                    b.HasIndex("ManagerId", "RestaurantId")
+                        .IsUnique();
+
+                    b.ToTable("RestaurantManagerAssignments", (string)null);
+                });
+
             modelBuilder.Entity("Restoranko.Domains.Messaging.Domain.Models.OutboundMessage", b =>
                 {
                     b.Property<Guid>("Id")
@@ -558,6 +580,21 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
                         .HasColumnType("varchar(30)");
 
                     b.ToTable("RestaurantManagers", (string)null);
+                });
+
+            modelBuilder.Entity("Restoranko.Domains.Managers.Domain.Models.RestaurantManagerAssignment", b =>
+                {
+                    b.HasOne("Restoranko.Domains.User.Domain.Models.RestaurantManager", null)
+                        .WithMany()
+                        .HasForeignKey("ManagerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Restoranko.Domains.Restaurants.Domain.Models.Restaurant", null)
+                        .WithMany()
+                        .HasForeignKey("RestaurantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Restoranko.Domains.Ordering.Domain.Models.Order", b =>
