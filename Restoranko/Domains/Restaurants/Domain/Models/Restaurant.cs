@@ -20,4 +20,11 @@ public sealed class Restaurant
         DeliveryAddress = deliveryAddress;
         CreatedAt = DateTime.UtcNow;
     }
+
+    public void UpdateDetails(string name, Address address, Address deliveryAddress)
+    {
+        Name = name;
+        Address = address;
+        DeliveryAddress = deliveryAddress;
+    }
 }

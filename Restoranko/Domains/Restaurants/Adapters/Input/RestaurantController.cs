@@ -46,4 +46,23 @@ public sealed class RestaurantController(IRestaurantService restaurantService) :
             ? Ok(restaurantsResult.Value)
             : restaurantsResult.Error.ToErrorResponse();
     }
+
+    [HttpPut("{id:guid}")]
+    [Authorize(Policy = nameof(Role.RestaurantChainAdmin))]
+    public async Task<IActionResult> UpdateRestaurant(Guid id, UpdateRestaurantRequestDto request)
+    {
+        if (!User.TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var address = request.Address.ToAddress();
+        var deliveryAddress = request.DeliveryAddress.ToAddress();
+
+        var updatedRestaurantResult = await restaurantService.UpdateRestaurant(userId, id, request.Name, address, deliveryAddress);
+
+        return updatedRestaurantResult.IsSuccess
+            ? Ok(updatedRestaurantResult.Value)
+            : updatedRestaurantResult.Error.ToErrorResponse();
+    }
 }

@@ -9,4 +9,6 @@ public interface IRestaurantService
     Task<Result<RestaurantResponseDto>> CreateRestaurant(Guid userId, string name, Address address, Address deliveryAddress);
 
     Task<Result<IReadOnlyList<RestaurantResponseDto>>> ListRestaurants(Guid userId);
+
+    Task<Result<RestaurantResponseDto>> UpdateRestaurant(Guid userId, Guid restaurantId, string name, Address address, Address deliveryAddress);
 }

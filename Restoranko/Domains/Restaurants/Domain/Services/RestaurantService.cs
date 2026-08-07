@@ -40,4 +40,24 @@ public sealed class RestaurantService(
 
         return restaurants.Select(restaurant => restaurant.ToRestaurantResponseDto()).ToList();
     }
+
+    public async Task<Result<RestaurantResponseDto>> UpdateRestaurant(Guid userId, Guid restaurantId, string name, Address address, Address deliveryAddress)
+    {
+        var restaurantUser = await restaurantUserRepository.GetById(userId);
+        if (restaurantUser is null)
+        {
+            return RestaurantErrors.CallerHasNoChain;
+        }
+
+        var restaurant = await restaurantRepository.GetById(restaurantId);
+        if (restaurant is null || restaurant.ChainId != restaurantUser.ChainId)
+        {
+            return RestaurantErrors.RestaurantNotFound;
+        }
+
+        restaurant.UpdateDetails(name, address, deliveryAddress);
+        await restaurantRepository.SaveChanges();
+
+        return restaurant.ToRestaurantResponseDto();
+    }
 }
