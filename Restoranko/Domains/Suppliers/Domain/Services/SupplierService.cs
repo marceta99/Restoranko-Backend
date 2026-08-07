@@ -10,7 +10,8 @@ namespace Restoranko.Domains.Suppliers.Domain.Services;
 
 public sealed class SupplierService(
     IRepository<Supplier> supplierRepository,
-    IRepository<RestaurantUser> restaurantUserRepository) : ISupplierService
+    IRepository<RestaurantUser> restaurantUserRepository,
+    IRepository<SalesRepresentative> salesRepresentativeRepository) : ISupplierService
 {
     public async Task<Result<SupplierModelDto>> CreateSupplier(Guid userId, CreateSupplierModelDto request)
     {
@@ -76,5 +77,26 @@ public sealed class SupplierService(
         await supplierRepository.SaveChanges();
 
         return supplier.ToSupplierModelDto();
+    }
+
+    public async Task<Result<SalesRepresentativeModelDto>> CreateSalesRepresentative(Guid userId, Guid supplierId, CreateSalesRepresentativeModelDto newSalesRepresentative)
+    {
+        var restaurantUser = await restaurantUserRepository.GetById(userId);
+        if (restaurantUser is null)
+        {
+            return SupplierErrors.CallerHasNoChain;
+        }
+
+        var supplier = await supplierRepository.GetById(supplierId);
+        if (supplier is null || supplier.ChainId != restaurantUser.ChainId)
+        {
+            return SupplierErrors.SupplierNotFound;
+        }
+
+        var salesRepresentative = new SalesRepresentative(supplierId, newSalesRepresentative.FullName, newSalesRepresentative.PhoneNumber, newSalesRepresentative.PreferredChannel, newSalesRepresentative.Email);
+        var createdSalesRepresentative = await salesRepresentativeRepository.AddAndReturn(salesRepresentative);
+        await salesRepresentativeRepository.SaveChanges();
+
+        return createdSalesRepresentative.ToSalesRepresentativeModelDto();
     }
 }

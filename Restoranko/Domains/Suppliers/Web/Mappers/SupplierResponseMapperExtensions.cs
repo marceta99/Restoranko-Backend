@@ -17,4 +17,13 @@ public static class SupplierResponseMapperExtensions
             supplierModelDto.IsAllDay,
             supplierModelDto.OrderCutoffTime,
             supplierModelDto.PriceReminderSchedule.ToPriceReminderScheduleWebDto());
+
+    public static SalesRepresentativeResponseWebDto ToSalesRepresentativeResponseWebDto(this SalesRepresentativeModelDto salesRepresentativeModelDto) =>
+        new(
+            salesRepresentativeModelDto.Id,
+            salesRepresentativeModelDto.SupplierId,
+            salesRepresentativeModelDto.FullName,
+            salesRepresentativeModelDto.PhoneNumber,
+            salesRepresentativeModelDto.Email,
+            salesRepresentativeModelDto.PreferredChannel);
 }

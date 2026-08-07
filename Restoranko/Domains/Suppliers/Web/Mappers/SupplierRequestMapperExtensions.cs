@@ -14,4 +14,7 @@ public static class SupplierRequestMapperExtensions
 
     public static UpdateSupplierModelDto ToUpdateSupplierModelDto(this UpdateSupplierRequestWebDto request) =>
         new(request.CompanyName, request.Category, request.IsAllDay, request.OrderCutoffTime, request.PriceReminderSchedule.ToPriceReminderSchedule());
+
+    public static CreateSalesRepresentativeModelDto ToCreateSalesRepresentativeModelDto(this CreateSalesRepresentativeRequestWebDto request) =>
+        new(request.FullName, request.PhoneNumber, request.Email, request.PreferredChannel);
 }

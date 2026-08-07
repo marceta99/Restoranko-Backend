@@ -270,6 +270,14 @@ fully generic infrastructure code where the type parameter has no fixed business
 `UnitOfWork.ExecuteInTransaction<T>`'s internal `result` — `T` could be anything, so there's no
 more specific name available).
 
+**`DomainModelDto` parameter names**: never name a service method's `DomainModelDto` parameter
+`request` — that's a Web-layer/HTTP term (a "request" is something a controller receives), and
+`Domain/Services` shouldn't borrow it. Name it after what it represents instead, e.g.
+`CreateSalesRepresentative(Guid userId, Guid supplierId, CreateSalesRepresentativeModelDto
+newSalesRepresentative)`. `Web/` mappers and controllers still call their own parameter `request`
+freely - it genuinely is one there. Same spirit as the `Result` naming rule above: the name
+should read as "the thing this represents" at its own layer, not a generic/borrowed label.
+
 **Domain service registration**: every domain service interface/implementation pair is registered
 in one place — `Infrastructure/DIExtensions/DomainServiceCollectionExtensions.AddDomainServices()`
 — one `services.AddScoped<IX, X>()` line per service, growing as domains add services. `Program.cs`

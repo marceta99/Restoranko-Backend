@@ -12,4 +12,6 @@ public interface ISupplierService
     Task<Result<SupplierModelDto>> GetSupplierDetails(Guid userId, Guid supplierId);
 
     Task<Result<SupplierModelDto>> UpdateSupplier(Guid userId, Guid supplierId, UpdateSupplierModelDto request);
+
+    Task<Result<SalesRepresentativeModelDto>> CreateSalesRepresentative(Guid userId, Guid supplierId, CreateSalesRepresentativeModelDto newSalesRepresentative);
 }
