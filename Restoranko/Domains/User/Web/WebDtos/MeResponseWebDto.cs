@@ -1,8 +1,8 @@
 using Restoranko.Domains.User.Domain.Models;
 
-namespace Restoranko.Domains.User.Dtos;
+namespace Restoranko.Domains.User.Web.WebDtos;
 
-public sealed record MeResponseDto(
+public sealed record MeResponseWebDto(
     Guid Id,
     string Email,
     string FullName,

@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Restoranko.Domains.User.Mappers;
 using Restoranko.Domains.User.Ports.Input;
+using Restoranko.Domains.User.Web.Mappers;
 using Restoranko.Infrastructure.Web;
 
 namespace Restoranko.Domains.User.Adapters.Input;
@@ -25,6 +25,6 @@ public sealed class UserController(IUserService userService) : ControllerBase
             return currentUser.Error.ToErrorResponse();
         }
 
-        return Ok(currentUser.Value.ToMeResponseDto());
+        return Ok(currentUser.Value.ToMeResponseWebDto());
     }
 }
