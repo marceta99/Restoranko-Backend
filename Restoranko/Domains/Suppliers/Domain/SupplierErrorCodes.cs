@@ -2,6 +2,6 @@ namespace Restoranko.Domains.Suppliers.Domain;
 
 public static class SupplierErrorCodes
 {
-    public const string CallerHasNoChain = "CALLER_HAS_NO_CHAIN";
+    public const string RestaurantUserNotFound = "RESTAURANT_USER_NOT_FOUND";
     public const string SupplierNotFound = "SUPPLIER_NOT_FOUND";
 }

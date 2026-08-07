@@ -17,7 +17,7 @@ public sealed class RestaurantService(
         var restaurantUser = await restaurantUserRepository.GetById(userId);
         if (restaurantUser is null)
         {
-            return RestaurantErrors.CallerHasNoChain;
+            return RestaurantErrors.RestaurantUserNotFound;
         }
 
         var restaurant = new Restaurant(restaurantUser.ChainId, request.Name, request.Address, request.DeliveryAddress);
@@ -33,7 +33,7 @@ public sealed class RestaurantService(
         var restaurantUser = await restaurantUserRepository.GetById(userId);
         if (restaurantUser is null)
         {
-            return RestaurantErrors.CallerHasNoChain;
+            return RestaurantErrors.RestaurantUserNotFound;
         }
 
         var restaurants = await restaurantRepository.GetAllWhere(restaurant => restaurant.ChainId == restaurantUser.ChainId);
@@ -46,7 +46,7 @@ public sealed class RestaurantService(
         var restaurantUser = await restaurantUserRepository.GetById(userId);
         if (restaurantUser is null)
         {
-            return RestaurantErrors.CallerHasNoChain;
+            return RestaurantErrors.RestaurantUserNotFound;
         }
 
         var restaurant = await restaurantRepository.GetById(restaurantId);

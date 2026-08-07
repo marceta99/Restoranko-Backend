@@ -18,7 +18,7 @@ public sealed class SupplierService(
         var restaurantUser = await restaurantUserRepository.GetById(userId);
         if (restaurantUser is null)
         {
-            return SupplierErrors.CallerHasNoChain;
+            return SupplierErrors.RestaurantUserNotFound;
         }
 
         var supplier = new Supplier(
@@ -34,7 +34,7 @@ public sealed class SupplierService(
         var restaurantUser = await restaurantUserRepository.GetById(userId);
         if (restaurantUser is null)
         {
-            return SupplierErrors.CallerHasNoChain;
+            return SupplierErrors.RestaurantUserNotFound;
         }
 
         var suppliers = await supplierRepository.GetAllWhere(supplier => supplier.ChainId == restaurantUser.ChainId);
@@ -47,7 +47,7 @@ public sealed class SupplierService(
         var restaurantUser = await restaurantUserRepository.GetById(userId);
         if (restaurantUser is null)
         {
-            return SupplierErrors.CallerHasNoChain;
+            return SupplierErrors.RestaurantUserNotFound;
         }
 
         var supplier = await supplierRepository.GetById(supplierId);
@@ -64,7 +64,7 @@ public sealed class SupplierService(
         var restaurantUser = await restaurantUserRepository.GetById(userId);
         if (restaurantUser is null)
         {
-            return SupplierErrors.CallerHasNoChain;
+            return SupplierErrors.RestaurantUserNotFound;
         }
 
         var supplier = await supplierRepository.GetById(supplierId);
@@ -84,7 +84,7 @@ public sealed class SupplierService(
         var restaurantUser = await restaurantUserRepository.GetById(userId);
         if (restaurantUser is null)
         {
-            return SupplierErrors.CallerHasNoChain;
+            return SupplierErrors.RestaurantUserNotFound;
         }
 
         var supplier = await supplierRepository.GetById(supplierId);
@@ -105,7 +105,7 @@ public sealed class SupplierService(
         var restaurantUser = await restaurantUserRepository.GetById(userId);
         if (restaurantUser is null)
         {
-            return SupplierErrors.CallerHasNoChain;
+            return SupplierErrors.RestaurantUserNotFound;
         }
 
         var supplier = await supplierRepository.GetById(supplierId);

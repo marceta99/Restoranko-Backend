@@ -26,7 +26,7 @@ public sealed class ManagerService(
         var restaurantUser = await restaurantUserRepository.GetById(userId);
         if (restaurantUser is null)
         {
-            return ManagerErrors.CallerHasNoChain;
+            return ManagerErrors.RestaurantUserNotFound;
         }
 
         var emailTaken = await userRepository.Any(user => user.Email == request.Email);
@@ -38,7 +38,7 @@ public sealed class ManagerService(
         var chain = await chainRepository.GetById(restaurantUser.ChainId);
         if (chain is null)
         {
-            return ManagerErrors.CallerHasNoChain;
+            return ManagerErrors.RestaurantUserNotFound;
         }
 
         var placeholderPasswordHash = authService.GeneratePlaceholderPasswordHash();
@@ -60,7 +60,7 @@ public sealed class ManagerService(
         var restaurantUser = await restaurantUserRepository.GetById(userId);
         if (restaurantUser is null)
         {
-            return ManagerErrors.CallerHasNoChain;
+            return ManagerErrors.RestaurantUserNotFound;
         }
 
         var managers = await managerRepository.GetAllWhere(manager => manager.ChainId == restaurantUser.ChainId);
@@ -78,7 +78,7 @@ public sealed class ManagerService(
         var restaurantUser = await restaurantUserRepository.GetById(userId);
         if (restaurantUser is null)
         {
-            return ManagerErrors.CallerHasNoChain;
+            return ManagerErrors.RestaurantUserNotFound;
         }
 
         var manager = await managerRepository.GetById(managerId);
@@ -112,7 +112,7 @@ public sealed class ManagerService(
         var restaurantUser = await restaurantUserRepository.GetById(userId);
         if (restaurantUser is null)
         {
-            return ManagerErrors.CallerHasNoChain;
+            return ManagerErrors.RestaurantUserNotFound;
         }
 
         var manager = await managerRepository.GetById(managerId);
