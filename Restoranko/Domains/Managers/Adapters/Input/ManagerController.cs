@@ -27,6 +27,22 @@ public sealed class ManagerController(IManagerService managerService) : Controll
             : createdManagerResult.Error.ToErrorResponse();
     }
 
+    [HttpGet]
+    [Authorize(Policy = nameof(Role.RestaurantChainAdmin))]
+    public async Task<IActionResult> ListManagers()
+    {
+        if (!User.TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var managersResult = await managerService.ListChainManagers(userId);
+
+        return managersResult.IsSuccess
+            ? Ok(managersResult.Value)
+            : managersResult.Error.ToErrorResponse();
+    }
+
     [HttpPost("{managerId:guid}/restaurants/{restaurantId:guid}")]
     [Authorize(Policy = nameof(Role.RestaurantChainAdmin))]
     public async Task<IActionResult> AssignManagerToRestaurant(Guid managerId, Guid restaurantId)

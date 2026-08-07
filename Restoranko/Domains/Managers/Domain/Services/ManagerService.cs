@@ -2,6 +2,7 @@ using Restoranko.Domains.Auth.Ports.Input;
 using Restoranko.Domains.Chains.Domain.Models;
 using Restoranko.Domains.Managers.Domain.Models;
 using Restoranko.Domains.Managers.Dtos;
+using Restoranko.Domains.Managers.Mappers;
 using Restoranko.Domains.Managers.Ports.Input;
 using Restoranko.Domains.Restaurants.Domain.Models;
 using Restoranko.Domains.User.Domain.Models;
@@ -52,6 +53,24 @@ public sealed class ManagerService(
         }
 
         return new ManagerResponseDto(manager.Id, manager.Email, manager.FullName, manager.ManagerType, manager.PhoneNumber);
+    }
+
+    public async Task<Result<IReadOnlyList<ManagerWithAssignmentsResponseDto>>> ListChainManagers(Guid userId)
+    {
+        var restaurantUser = await restaurantUserRepository.GetById(userId);
+        if (restaurantUser is null)
+        {
+            return ManagerErrors.CallerHasNoChain;
+        }
+
+        var managers = await managerRepository.GetAllWhere(manager => manager.ChainId == restaurantUser.ChainId);
+        var managerIds = managers.Select(manager => manager.Id).ToList();
+
+        var assignments = await assignmentRepository.GetAllWhere(assignment => managerIds.Contains(assignment.ManagerId));
+        var restaurantIds = assignments.Select(assignment => assignment.RestaurantId).Distinct().ToList();
+        var restaurants = await restaurantRepository.GetAllWhere(restaurant => restaurantIds.Contains(restaurant.Id));
+
+        return managers.Select(manager => manager.ToManagerWithAssignmentsResponseDto(assignments, restaurants)).ToList();
     }
 
     public async Task<Result> AssignManagerToRestaurant(Guid userId, Guid managerId, Guid restaurantId)
