@@ -10,4 +10,6 @@ public interface IProductService
     Task<Result<IReadOnlyList<ProductModelDto>>> ListProducts(Guid userId, string? search);
 
     Task<Result<ProductModelDto>> UpdateProduct(Guid userId, Guid productId, UpdateProductModelDto updatedProduct);
+
+    Task<Result> LinkSupplierProduct(Guid userId, Guid productId, Guid supplierId);
 }

@@ -59,4 +59,20 @@ public sealed class ProductController(IProductService productService) : Controll
             ? Ok(updatedProductResult.Value.ToProductResponseWebDto())
             : updatedProductResult.Error.ToErrorResponse();
     }
+
+    [HttpPost("{productId:guid}/suppliers/{supplierId:guid}")]
+    [Authorize(Policy = nameof(Role.RestaurantChainAdmin))]
+    public async Task<IActionResult> LinkSupplierProduct(Guid productId, Guid supplierId)
+    {
+        if (!User.TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var linkResult = await productService.LinkSupplierProduct(userId, productId, supplierId);
+
+        return linkResult.IsSuccess
+            ? NoContent()
+            : linkResult.Error.ToErrorResponse();
+    }
 }

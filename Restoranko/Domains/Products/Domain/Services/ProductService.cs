@@ -2,6 +2,7 @@ using Restoranko.Domains.Products.Domain.DomainModelDtos;
 using Restoranko.Domains.Products.Domain.Mappers;
 using Restoranko.Domains.Products.Domain.Models;
 using Restoranko.Domains.Products.Ports.Input;
+using Restoranko.Domains.Suppliers.Domain.Models;
 using Restoranko.Domains.User.Domain.Models;
 using Restoranko.Infrastructure.Persistence;
 using Restoranko.Shared;
@@ -10,7 +11,9 @@ namespace Restoranko.Domains.Products.Domain.Services;
 
 public sealed class ProductService(
     IRepository<Product> productRepository,
-    IRepository<RestaurantUser> restaurantUserRepository) : IProductService
+    IRepository<RestaurantUser> restaurantUserRepository,
+    IRepository<Supplier> supplierRepository,
+    IRepository<SupplierProduct> supplierProductRepository) : IProductService
 {
     public async Task<Result<ProductModelDto>> CreateProduct(Guid userId, CreateProductModelDto newProduct)
     {
@@ -75,5 +78,39 @@ public sealed class ProductService(
         await productRepository.SaveChanges();
 
         return product.ToProductModelDto();
+    }
+
+    public async Task<Result> LinkSupplierProduct(Guid userId, Guid productId, Guid supplierId)
+    {
+        var restaurantUser = await restaurantUserRepository.GetById(userId);
+        if (restaurantUser is null)
+        {
+            return ProductErrors.RestaurantUserNotFound;
+        }
+
+        var product = await productRepository.GetById(productId);
+        if (product is null || product.ChainId != restaurantUser.ChainId)
+        {
+            return ProductErrors.ProductNotFound;
+        }
+
+        var supplier = await supplierRepository.GetById(supplierId);
+        if (supplier is null || supplier.ChainId != restaurantUser.ChainId)
+        {
+            return ProductErrors.SupplierNotFound;
+        }
+
+        var alreadyLinked = await supplierProductRepository.Any(supplierProduct =>
+            supplierProduct.SupplierId == supplierId && supplierProduct.ProductId == productId);
+        if (alreadyLinked)
+        {
+            return ProductErrors.SupplierProductAlreadyLinked;
+        }
+
+        var link = new SupplierProduct(supplierId, productId);
+        await supplierProductRepository.Add(link);
+        await supplierProductRepository.SaveChanges();
+
+        return Result.Success();
     }
 }
