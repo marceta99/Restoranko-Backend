@@ -140,6 +140,14 @@ Domains/<Ctx>/
                       about - one per use-case input/output, `sealed record`s named
                       `<UseCase>ModelDto` (e.g. `CreateChainModelDto`,
                       `ChainListItemModelDto`). Services never see a WebDto.
+    Mappers/          optional - only exists when a service's entity(-ies) -> ModelDto
+                      step is real combining logic (not a trivial 1:1 copy), e.g.
+                      computing `ChainAdminAccountStatus` from an admin's
+                      `IsProfileActivated`, or joining a manager's assignments to
+                      restaurant names. Unlike Web/Mappers/, this is a single file,
+                      one class, named `<Domain>DomainModelMapper` (e.g.
+                      `ChainDomainModelMapper`) - no Request/Response split, since
+                      this direction is always "entities in, ModelDto out."
   Web/       controller-facing layer — the only place WebDto <-> DomainModelDto
              translation happens
     WebDtos/   HTTP request/response shapes, as `sealed record`s named

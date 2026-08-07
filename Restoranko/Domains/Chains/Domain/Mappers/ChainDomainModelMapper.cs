@@ -4,7 +4,7 @@ using Restoranko.Domains.User.Domain.Models;
 
 namespace Restoranko.Domains.Chains.Domain.Mappers;
 
-public static class ChainResponseMapperExtensions
+public static class ChainDomainModelMapper
 {
     public static ChainListItemModelDto ToChainListItemModelDto(
         this RestaurantChain chain, RestaurantChainAdmin? admin, int restaurantCount)

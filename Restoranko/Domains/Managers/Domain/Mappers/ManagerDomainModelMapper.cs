@@ -1,13 +1,16 @@
+using Restoranko.Domains.Managers.Domain.DomainModelDtos;
 using Restoranko.Domains.Managers.Domain.Models;
-using Restoranko.Domains.Managers.Dtos;
 using Restoranko.Domains.Restaurants.Domain.Models;
 using Restoranko.Domains.User.Domain.Models;
 
-namespace Restoranko.Domains.Managers.Mappers;
+namespace Restoranko.Domains.Managers.Domain.Mappers;
 
-public static class ManagerResponseMapperExtensions
+public static class ManagerDomainModelMapper
 {
-    public static ManagerWithAssignmentsResponseDto ToManagerWithAssignmentsResponseDto(
+    public static ManagerModelDto ToManagerModelDto(this RestaurantManager manager) =>
+        new(manager.Id, manager.Email, manager.FullName, manager.ManagerType, manager.PhoneNumber);
+
+    public static ManagerWithAssignmentsModelDto ToManagerWithAssignmentsModelDto(
         this RestaurantManager manager,
         IEnumerable<RestaurantManagerAssignment> assignments,
         IEnumerable<Restaurant> restaurants)
@@ -17,14 +20,14 @@ public static class ManagerResponseMapperExtensions
         var assignedRestaurants = assignments
             .Where(assignment => assignment.ManagerId == manager.Id)
             .Select(assignment => restaurantsById[assignment.RestaurantId])
-            .Select(restaurant => new AssignedRestaurantDto(restaurant.Id, restaurant.Name))
+            .Select(restaurant => new AssignedRestaurantModelDto(restaurant.Id, restaurant.Name))
             .ToList();
 
         var assignmentStatus = assignedRestaurants.Count > 0
             ? ManagerAssignmentStatus.Assigned
             : ManagerAssignmentStatus.NotAssigned;
 
-        return new ManagerWithAssignmentsResponseDto(
+        return new ManagerWithAssignmentsModelDto(
             manager.Id,
             manager.Email,
             manager.FullName,

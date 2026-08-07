@@ -1,8 +1,8 @@
 using Restoranko.Domains.Auth.Ports.Input;
 using Restoranko.Domains.Chains.Domain.Models;
+using Restoranko.Domains.Managers.Domain.DomainModelDtos;
+using Restoranko.Domains.Managers.Domain.Mappers;
 using Restoranko.Domains.Managers.Domain.Models;
-using Restoranko.Domains.Managers.Dtos;
-using Restoranko.Domains.Managers.Mappers;
 using Restoranko.Domains.Managers.Ports.Input;
 using Restoranko.Domains.Restaurants.Domain.Models;
 using Restoranko.Domains.User.Domain.Models;
@@ -21,7 +21,7 @@ public sealed class ManagerService(
     IRepository<RestaurantManagerAssignment> assignmentRepository,
     IAuthService authService) : IManagerService
 {
-    public async Task<Result<ManagerResponseDto>> CreateManager(Guid userId, string email, string fullName, ManagerType managerType, string phoneNumber)
+    public async Task<Result<ManagerModelDto>> CreateManager(Guid userId, CreateManagerModelDto request)
     {
         var restaurantUser = await restaurantUserRepository.GetById(userId);
         if (restaurantUser is null)
@@ -29,7 +29,7 @@ public sealed class ManagerService(
             return ManagerErrors.CallerHasNoChain;
         }
 
-        var emailTaken = await userRepository.Any(user => user.Email == email);
+        var emailTaken = await userRepository.Any(user => user.Email == request.Email);
         if (emailTaken)
         {
             return ManagerErrors.EmailAlreadyExists;
@@ -42,7 +42,7 @@ public sealed class ManagerService(
         }
 
         var placeholderPasswordHash = authService.GeneratePlaceholderPasswordHash();
-        var manager = new RestaurantManager(email, placeholderPasswordHash, fullName, restaurantUser.ChainId, managerType, phoneNumber);
+        var manager = new RestaurantManager(request.Email, placeholderPasswordHash, request.FullName, restaurantUser.ChainId, request.ManagerType, request.PhoneNumber);
         await managerRepository.Add(manager);
         await managerRepository.SaveChanges();
 
@@ -52,10 +52,10 @@ public sealed class ManagerService(
             return inviteResult.Error;
         }
 
-        return new ManagerResponseDto(manager.Id, manager.Email, manager.FullName, manager.ManagerType, manager.PhoneNumber);
+        return manager.ToManagerModelDto();
     }
 
-    public async Task<Result<IReadOnlyList<ManagerWithAssignmentsResponseDto>>> ListChainManagers(Guid userId)
+    public async Task<Result<IReadOnlyList<ManagerWithAssignmentsModelDto>>> ListChainManagers(Guid userId)
     {
         var restaurantUser = await restaurantUserRepository.GetById(userId);
         if (restaurantUser is null)
@@ -70,7 +70,7 @@ public sealed class ManagerService(
         var restaurantIds = assignments.Select(assignment => assignment.RestaurantId).Distinct().ToList();
         var restaurants = await restaurantRepository.GetAllWhere(restaurant => restaurantIds.Contains(restaurant.Id));
 
-        return managers.Select(manager => manager.ToManagerWithAssignmentsResponseDto(assignments, restaurants)).ToList();
+        return managers.Select(manager => manager.ToManagerWithAssignmentsModelDto(assignments, restaurants)).ToList();
     }
 
     public async Task<Result> AssignManagerToRestaurant(Guid userId, Guid managerId, Guid restaurantId)

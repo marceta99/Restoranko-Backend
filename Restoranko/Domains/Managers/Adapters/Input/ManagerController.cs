@@ -1,7 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Restoranko.Domains.Managers.Dtos;
 using Restoranko.Domains.Managers.Ports.Input;
+using Restoranko.Domains.Managers.Web.Mappers;
+using Restoranko.Domains.Managers.Web.WebDtos;
 using Restoranko.Domains.User.Domain.Models;
 using Restoranko.Infrastructure.Web;
 
@@ -13,17 +14,17 @@ public sealed class ManagerController(IManagerService managerService) : Controll
 {
     [HttpPost]
     [Authorize(Policy = nameof(Role.RestaurantChainAdmin))]
-    public async Task<IActionResult> CreateManager(CreateManagerRequestDto request)
+    public async Task<IActionResult> CreateManager(CreateManagerRequestWebDto request)
     {
         if (!User.TryGetUserId(out var userId))
         {
             return Unauthorized();
         }
 
-        var createdManagerResult = await managerService.CreateManager(userId, request.Email, request.FullName, request.ManagerType, request.PhoneNumber);
+        var createdManagerResult = await managerService.CreateManager(userId, request.ToCreateManagerModelDto());
 
         return createdManagerResult.IsSuccess
-            ? Ok(createdManagerResult.Value)
+            ? Ok(createdManagerResult.Value.ToManagerResponseWebDto())
             : createdManagerResult.Error.ToErrorResponse();
     }
 
@@ -39,7 +40,7 @@ public sealed class ManagerController(IManagerService managerService) : Controll
         var managersResult = await managerService.ListChainManagers(userId);
 
         return managersResult.IsSuccess
-            ? Ok(managersResult.Value)
+            ? Ok(managersResult.Value.Select(manager => manager.ToManagerWithAssignmentsResponseWebDto()))
             : managersResult.Error.ToErrorResponse();
     }
 

@@ -1,4 +1,4 @@
-namespace Restoranko.Domains.Managers.Dtos;
+namespace Restoranko.Domains.Managers.Domain.DomainModelDtos;
 
 public enum ManagerAssignmentStatus
 {

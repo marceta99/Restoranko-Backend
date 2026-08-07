@@ -1,14 +1,13 @@
-using Restoranko.Domains.Managers.Dtos;
-using Restoranko.Domains.User.Domain.Models;
+using Restoranko.Domains.Managers.Domain.DomainModelDtos;
 using Restoranko.Shared;
 
 namespace Restoranko.Domains.Managers.Ports.Input;
 
 public interface IManagerService
 {
-    Task<Result<ManagerResponseDto>> CreateManager(Guid userId, string email, string fullName, ManagerType managerType, string phoneNumber);
+    Task<Result<ManagerModelDto>> CreateManager(Guid userId, CreateManagerModelDto request);
 
-    Task<Result<IReadOnlyList<ManagerWithAssignmentsResponseDto>>> ListChainManagers(Guid userId);
+    Task<Result<IReadOnlyList<ManagerWithAssignmentsModelDto>>> ListChainManagers(Guid userId);
 
     Task<Result> AssignManagerToRestaurant(Guid userId, Guid managerId, Guid restaurantId);
 
