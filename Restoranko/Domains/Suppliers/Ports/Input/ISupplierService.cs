@@ -1,4 +1,5 @@
 using Restoranko.Domains.Suppliers.Domain.DomainModelDtos;
+using Restoranko.Domains.Suppliers.Domain.Models;
 using Restoranko.Shared;
 
 namespace Restoranko.Domains.Suppliers.Ports.Input;
@@ -23,4 +24,6 @@ public interface ISupplierService
     Task<Result> SetRestaurantRepresentative(Guid userId, Guid supplierId, Guid restaurantId, Guid salesRepresentativeId);
 
     Task<Result<SupplierModelDto>> ToggleReminders(Guid userId, Guid supplierId, bool remindersEnabled);
+
+    Task<Result<SalesRepresentativeModelDto>> SetPreferredChannel(Guid userId, Guid supplierId, Guid salesRepresentativeId, Channel preferredChannel);
 }

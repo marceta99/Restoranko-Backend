@@ -28,4 +28,9 @@ public sealed class SalesRepresentative
         Email = email;
         PreferredChannel = preferredChannel;
     }
+
+    public void SetPreferredChannel(Channel preferredChannel)
+    {
+        PreferredChannel = preferredChannel;
+    }
 }

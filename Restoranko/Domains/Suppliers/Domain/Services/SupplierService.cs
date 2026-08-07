@@ -221,4 +221,30 @@ public sealed class SupplierService(
 
         return supplier.ToSupplierModelDto();
     }
+
+    public async Task<Result<SalesRepresentativeModelDto>> SetPreferredChannel(Guid userId, Guid supplierId, Guid salesRepresentativeId, Channel preferredChannel)
+    {
+        var restaurantUser = await restaurantUserRepository.GetById(userId);
+        if (restaurantUser is null)
+        {
+            return SupplierErrors.RestaurantUserNotFound;
+        }
+
+        var supplier = await supplierRepository.GetById(supplierId);
+        if (supplier is null || supplier.ChainId != restaurantUser.ChainId)
+        {
+            return SupplierErrors.SupplierNotFound;
+        }
+
+        var salesRepresentative = await salesRepresentativeRepository.GetById(salesRepresentativeId);
+        if (salesRepresentative is null || salesRepresentative.SupplierId != supplierId)
+        {
+            return SupplierErrors.SalesRepresentativeNotFound;
+        }
+
+        salesRepresentative.SetPreferredChannel(preferredChannel);
+        await salesRepresentativeRepository.SaveChanges();
+
+        return salesRepresentative.ToSalesRepresentativeModelDto();
+    }
 }

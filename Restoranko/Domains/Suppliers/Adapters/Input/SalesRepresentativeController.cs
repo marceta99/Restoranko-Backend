@@ -60,4 +60,20 @@ public sealed class SalesRepresentativeController(ISupplierService supplierServi
             ? Ok(updatedSalesRepresentativeResult.Value.ToSalesRepresentativeResponseWebDto())
             : updatedSalesRepresentativeResult.Error.ToErrorResponse();
     }
+
+    [HttpPut("{id:guid}/preferred-channel")]
+    [Authorize(Policy = nameof(Role.RestaurantChainAdmin))]
+    public async Task<IActionResult> SetPreferredChannel(Guid supplierId, Guid id, SetPreferredChannelRequestWebDto request)
+    {
+        if (!User.TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var updatedSalesRepresentativeResult = await supplierService.SetPreferredChannel(userId, supplierId, id, request.PreferredChannel);
+
+        return updatedSalesRepresentativeResult.IsSuccess
+            ? Ok(updatedSalesRepresentativeResult.Value.ToSalesRepresentativeResponseWebDto())
+            : updatedSalesRepresentativeResult.Error.ToErrorResponse();
+    }
 }
