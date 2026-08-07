@@ -99,4 +99,23 @@ public sealed class SupplierService(
 
         return createdSalesRepresentative.ToSalesRepresentativeModelDto();
     }
+
+    public async Task<Result<IReadOnlyList<SalesRepresentativeModelDto>>> ListSalesRepresentatives(Guid userId, Guid supplierId)
+    {
+        var restaurantUser = await restaurantUserRepository.GetById(userId);
+        if (restaurantUser is null)
+        {
+            return SupplierErrors.CallerHasNoChain;
+        }
+
+        var supplier = await supplierRepository.GetById(supplierId);
+        if (supplier is null || supplier.ChainId != restaurantUser.ChainId)
+        {
+            return SupplierErrors.SupplierNotFound;
+        }
+
+        var salesRepresentatives = await salesRepresentativeRepository.GetAllWhere(salesRepresentative => salesRepresentative.SupplierId == supplierId);
+
+        return salesRepresentatives.Select(salesRepresentative => salesRepresentative.ToSalesRepresentativeModelDto()).ToList();
+    }
 }
