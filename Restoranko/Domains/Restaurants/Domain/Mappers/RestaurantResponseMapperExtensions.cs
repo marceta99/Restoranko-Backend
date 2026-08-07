@@ -1,0 +1,10 @@
+using Restoranko.Domains.Restaurants.Domain.DomainModelDtos;
+using Restoranko.Domains.Restaurants.Domain.Models;
+
+namespace Restoranko.Domains.Restaurants.Domain.Mappers;
+
+public static class RestaurantResponseMapperExtensions
+{
+    public static RestaurantModelDto ToRestaurantModelDto(this Restaurant restaurant) =>
+        new(restaurant.Id, restaurant.Name, restaurant.Address, restaurant.DeliveryAddress);
+}
