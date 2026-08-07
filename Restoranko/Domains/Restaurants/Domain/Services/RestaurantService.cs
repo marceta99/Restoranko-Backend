@@ -27,4 +27,17 @@ public sealed class RestaurantService(
 
         return createdRestaurant.ToRestaurantResponseDto();
     }
+
+    public async Task<Result<IReadOnlyList<RestaurantResponseDto>>> ListRestaurants(Guid userId)
+    {
+        var restaurantUser = await restaurantUserRepository.GetById(userId);
+        if (restaurantUser is null)
+        {
+            return RestaurantErrors.CallerHasNoChain;
+        }
+
+        var restaurants = await restaurantRepository.GetAllWhere(restaurant => restaurant.ChainId == restaurantUser.ChainId);
+
+        return restaurants.Select(restaurant => restaurant.ToRestaurantResponseDto()).ToList();
+    }
 }

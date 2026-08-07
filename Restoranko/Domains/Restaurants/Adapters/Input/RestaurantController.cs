@@ -30,4 +30,20 @@ public sealed class RestaurantController(IRestaurantService restaurantService) :
             ? Ok(createdRestaurantResult.Value)
             : createdRestaurantResult.Error.ToErrorResponse();
     }
+
+    [HttpGet]
+    [Authorize(Policy = nameof(Role.RestaurantChainAdmin))]
+    public async Task<IActionResult> ListRestaurants()
+    {
+        if (!User.TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var restaurantsResult = await restaurantService.ListRestaurants(userId);
+
+        return restaurantsResult.IsSuccess
+            ? Ok(restaurantsResult.Value)
+            : restaurantsResult.Error.ToErrorResponse();
+    }
 }
