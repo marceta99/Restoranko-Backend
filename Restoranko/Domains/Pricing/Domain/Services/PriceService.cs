@@ -89,4 +89,30 @@ public sealed class PriceService(
 
         return supplier.ToSupplierPriceProfileModelDto(supplierProducts);
     }
+
+    public async Task<Result<PriceChangeModelDto>> UpdatePriceByToken(Guid token, Guid productId, decimal newPrice)
+    {
+        var supplier = await supplierRepository.GetFirstWhere(supplier => supplier.PriceUpdateToken == token);
+        if (supplier is null)
+        {
+            return PricingErrors.InvalidPriceToken;
+        }
+
+        var supplierProduct = await supplierProductRepository.GetFirstWhere(supplierProduct =>
+            supplierProduct.SupplierId == supplier.Id && supplierProduct.ProductId == productId);
+        if (supplierProduct is null)
+        {
+            return PricingErrors.SupplierProductNotFound;
+        }
+
+        var oldPrice = supplierProduct.CurrentPrice;
+        supplierProduct.SetPrice(newPrice);
+        supplierProductRepository.Update(supplierProduct);
+
+        var priceChange = new PriceChange(supplierProduct.Id, oldPrice, newPrice, PriceChangeSource.Supplier);
+        await priceChangeRepository.Add(priceChange);
+        await priceChangeRepository.SaveChanges();
+
+        return priceChange.ToPriceChangeModelDto();
+    }
 }
