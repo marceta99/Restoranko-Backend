@@ -9,7 +9,7 @@ public static class ProductResponseMapperExtensions
         new(productModelDto.Id, productModelDto.Name, productModelDto.Category, productModelDto.UnitOfMeasure);
 
     public static SupplierOfferResponseWebDto ToSupplierOfferResponseWebDto(this SupplierOfferModelDto supplierOfferModelDto) =>
-        new(supplierOfferModelDto.SupplierId, supplierOfferModelDto.SupplierCompanyName, supplierOfferModelDto.CurrentPrice);
+        new(supplierOfferModelDto.SupplierId, supplierOfferModelDto.SupplierCompanyName, supplierOfferModelDto.CurrentPrice, supplierOfferModelDto.PriceStatus);
 
     public static ProductOfferResponseWebDto ToProductOfferResponseWebDto(this ProductOfferModelDto productOfferModelDto) =>
         new(
@@ -17,5 +17,6 @@ public static class ProductResponseMapperExtensions
             productOfferModelDto.ProductName,
             productOfferModelDto.Category,
             productOfferModelDto.UnitOfMeasure,
-            productOfferModelDto.CurrentPrice);
+            productOfferModelDto.CurrentPrice,
+            productOfferModelDto.PriceStatus);
 }

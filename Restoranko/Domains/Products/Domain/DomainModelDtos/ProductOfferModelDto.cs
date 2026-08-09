@@ -7,4 +7,5 @@ public sealed record ProductOfferModelDto(
     string ProductName,
     ProductCategory Category,
     UnitOfMeasure UnitOfMeasure,
-    decimal? CurrentPrice);
+    decimal? CurrentPrice,
+    PriceStatus PriceStatus);
