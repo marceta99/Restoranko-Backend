@@ -53,4 +53,9 @@ public sealed class Supplier
     {
         PriceReminderSchedule = PriceReminderSchedule with { RemindersEnabled = remindersEnabled };
     }
+
+    public void RegenerateToken()
+    {
+        PriceUpdateToken = Guid.NewGuid();
+    }
 }

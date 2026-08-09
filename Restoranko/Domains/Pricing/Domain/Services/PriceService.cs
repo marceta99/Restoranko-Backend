@@ -115,4 +115,24 @@ public sealed class PriceService(
 
         return priceChange.ToPriceChangeModelDto();
     }
+
+    public async Task<Result<Guid>> RegenerateToken(Guid userId, Guid supplierId)
+    {
+        var restaurantUser = await restaurantUserRepository.GetById(userId);
+        if (restaurantUser is null)
+        {
+            return PricingErrors.RestaurantUserNotFound;
+        }
+
+        var supplier = await supplierRepository.GetById(supplierId);
+        if (supplier is null || supplier.ChainId != restaurantUser.ChainId)
+        {
+            return PricingErrors.SupplierNotFound;
+        }
+
+        supplier.RegenerateToken();
+        await supplierRepository.SaveChanges();
+
+        return supplier.PriceUpdateToken;
+    }
 }

@@ -9,4 +9,5 @@ public interface IPriceService
     Task<Result<IReadOnlyList<PriceChangeModelDto>>> GetPriceHistory(Guid userId, Guid supplierId, Guid productId);
     Task<Result<SupplierPriceProfileModelDto>> ResolveByToken(Guid token);
     Task<Result<PriceChangeModelDto>> UpdatePriceByToken(Guid token, Guid productId, decimal newPrice);
+    Task<Result<Guid>> RegenerateToken(Guid userId, Guid supplierId);
 }

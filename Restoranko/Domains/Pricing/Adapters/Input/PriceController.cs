@@ -43,4 +43,20 @@ public sealed class PriceController(IPriceService priceService) : ControllerBase
             ? Ok(priceHistoryResult.Value.Select(priceChange => priceChange.ToPriceChangeResponseWebDto()))
             : priceHistoryResult.Error.ToErrorResponse();
     }
+
+    [HttpPost("~/api/suppliers/{supplierId:guid}/price-token/regenerate")]
+    [Authorize(Policy = nameof(Role.RestaurantChainAdmin))]
+    public async Task<IActionResult> RegenerateToken(Guid supplierId)
+    {
+        if (!User.TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var tokenResult = await priceService.RegenerateToken(userId, supplierId);
+
+        return tokenResult.IsSuccess
+            ? Ok(new RegenerateTokenResponseWebDto(tokenResult.Value))
+            : tokenResult.Error.ToErrorResponse();
+    }
 }
