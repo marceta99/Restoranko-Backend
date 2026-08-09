@@ -1,0 +1,30 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Restoranko.Domains.Pricing.Ports.Input;
+using Restoranko.Domains.Pricing.Web.Mappers;
+using Restoranko.Domains.Pricing.Web.WebDtos;
+using Restoranko.Domains.User.Domain.Models;
+using Restoranko.Infrastructure.Web;
+
+namespace Restoranko.Domains.Pricing.Adapters.Input;
+
+[ApiController]
+[Route("api/suppliers/{supplierId:guid}/products/{productId:guid}/price")]
+public sealed class PriceController(IPriceService priceService) : ControllerBase
+{
+    [HttpPut]
+    [Authorize(Policy = nameof(Role.RestaurantChainAdmin))]
+    public async Task<IActionResult> SetPrice(Guid supplierId, Guid productId, SetPriceRequestWebDto request)
+    {
+        if (!User.TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var priceChangeResult = await priceService.SetPrice(userId, supplierId, productId, request.NewPrice);
+
+        return priceChangeResult.IsSuccess
+            ? Ok(priceChangeResult.Value.ToPriceChangeResponseWebDto())
+            : priceChangeResult.Error.ToErrorResponse();
+    }
+}

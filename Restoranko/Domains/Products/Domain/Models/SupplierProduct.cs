@@ -16,4 +16,9 @@ public sealed class SupplierProduct
         CurrentPrice = currentPrice;
         CreatedAt = DateTime.UtcNow;
     }
+
+    public void SetPrice(decimal newPrice)
+    {
+        CurrentPrice = newPrice;
+    }
 }
