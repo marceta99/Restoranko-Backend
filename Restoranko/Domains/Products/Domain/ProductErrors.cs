@@ -15,12 +15,4 @@ public static class ProductErrors
     public static Error ProductNotFound => Error.NotFound(
         ProductErrorCodes.ProductNotFound,
         "Product not found.");
-
-    public static Error SupplierNotFound => Error.NotFound(
-        ProductErrorCodes.SupplierNotFound,
-        "Supplier not found.");
-
-    public static Error SupplierProductAlreadyLinked => Error.Conflict(
-        ProductErrorCodes.SupplierProductAlreadyLinked,
-        "This product is already linked to this supplier.");
 }

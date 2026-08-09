@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Restoranko.Domains.Pricing.Domain.Models;
-using Restoranko.Domains.Products.Domain.Models;
+using Restoranko.Domains.SupplierProducts.Domain.Models;
 using UserEntity = Restoranko.Domains.User.Domain.Models.User;
 
 namespace Restoranko.Domains.Pricing.Adapters.Output;
@@ -12,34 +12,34 @@ public sealed class PriceChangeDbConfiguration : IEntityTypeConfiguration<PriceC
     {
         builder.ToTable("PriceChanges");
 
-        builder.HasKey(pc => pc.Id);
+        builder.HasKey(priceChange => priceChange.Id);
 
-        builder.Property(pc => pc.SupplierProductId)
+        builder.Property(priceChange => priceChange.SupplierProductId)
             .IsRequired();
 
-        builder.Property(pc => pc.OldPrice)
+        builder.Property(priceChange => priceChange.OldPrice)
             .HasColumnType("decimal(10,2)");
 
-        builder.Property(pc => pc.NewPrice)
+        builder.Property(priceChange => priceChange.NewPrice)
             .IsRequired()
             .HasColumnType("decimal(10,2)");
 
-        builder.Property(pc => pc.ChangedAt)
+        builder.Property(priceChange => priceChange.ChangedAt)
             .IsRequired();
 
-        builder.Property(pc => pc.Source)
+        builder.Property(priceChange => priceChange.Source)
             .IsRequired()
             .HasConversion<string>()
             .HasMaxLength(20);
 
         builder.HasOne<SupplierProduct>()
             .WithMany()
-            .HasForeignKey(pc => pc.SupplierProductId)
+            .HasForeignKey(priceChange => priceChange.SupplierProductId)
             .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasOne<UserEntity>()
             .WithMany()
-            .HasForeignKey(pc => pc.ChangedByUserId)
+            .HasForeignKey(priceChange => priceChange.ChangedByUserId)
             .OnDelete(DeleteBehavior.SetNull);
     }
 }

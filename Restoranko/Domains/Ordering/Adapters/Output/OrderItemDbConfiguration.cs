@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Restoranko.Domains.Ordering.Domain.Models;
-using Restoranko.Domains.Products.Domain.Models;
+using Restoranko.Domains.SupplierProducts.Domain.Models;
 
 namespace Restoranko.Domains.Ordering.Adapters.Output;
 

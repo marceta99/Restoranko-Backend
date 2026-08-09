@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
-using Restoranko.Domains.Products.Adapters.Output;
-using Restoranko.Domains.Products.Ports.Output;
+using Restoranko.Domains.SupplierProducts.Adapters.Output;
+using Restoranko.Domains.SupplierProducts.Ports.Output;
 using Restoranko.Infrastructure.Persistence;
 using Restoranko.Shared;
 

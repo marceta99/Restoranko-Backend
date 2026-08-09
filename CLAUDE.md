@@ -368,3 +368,11 @@ Applies to both `Restoranko.ArchitectureTests` and any future domain unit test p
   to its prior state; a manual `rm` leaves the snapshot already updated, so the *next*
   `migrations add` sees no model diff and silently generates an empty migration (builds fine,
   applies fine, but the table never actually gets created).
+- Moving an entity class to a different domain's namespace (e.g. extracting `SupplierProduct` out
+  of `Domains/Products` into its own `Domains/SupplierProducts`) changes the CLR full name EF
+  Core's migrations differ uses to key that entity in `RestorankoDbContextModelSnapshot.cs`. Always
+  run `dotnet ef migrations add <Name>` right after a move like this and actually read the
+  generated migration before applying it: as long as the entity still pins the same table via
+  `.ToTable("...")` with the same columns/keys/indexes, the differ compares by table identity and
+  the migration should come out empty (or close to it) - a `DropTable`/`CreateTable` pair on that
+  table would mean something about the move broke the mapping and needs fixing, not applying.

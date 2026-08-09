@@ -1,10 +1,10 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
-using Restoranko.Domains.Products.Domain.Models;
-using Restoranko.Domains.Products.Ports.Output;
+using Restoranko.Domains.SupplierProducts.Domain.Models;
+using Restoranko.Domains.SupplierProducts.Ports.Output;
 using Restoranko.Infrastructure.Persistence;
 
-namespace Restoranko.Domains.Products.Adapters.Output;
+namespace Restoranko.Domains.SupplierProducts.Adapters.Output;
 
 public sealed class SupplierProductRepository(RestorankoDbContext dbContext)
     : Repository<SupplierProduct>(dbContext), ISupplierProductRepository

@@ -1,9 +1,8 @@
-using Restoranko.Domains.Products.Domain.DomainModelDtos;
 using Restoranko.Domains.Products.Domain.Models;
 
-namespace Restoranko.Domains.Products.Web.WebDtos;
+namespace Restoranko.Domains.SupplierProducts.Domain.DomainModelDtos;
 
-public sealed record ProductOfferResponseWebDto(
+public sealed record ProductOfferModelDto(
     Guid ProductId,
     string ProductName,
     ProductCategory Category,

@@ -1,6 +1,7 @@
+using Restoranko.Domains.Products.Domain.Models;
 using Restoranko.Domains.Suppliers.Domain.Models;
 
-namespace Restoranko.Domains.Products.Domain.Models;
+namespace Restoranko.Domains.SupplierProducts.Domain.Models;
 
 public sealed class SupplierProduct
 {

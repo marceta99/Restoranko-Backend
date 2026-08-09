@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Restoranko.Domains.Products.Domain.Models;
+using Restoranko.Domains.SupplierProducts.Domain.Models;
 
-namespace Restoranko.Domains.Products.Adapters.Output;
+namespace Restoranko.Domains.SupplierProducts.Adapters.Output;
 
 public sealed class SupplierProductDbConfiguration : IEntityTypeConfiguration<SupplierProduct>
 {

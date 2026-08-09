@@ -6,6 +6,7 @@ using Restoranko.Domains.Messaging.Domain.Models;
 using Restoranko.Domains.Ordering.Domain.Models;
 using Restoranko.Domains.Pricing.Domain.Models;
 using Restoranko.Domains.Products.Domain.Models;
+using Restoranko.Domains.SupplierProducts.Domain.Models;
 using Restoranko.Domains.Suppliers.Domain.Models;
 
 namespace Restoranko.Infrastructure.Persistence;

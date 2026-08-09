@@ -2,7 +2,7 @@ using Restoranko.Domains.Pricing.Domain.DomainModelDtos;
 using Restoranko.Domains.Pricing.Domain.Mappers;
 using Restoranko.Domains.Pricing.Domain.Models;
 using Restoranko.Domains.Pricing.Ports.Input;
-using Restoranko.Domains.Products.Ports.Output;
+using Restoranko.Domains.SupplierProducts.Ports.Output;
 using Restoranko.Domains.Suppliers.Domain.Models;
 using Restoranko.Domains.User.Domain.Models;
 using Restoranko.Infrastructure.Persistence;
