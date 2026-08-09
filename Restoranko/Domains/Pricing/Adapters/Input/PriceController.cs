@@ -27,4 +27,20 @@ public sealed class PriceController(IPriceService priceService) : ControllerBase
             ? Ok(priceChangeResult.Value.ToPriceChangeResponseWebDto())
             : priceChangeResult.Error.ToErrorResponse();
     }
+
+    [HttpGet("history")]
+    [Authorize(Policy = nameof(Role.RestaurantChainAdmin))]
+    public async Task<IActionResult> GetPriceHistory(Guid supplierId, Guid productId)
+    {
+        if (!User.TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var priceHistoryResult = await priceService.GetPriceHistory(userId, supplierId, productId);
+
+        return priceHistoryResult.IsSuccess
+            ? Ok(priceHistoryResult.Value.Select(priceChange => priceChange.ToPriceChangeResponseWebDto()))
+            : priceHistoryResult.Error.ToErrorResponse();
+    }
 }

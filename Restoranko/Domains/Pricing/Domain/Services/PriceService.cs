@@ -47,4 +47,33 @@ public sealed class PriceService(
 
         return priceChange.ToPriceChangeModelDto();
     }
+
+    public async Task<Result<IReadOnlyList<PriceChangeModelDto>>> GetPriceHistory(Guid userId, Guid supplierId, Guid productId)
+    {
+        var restaurantUser = await restaurantUserRepository.GetById(userId);
+        if (restaurantUser is null)
+        {
+            return PricingErrors.RestaurantUserNotFound;
+        }
+
+        var supplier = await supplierRepository.GetById(supplierId);
+        if (supplier is null || supplier.ChainId != restaurantUser.ChainId)
+        {
+            return PricingErrors.SupplierNotFound;
+        }
+
+        var supplierProduct = await supplierProductRepository.GetFirstWhere(sp =>
+            sp.SupplierId == supplierId && sp.ProductId == productId);
+        if (supplierProduct is null)
+        {
+            return PricingErrors.SupplierProductNotFound;
+        }
+
+        var priceChanges = await priceChangeRepository.GetAllWhere(priceChange => priceChange.SupplierProductId == supplierProduct.Id);
+
+        return priceChanges
+            .OrderBy(priceChange => priceChange.ChangedAt)
+            .Select(priceChange => priceChange.ToPriceChangeModelDto())
+            .ToList();
+    }
 }

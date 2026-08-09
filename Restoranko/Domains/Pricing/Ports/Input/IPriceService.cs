@@ -6,4 +6,5 @@ namespace Restoranko.Domains.Pricing.Ports.Input;
 public interface IPriceService
 {
     Task<Result<PriceChangeModelDto>> SetPrice(Guid userId, Guid supplierId, Guid productId, decimal newPrice);
+    Task<Result<IReadOnlyList<PriceChangeModelDto>>> GetPriceHistory(Guid userId, Guid supplierId, Guid productId);
 }
