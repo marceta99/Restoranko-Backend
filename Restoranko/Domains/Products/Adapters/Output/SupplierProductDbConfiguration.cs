@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Restoranko.Domains.Products.Domain.Models;
-using Restoranko.Domains.Suppliers.Domain.Models;
 
 namespace Restoranko.Domains.Products.Adapters.Output;
 
@@ -11,30 +10,30 @@ public sealed class SupplierProductDbConfiguration : IEntityTypeConfiguration<Su
     {
         builder.ToTable("SupplierProducts");
 
-        builder.HasKey(sp => sp.Id);
+        builder.HasKey(supplierProduct => supplierProduct.Id);
 
-        builder.Property(sp => sp.SupplierId)
+        builder.Property(supplierProduct => supplierProduct.SupplierId)
             .IsRequired();
 
-        builder.Property(sp => sp.ProductId)
+        builder.Property(supplierProduct => supplierProduct.ProductId)
             .IsRequired();
 
-        builder.Property(sp => sp.CurrentPrice)
+        builder.Property(supplierProduct => supplierProduct.CurrentPrice)
             .HasColumnType("decimal(10,2)");
 
-        builder.HasIndex(sp => new { sp.SupplierId, sp.ProductId }).IsUnique();
+        builder.HasIndex(supplierProduct => new { supplierProduct.SupplierId, supplierProduct.ProductId }).IsUnique();
 
-        builder.Property(sp => sp.CreatedAt)
+        builder.Property(supplierProduct => supplierProduct.CreatedAt)
             .IsRequired();
 
-        builder.HasOne<Supplier>()
+        builder.HasOne(supplierProduct => supplierProduct.Supplier)
             .WithMany()
-            .HasForeignKey(sp => sp.SupplierId)
+            .HasForeignKey(supplierProduct => supplierProduct.SupplierId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasOne<Product>()
+        builder.HasOne(supplierProduct => supplierProduct.Product)
             .WithMany()
-            .HasForeignKey(sp => sp.ProductId)
+            .HasForeignKey(supplierProduct => supplierProduct.ProductId)
             .OnDelete(DeleteBehavior.Cascade);
     }
 }

@@ -53,6 +53,32 @@ assembly gives no compile-time dependency rule.
   a real EF foreign key to `RestaurantChain`), and a domain's `Domain/Services` can call another
   domain's services directly. Bounded contexts organize the code, but they don't have to be
   strictly isolated behind `Ports/Input` — this is one database, one deployable, one team.
+- **Navigation properties on models (changed direction — applies going forward, not retroactive).**
+  Earlier in the project every relationship was a scalar id only (e.g. `SupplierProduct.SupplierId`),
+  and combining related entities meant a domain service batch-fetching by id list (fetch the ids,
+  then a second `WHERE Id IN (...)` query, then combine in a `Domain/Mappers` function) — two or
+  three round trips for what's really one join. From now on, an entity that references another
+  entity also exposes a real EF navigation property to it (e.g. `SupplierProduct.Supplier`,
+  `SupplierProduct.Product`), configured with `HasOne(x => x.Supplier).WithMany()` in the entity's
+  `<Entity>DbConfiguration`, alongside the existing scalar id property (kept — still useful for
+  cheap comparisons and as the actual FK column). This is not applied retroactively to every
+  existing model in one pass; instead, every model touched from now on (new work, or an existing
+  model edited for another reason) picks up navigation properties for its foreign keys as part of
+  that change.
+- **Custom repositories for domains that need to query navigation properties eagerly.** The
+  generic `IRepository<T>`/`Repository<T>` stays as-is (no `Include` support) — it's still the
+  right fit for every domain that doesn't need one. A domain that does need to eager-load a
+  navigation property (e.g. `Pricing` wanting `PriceChange`s with their `SupplierProduct` already
+  joined) gets its own repository instead: an interface `I<Entity>Repository : IRepository<Entity>`
+  in that domain's `Ports/Output`, adding only the extra query methods it actually needs (e.g.
+  `GetAllForSupplierProductWithDetails(Guid supplierProductId)`), implemented by
+  `<Entity>Repository : Repository<Entity>, I<Entity>Repository` in that domain's `Adapters/Output`,
+  using `.Include()`/`.ThenInclude()` internally. Registered in
+  `PersistenceServiceCollectionExtensions.AddPersistence()` alongside the generic
+  `IRepository<>`/`Repository<>` registration, as its own explicit
+  `services.AddScoped<IPriceChangeRepository, PriceChangeRepository>()`-style line. A domain's
+  `Domain/Services` depends on the generic `IRepository<T>` by default and only swaps to its own
+  `I<Entity>Repository` once it actually needs one of the extra methods.
 - **One service per domain.** If a domain would need two clearly distinct *business* concerns
   (e.g. auth vs. sending email), that's a signal to split it into two bounded contexts, not stack
   unrelated concerns under one domain. Example: `Auth` owns login/tokens, kept separate from

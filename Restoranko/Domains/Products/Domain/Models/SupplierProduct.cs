@@ -1,10 +1,14 @@
+using Restoranko.Domains.Suppliers.Domain.Models;
+
 namespace Restoranko.Domains.Products.Domain.Models;
 
 public sealed class SupplierProduct
 {
     public Guid Id { get; private set; }
     public Guid SupplierId { get; private set; }
+    public Supplier Supplier { get; private set; } = null!;
     public Guid ProductId { get; private set; }
+    public Product Product { get; private set; } = null!;
     public decimal? CurrentPrice { get; private set; }
     public DateTime CreatedAt { get; private set; }
 

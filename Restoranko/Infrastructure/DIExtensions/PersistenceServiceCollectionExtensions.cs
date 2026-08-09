@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Restoranko.Domains.Products.Adapters.Output;
+using Restoranko.Domains.Products.Ports.Output;
 using Restoranko.Infrastructure.Persistence;
 using Restoranko.Shared;
 
@@ -16,6 +18,8 @@ public static class PersistenceServiceCollectionExtensions
 
         services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+        services.AddScoped<ISupplierProductRepository, SupplierProductRepository>();
 
         return services;
     }

@@ -2,7 +2,7 @@ using Restoranko.Domains.Pricing.Domain.DomainModelDtos;
 using Restoranko.Domains.Pricing.Domain.Mappers;
 using Restoranko.Domains.Pricing.Domain.Models;
 using Restoranko.Domains.Pricing.Ports.Input;
-using Restoranko.Domains.Products.Domain.Models;
+using Restoranko.Domains.Products.Ports.Output;
 using Restoranko.Domains.Suppliers.Domain.Models;
 using Restoranko.Domains.User.Domain.Models;
 using Restoranko.Infrastructure.Persistence;
@@ -13,7 +13,7 @@ namespace Restoranko.Domains.Pricing.Domain.Services;
 public sealed class PriceService(
     IRepository<RestaurantUser> restaurantUserRepository,
     IRepository<Supplier> supplierRepository,
-    IRepository<SupplierProduct> supplierProductRepository,
+    ISupplierProductRepository supplierProductRepository,
     IRepository<PriceChange> priceChangeRepository) : IPriceService
 {
     public async Task<Result<PriceChangeModelDto>> SetPrice(Guid userId, Guid supplierId, Guid productId, decimal newPrice)
@@ -30,8 +30,8 @@ public sealed class PriceService(
             return PricingErrors.SupplierNotFound;
         }
 
-        var supplierProduct = await supplierProductRepository.GetFirstWhere(sp =>
-            sp.SupplierId == supplierId && sp.ProductId == productId);
+        var supplierProduct = await supplierProductRepository.GetFirstWhere(supplierProduct =>
+            supplierProduct.SupplierId == supplierId && supplierProduct.ProductId == productId);
         if (supplierProduct is null)
         {
             return PricingErrors.SupplierProductNotFound;
@@ -62,8 +62,8 @@ public sealed class PriceService(
             return PricingErrors.SupplierNotFound;
         }
 
-        var supplierProduct = await supplierProductRepository.GetFirstWhere(sp =>
-            sp.SupplierId == supplierId && sp.ProductId == productId);
+        var supplierProduct = await supplierProductRepository.GetFirstWhere(supplierProduct =>
+            supplierProduct.SupplierId == supplierId && supplierProduct.ProductId == productId);
         if (supplierProduct is null)
         {
             return PricingErrors.SupplierProductNotFound;
@@ -75,5 +75,18 @@ public sealed class PriceService(
             .OrderBy(priceChange => priceChange.ChangedAt)
             .Select(priceChange => priceChange.ToPriceChangeModelDto())
             .ToList();
+    }
+
+    public async Task<Result<SupplierPriceProfileModelDto>> ResolveByToken(Guid token)
+    {
+        var supplier = await supplierRepository.GetFirstWhere(supplier => supplier.PriceUpdateToken == token);
+        if (supplier is null)
+        {
+            return PricingErrors.InvalidPriceToken;
+        }
+
+        var supplierProducts = await supplierProductRepository.GetSupplierProducts(supplierProduct => supplierProduct.SupplierId == supplier.Id);
+
+        return supplier.ToSupplierPriceProfileModelDto(supplierProducts);
     }
 }
