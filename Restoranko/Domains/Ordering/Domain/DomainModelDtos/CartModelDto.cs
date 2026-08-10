@@ -2,7 +2,11 @@ using Restoranko.Domains.Products.Domain.Models;
 
 namespace Restoranko.Domains.Ordering.Domain.DomainModelDtos;
 
-public sealed record CartModelDto(Guid OrderId, Guid RestaurantId, IReadOnlyList<CartSupplierGroupModelDto> SupplierGroups, decimal Total);
+// OrderId is null until the first item is added - no draft Order exists before that.
+public sealed record CartModelDto(Guid? OrderId, Guid RestaurantId, IReadOnlyList<CartSupplierGroupModelDto> SupplierGroups, decimal Total)
+{
+    public static CartModelDto Empty(Guid restaurantId) => new(null, restaurantId, [], 0);
+}
 
 public sealed record CartSupplierGroupModelDto(
     Guid SupplierId,

@@ -51,28 +51,27 @@ public sealed class OrderService(
         return supplierProducts.ToOrderableOfferModelDtos(currentTime);
     }
 
+    public async Task<Result<CartModelDto>> GetOrderCart(Guid userId, Guid restaurantId)
+    {
+        var restaurantAccess = await EnsureRestaurantAccess(userId, restaurantId);
+        if (!restaurantAccess.IsSuccess)
+        {
+            return restaurantAccess.Error;
+        }
+
+        var order = await orderRepository.GetDraftOrderForUser(userId, restaurantId);
+
+        return order is null
+            ? CartModelDto.Empty(restaurantId)
+            : order.ToCartModelDto();
+    }
+
     public async Task<Result<CartModelDto>> AddItemToOrderCart(Guid userId, Guid restaurantId, CartOrderItemModelDto cartItem)
     {
-        var restaurantUser = await restaurantUserRepository.GetById(userId);
-        if (restaurantUser is null)
+        var restaurantAccess = await EnsureRestaurantAccess(userId, restaurantId);
+        if (!restaurantAccess.IsSuccess)
         {
-            return OrderErrors.RestaurantUserNotFound;
-        }
-
-        var restaurant = await restaurantRepository.GetById(restaurantId);
-        if (restaurant is null || restaurant.ChainId != restaurantUser.ChainId)
-        {
-            return OrderErrors.RestaurantNotFound;
-        }
-
-        if (restaurantUser is RestaurantManager)
-        {
-            var isAssigned = await assignmentRepository.Any(assignment =>
-                assignment.ManagerId == restaurantUser.Id && assignment.RestaurantId == restaurantId);
-            if (!isAssigned)
-            {
-                return OrderErrors.RestaurantAccessDenied;
-            }
+            return restaurantAccess.Error;
         }
 
         var supplierProduct = (await supplierProductRepository
@@ -102,7 +101,7 @@ public sealed class OrderService(
             return OrderErrors.NoRepresentativeAssigned;
         }
 
-        var order = await orderRepository.GetDraftOrderForRestaurant(restaurantId);
+        var order = await orderRepository.GetDraftOrderForUser(userId, restaurantId);
         if (order is null)
         {
             order = new Order(restaurantId, userId);
@@ -122,6 +121,35 @@ public sealed class OrderService(
         await orderRepository.SaveChanges();
 
         return order.ToCartModelDto();
+    }
+
+    // A manager may only touch restaurants they're assigned to; a chain admin may touch any
+    // restaurant in their own chain.
+    private async Task<Result> EnsureRestaurantAccess(Guid userId, Guid restaurantId)
+    {
+        var restaurantUser = await restaurantUserRepository.GetById(userId);
+        if (restaurantUser is null)
+        {
+            return OrderErrors.RestaurantUserNotFound;
+        }
+
+        var restaurant = await restaurantRepository.GetById(restaurantId);
+        if (restaurant is null || restaurant.ChainId != restaurantUser.ChainId)
+        {
+            return OrderErrors.RestaurantNotFound;
+        }
+
+        if (restaurantUser is RestaurantManager)
+        {
+            var isAssigned = await assignmentRepository.Any(assignment =>
+                assignment.ManagerId == restaurantUser.Id && assignment.RestaurantId == restaurantId);
+            if (!isAssigned)
+            {
+                return OrderErrors.RestaurantAccessDenied;
+            }
+        }
+
+        return Result.Success();
     }
 
     private Task<IList<SupplierProduct>> GetAllOrderableSupplierProducts(Guid chainId) =>

@@ -12,32 +12,34 @@ public sealed class OrderDbConfiguration : IEntityTypeConfiguration<Order>
     {
         builder.ToTable("Orders");
 
-        builder.HasKey(o => o.Id);
+        builder.HasKey(order => order.Id);
 
-        builder.Property(o => o.RestaurantId)
+        builder.Property(order => order.RestaurantId)
             .IsRequired();
 
-        builder.Property(o => o.CreatedByUserId)
+        builder.Property(order => order.CreatedByUserId)
             .IsRequired();
 
-        builder.Property(o => o.Status)
+        builder.Property(order => order.Status)
             .IsRequired()
             .HasConversion<string>()
             .HasMaxLength(20);
 
-        builder.Property(o => o.CreatedAt)
+        builder.Property(order => order.CreatedAt)
             .IsRequired();
+
+        builder.HasIndex(order => new { order.RestaurantId, order.CreatedByUserId, order.Status });
 
         builder.HasOne<Restaurant>()
             .WithMany()
-            .HasForeignKey(o => o.RestaurantId)
+            .HasForeignKey(order => order.RestaurantId)
             .OnDelete(DeleteBehavior.Cascade);
 
         // Restrict, not Cascade/SetNull: CreatedByUserId is required (can't SetNull), and order
         // history shouldn't silently disappear if a manager account is later deleted.
         builder.HasOne<UserEntity>()
             .WithMany()
-            .HasForeignKey(o => o.CreatedByUserId)
+            .HasForeignKey(order => order.CreatedByUserId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

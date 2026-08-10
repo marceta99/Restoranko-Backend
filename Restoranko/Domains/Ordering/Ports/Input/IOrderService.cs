@@ -6,5 +6,6 @@ namespace Restoranko.Domains.Ordering.Ports.Input;
 public interface IOrderService
 {
     Task<Result<IReadOnlyList<OrderableOfferModelDto>>> SearchOffers(Guid userId, string? productName);
+    Task<Result<CartModelDto>> GetOrderCart(Guid userId, Guid restaurantId);
     Task<Result<CartModelDto>> AddItemToOrderCart(Guid userId, Guid restaurantId, CartOrderItemModelDto cartItem);
 }

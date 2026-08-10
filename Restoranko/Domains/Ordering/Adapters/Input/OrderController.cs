@@ -27,6 +27,22 @@ public sealed class OrderController(IOrderService orderService) : ControllerBase
             : offersResult.Error.ToErrorResponse();
     }
 
+    [HttpGet("~/api/restaurants/{restaurantId:guid}/orders/cart")]
+    [Authorize(Policy = "RestaurantUser")]
+    public async Task<IActionResult> GetOrderCart(Guid restaurantId)
+    {
+        if (!User.TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var cartResult = await orderService.GetOrderCart(userId, restaurantId);
+
+        return cartResult.IsSuccess
+            ? Ok(cartResult.Value.ToCartResponseDto())
+            : cartResult.Error.ToErrorResponse();
+    }
+
     [HttpPost("~/api/restaurants/{restaurantId:guid}/orders/items")]
     [Authorize(Policy = "RestaurantUser")]
     public async Task<IActionResult> AddItemToOrderCart(Guid restaurantId, AddCartItemRequestDto request)

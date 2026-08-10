@@ -2,7 +2,7 @@ using Restoranko.Domains.Products.Domain.Models;
 
 namespace Restoranko.Domains.Ordering.Web.WebDtos;
 
-public sealed record CartResponseDto(Guid OrderId, Guid RestaurantId, IReadOnlyList<CartSupplierGroupResponseDto> SupplierGroups, decimal Total);
+public sealed record CartResponseDto(Guid? OrderId, Guid RestaurantId, IReadOnlyList<CartSupplierGroupResponseDto> SupplierGroups, decimal Total);
 
 public sealed record CartSupplierGroupResponseDto(
     Guid SupplierId,
