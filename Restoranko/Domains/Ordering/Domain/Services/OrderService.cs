@@ -173,6 +173,57 @@ public sealed class OrderService(
         return order.ToCartModelDto();
     }
 
+    public async Task<Result<CartModelDto>> SetNoteToSupplier(Guid userId, Guid restaurantId, Guid supplierId, string? note)
+    {
+        var restaurantAccess = await EnsureRestaurantAccess(userId, restaurantId);
+        if (!restaurantAccess.IsSuccess)
+        {
+            return restaurantAccess.Error;
+        }
+
+        var order = await orderRepository.GetDraftOrderForUser(userId, restaurantId);
+        if (order is null)
+        {
+            return OrderErrors.CartSupplierGroupNotFound;
+        }
+
+        var noteSet = order.SetNoteToSupplier(supplierId, note);
+        if (!noteSet.IsSuccess)
+        {
+            return noteSet.Error;
+        }
+
+        await orderRepository.SaveChanges();
+
+        return order.ToCartModelDto();
+    }
+
+    public async Task<Result<PlacedOrderModelDto>> PlaceOrder(Guid userId, Guid restaurantId)
+    {
+        var restaurantAccess = await EnsureRestaurantAccess(userId, restaurantId);
+        if (!restaurantAccess.IsSuccess)
+        {
+            return restaurantAccess.Error;
+        }
+
+        var order = await orderRepository.GetDraftOrderForUser(userId, restaurantId);
+        if (order is null)
+        {
+            return OrderErrors.CartIsEmpty;
+        }
+
+        var currentTime = TimeOnly.FromDateTime(BelgradeTime.Now);
+        var placed = order.Place(currentTime);
+        if (!placed.IsSuccess)
+        {
+            return placed.Error;
+        }
+
+        await orderRepository.SaveChanges();
+
+        return order.ToPlacedOrderModelDto();
+    }
+
     // A manager may only touch restaurants they're assigned to; a chain admin may touch any
     // restaurant in their own chain.
     private async Task<Result> EnsureRestaurantAccess(Guid userId, Guid restaurantId)

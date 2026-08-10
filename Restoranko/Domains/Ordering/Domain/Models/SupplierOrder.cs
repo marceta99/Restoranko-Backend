@@ -59,4 +59,9 @@ public sealed class SupplierOrder
     {
         _orderItems.RemoveAll(orderItem => orderItem.Id == orderItemId);
     }
+
+    public void SetNoteToSupplier(string? noteToSupplier)
+    {
+        NoteToSupplier = noteToSupplier;
+    }
 }

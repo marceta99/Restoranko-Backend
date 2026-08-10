@@ -10,4 +10,6 @@ public interface IOrderService
     Task<Result<CartModelDto>> AddItemToOrderCart(Guid userId, Guid restaurantId, CartOrderItemModelDto cartItem);
     Task<Result<CartModelDto>> UpdateOrderCartItemQuantity(Guid userId, Guid restaurantId, Guid cartItemId, decimal quantity);
     Task<Result<CartModelDto>> RemoveOrderCartItem(Guid userId, Guid restaurantId, Guid cartItemId);
+    Task<Result<CartModelDto>> SetNoteToSupplier(Guid userId, Guid restaurantId, Guid supplierId, string? note);
+    Task<Result<PlacedOrderModelDto>> PlaceOrder(Guid userId, Guid restaurantId);
 }

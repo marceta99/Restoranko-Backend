@@ -25,6 +25,14 @@ public static class OrderResponseMapperExtensions
             cartModelDto.SupplierGroups.Select(group => group.ToCartSupplierGroupResponseDto()).ToList(),
             cartModelDto.Total);
 
+    public static PlacedOrderResponseDto ToPlacedOrderResponseDto(this PlacedOrderModelDto placedOrderModelDto) =>
+        new(
+            placedOrderModelDto.OrderId,
+            placedOrderModelDto.RestaurantId,
+            placedOrderModelDto.PlacedAt,
+            placedOrderModelDto.SupplierGroups.Select(group => group.ToCartSupplierGroupResponseDto()).ToList(),
+            placedOrderModelDto.Total);
+
     private static CartSupplierGroupResponseDto ToCartSupplierGroupResponseDto(this CartSupplierGroupModelDto groupModelDto) =>
         new(
             groupModelDto.SupplierId,

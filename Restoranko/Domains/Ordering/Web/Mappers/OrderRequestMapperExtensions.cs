@@ -7,4 +7,5 @@ public static class OrderRequestMapperExtensions
 {
     public static CartOrderItemModelDto ToAddItemToDraftModelDto(this AddCartItemRequestDto request) =>
         new(request.SupplierId, request.ProductId, request.Quantity);
+
 }

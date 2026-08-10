@@ -90,4 +90,36 @@ public sealed class OrderController(IOrderService orderService) : ControllerBase
             ? Ok(cartResult.Value.ToCartResponseDto())
             : cartResult.Error.ToErrorResponse();
     }
+
+    [HttpPut("~/api/restaurants/{restaurantId:guid}/orders/suppliers/{supplierId:guid}/note")]
+    [Authorize(Policy = "RestaurantUser")]
+    public async Task<IActionResult> SetNoteToSupplier(Guid restaurantId, Guid supplierId, SetSupplierNoteRequestDto request)
+    {
+        if (!User.TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var cartResult = await orderService.SetNoteToSupplier(userId, restaurantId, supplierId, request.Note);
+
+        return cartResult.IsSuccess
+            ? Ok(cartResult.Value.ToCartResponseDto())
+            : cartResult.Error.ToErrorResponse();
+    }
+
+    [HttpPost("~/api/restaurants/{restaurantId:guid}/orders/place")]
+    [Authorize(Policy = "RestaurantUser")]
+    public async Task<IActionResult> PlaceOrder(Guid restaurantId)
+    {
+        if (!User.TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var placedOrderResult = await orderService.PlaceOrder(userId, restaurantId);
+
+        return placedOrderResult.IsSuccess
+            ? Ok(placedOrderResult.Value.ToPlacedOrderResponseDto())
+            : placedOrderResult.Error.ToErrorResponse();
+    }
 }

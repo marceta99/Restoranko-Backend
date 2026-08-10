@@ -8,7 +8,25 @@ public static class OrderDomainModelMapper
 {
     public static CartModelDto ToCartModelDto(this Order order)
     {
-        var supplierGroups = order.SupplierOrders
+        var supplierGroups = order.ToSupplierGroupModelDtos();
+
+        return new CartModelDto(order.Id, order.RestaurantId, supplierGroups, supplierGroups.Sum(group => group.Subtotal));
+    }
+
+    public static PlacedOrderModelDto ToPlacedOrderModelDto(this Order order)
+    {
+        var supplierGroups = order.ToSupplierGroupModelDtos();
+
+        return new PlacedOrderModelDto(
+            order.Id,
+            order.RestaurantId,
+            order.PlacedAt!.Value,
+            supplierGroups,
+            supplierGroups.Sum(group => group.Subtotal));
+    }
+
+    private static List<CartSupplierGroupModelDto> ToSupplierGroupModelDtos(this Order order) =>
+        order.SupplierOrders
             .Select(supplierOrder =>
             {
                 var items = supplierOrder.OrderItems
@@ -30,9 +48,6 @@ public static class OrderDomainModelMapper
                     items.Sum(item => item.LineTotal));
             })
             .ToList();
-
-        return new CartModelDto(order.Id, order.RestaurantId, supplierGroups, supplierGroups.Sum(group => group.Subtotal));
-    }
 
     public static List<OrderableOfferModelDto> ToOrderableOfferModelDtos(this IEnumerable<SupplierProduct> supplierProducts, TimeOnly currentTime) =>
         supplierProducts

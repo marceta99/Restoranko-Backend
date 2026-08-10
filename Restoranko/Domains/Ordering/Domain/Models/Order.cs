@@ -25,10 +25,44 @@ public sealed class Order
         CreatedAt = DateTime.UtcNow;
     }
 
-    public void Place()
+    public Result Place(TimeOnly currentTime)
     {
+        if (Status != OrderStatus.Draft)
+        {
+            return OrderErrors.OrderNotDraft;
+        }
+
+        if (_supplierOrders.Count == 0)
+        {
+            return OrderErrors.CartIsEmpty;
+        }
+
+        // Re-checked here, not just when the item was added: a supplier's cutoff can pass while
+        // the cart sits open, and we must not send an order they're no longer taking.
+        var closedSupplierOrder = _supplierOrders.FirstOrDefault(supplierOrder =>
+            !supplierOrder.Supplier.IsAcceptingOrdersAt(currentTime));
+        if (closedSupplierOrder is not null)
+        {
+            return OrderErrors.SupplierNoLongerAcceptingOrders(closedSupplierOrder.Supplier.CompanyName);
+        }
+
         Status = OrderStatus.Placed;
         PlacedAt = DateTime.UtcNow;
+
+        return Result.Success();
+    }
+
+    public Result SetNoteToSupplier(Guid supplierId, string? note)
+    {
+        var supplierOrder = _supplierOrders.FirstOrDefault(supplierOrder => supplierOrder.SupplierId == supplierId);
+        if (supplierOrder is null)
+        {
+            return OrderErrors.CartSupplierGroupNotFound;
+        }
+
+        supplierOrder.SetNoteToSupplier(note);
+
+        return Result.Success();
     }
 
     public void AddItem(
