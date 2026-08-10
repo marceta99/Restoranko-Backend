@@ -27,4 +27,8 @@ public static class OrderErrors
     public static Error NoRepresentativeAssigned => Error.Conflict(
         OrderErrorCodes.NoRepresentativeAssigned,
         "No sales representative is assigned to this restaurant for this supplier.");
+
+    public static Error CartItemNotFound => Error.NotFound(
+        OrderErrorCodes.CartItemNotFound,
+        "This item is not in your cart.");
 }

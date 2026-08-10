@@ -30,4 +30,9 @@ public sealed class OrderItem
         ProductNameSnapshot = productNameSnapshot;
         UnitSnapshot = unitSnapshot;
     }
+
+    public void SetQuantity(decimal quantity)
+    {
+        Quantity = quantity;
+    }
 }

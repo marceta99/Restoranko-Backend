@@ -8,4 +8,5 @@ public static class OrderErrorCodes
     public const string SupplierProductNotOrderable = "SUPPLIER_PRODUCT_NOT_ORDERABLE";
     public const string SupplierNotAcceptingOrders = "SUPPLIER_NOT_ACCEPTING_ORDERS";
     public const string NoRepresentativeAssigned = "NO_REPRESENTATIVE_ASSIGNED";
+    public const string CartItemNotFound = "CART_ITEM_NOT_FOUND";
 }

@@ -123,6 +123,31 @@ public sealed class OrderService(
         return order.ToCartModelDto();
     }
 
+    public async Task<Result<CartModelDto>> UpdateOrderCartItemQuantity(Guid userId, Guid restaurantId, Guid cartItemId, decimal quantity)
+    {
+        var restaurantAccess = await EnsureRestaurantAccess(userId, restaurantId);
+        if (!restaurantAccess.IsSuccess)
+        {
+            return restaurantAccess.Error;
+        }
+
+        var order = await orderRepository.GetDraftOrderForUser(userId, restaurantId);
+        if (order is null)
+        {
+            return OrderErrors.CartItemNotFound;
+        }
+
+        var updatedItem = order.UpdateItemQuantity(cartItemId, quantity);
+        if (!updatedItem.IsSuccess)
+        {
+            return updatedItem.Error;
+        }
+
+        await orderRepository.SaveChanges();
+
+        return order.ToCartModelDto();
+    }
+
     // A manager may only touch restaurants they're assigned to; a chain admin may touch any
     // restaurant in their own chain.
     private async Task<Result> EnsureRestaurantAccess(Guid userId, Guid restaurantId)

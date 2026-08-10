@@ -58,4 +58,20 @@ public sealed class OrderController(IOrderService orderService) : ControllerBase
             ? Ok(orderResult.Value.ToCartResponseDto())
             : orderResult.Error.ToErrorResponse();
     }
+
+    [HttpPut("~/api/restaurants/{restaurantId:guid}/orders/items/{cartItemId:guid}")]
+    [Authorize(Policy = "RestaurantUser")]
+    public async Task<IActionResult> UpdateOrderCartItemQuantity(Guid restaurantId, Guid cartItemId, UpdateCartItemQuantityRequestDto request)
+    {
+        if (!User.TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var cartResult = await orderService.UpdateOrderCartItemQuantity(userId, restaurantId, cartItemId, request.Quantity);
+
+        return cartResult.IsSuccess
+            ? Ok(cartResult.Value.ToCartResponseDto())
+            : cartResult.Error.ToErrorResponse();
+    }
 }

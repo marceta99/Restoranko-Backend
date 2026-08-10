@@ -1,5 +1,6 @@
 using Restoranko.Domains.Products.Domain.Models;
 using Restoranko.Domains.Suppliers.Domain.Models;
+using Restoranko.Shared;
 
 namespace Restoranko.Domains.Ordering.Domain.Models;
 
@@ -48,5 +49,20 @@ public sealed class Order
         }
 
         supplierOrder.AddItem(supplierProductId, quantity, unitPriceAtOrder, productNameSnapshot, unitSnapshot);
+    }
+
+    public Result UpdateItemQuantity(Guid orderItemId, decimal quantity)
+    {
+        var orderItem = _supplierOrders
+            .SelectMany(supplierOrder => supplierOrder.OrderItems)
+            .FirstOrDefault(orderItem => orderItem.Id == orderItemId);
+        if (orderItem is null)
+        {
+            return OrderErrors.CartItemNotFound;
+        }
+
+        orderItem.SetQuantity(quantity);
+
+        return Result.Success();
     }
 }
