@@ -1,10 +1,14 @@
 using Restoranko.Domains.Managers.Domain.Models;
 using Restoranko.Domains.Ordering.Domain.DomainModelDtos;
 using Restoranko.Domains.Ordering.Domain.Mappers;
+using Restoranko.Domains.Ordering.Domain.Models;
 using Restoranko.Domains.Ordering.Ports.Input;
+using Restoranko.Domains.Ordering.Ports.Output;
 using Restoranko.Domains.Products.Domain.Models;
+using Restoranko.Domains.Restaurants.Domain.Models;
 using Restoranko.Domains.SupplierProducts.Domain.Models;
 using Restoranko.Domains.SupplierProducts.Ports.Output;
+using Restoranko.Domains.Suppliers.Domain.Models;
 using Restoranko.Domains.User.Domain.Models;
 using Restoranko.Infrastructure.Persistence;
 using Restoranko.Shared;
@@ -13,7 +17,12 @@ namespace Restoranko.Domains.Ordering.Domain.Services;
 
 public sealed class OrderService(
     IRepository<RestaurantUser> restaurantUserRepository,
-    ISupplierProductRepository supplierProductRepository) : IOrderService
+    IRepository<Restaurant> restaurantRepository,
+    IRepository<RestaurantManagerAssignment> assignmentRepository,
+    IRepository<RestaurantSupplierRepresentativeAssignment> representativeAssignmentRepository,
+    IRepository<SalesRepresentative> salesRepresentativeRepository,
+    ISupplierProductRepository supplierProductRepository,
+    IOrderRepository orderRepository) : IOrderService
 {
     public async Task<Result<IReadOnlyList<OrderableOfferModelDto>>> SearchOffers(Guid userId, string? productName)
     {
@@ -40,6 +49,79 @@ public sealed class OrderService(
         var currentTime = TimeOnly.FromDateTime(BelgradeTime.Now);
 
         return supplierProducts.ToOrderableOfferModelDtos(currentTime);
+    }
+
+    public async Task<Result<CartModelDto>> AddItemToOrderCart(Guid userId, Guid restaurantId, CartOrderItemModelDto cartItem)
+    {
+        var restaurantUser = await restaurantUserRepository.GetById(userId);
+        if (restaurantUser is null)
+        {
+            return OrderErrors.RestaurantUserNotFound;
+        }
+
+        var restaurant = await restaurantRepository.GetById(restaurantId);
+        if (restaurant is null || restaurant.ChainId != restaurantUser.ChainId)
+        {
+            return OrderErrors.RestaurantNotFound;
+        }
+
+        if (restaurantUser is RestaurantManager)
+        {
+            var isAssigned = await assignmentRepository.Any(assignment =>
+                assignment.ManagerId == restaurantUser.Id && assignment.RestaurantId == restaurantId);
+            if (!isAssigned)
+            {
+                return OrderErrors.RestaurantAccessDenied;
+            }
+        }
+
+        var supplierProduct = (await supplierProductRepository
+                .GetSupplierProducts(supplierProduct => supplierProduct.SupplierId == cartItem.SupplierId && supplierProduct.ProductId == cartItem.ProductId))
+                .FirstOrDefault();
+        if (supplierProduct is null || supplierProduct.CurrentPrice is null)
+        {
+            return OrderErrors.SupplierProductNotOrderable;
+        }
+
+        var currentTime = TimeOnly.FromDateTime(BelgradeTime.Now);
+        if (!supplierProduct.Supplier.IsAcceptingOrdersAt(currentTime))
+        {
+            return OrderErrors.SupplierNotAcceptingOrders;
+        }
+
+        var representativeAssignment = await representativeAssignmentRepository.GetFirstWhere(assignment =>
+            assignment.SupplierId == cartItem.SupplierId && assignment.RestaurantId == restaurantId);
+        if (representativeAssignment is null)
+        {
+            return OrderErrors.NoRepresentativeAssigned;
+        }
+
+        var salesRepresentative = await salesRepresentativeRepository.GetById(representativeAssignment.SalesRepresentativeId);
+        if (salesRepresentative is null)
+        {
+            return OrderErrors.NoRepresentativeAssigned;
+        }
+
+        var order = await orderRepository.GetDraftOrderForRestaurant(restaurantId);
+        if (order is null)
+        {
+            order = new Order(restaurantId, userId);
+            await orderRepository.Add(order);
+        }
+
+        order.AddItem(
+            supplierProduct.Supplier,
+            salesRepresentative.Id,
+            salesRepresentative.PreferredChannel,
+            supplierProduct.Id,
+            cartItem.Quantity,
+            supplierProduct.CurrentPrice.Value,
+            supplierProduct.Product.Name,
+            supplierProduct.Product.UnitOfMeasure);
+
+        await orderRepository.SaveChanges();
+
+        return order.ToCartModelDto();
     }
 
     private Task<IList<SupplierProduct>> GetAllOrderableSupplierProducts(Guid chainId) =>

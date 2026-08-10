@@ -3,7 +3,7 @@ using Restoranko.Domains.Products.Domain.Models;
 
 namespace Restoranko.Domains.Ordering.Web.WebDtos;
 
-public sealed record OrderableOfferResponseWebDto(
+public sealed record SearchOfferResponseDto(
     Guid ProductId,
     string ProductName,
     ProductCategory Category,

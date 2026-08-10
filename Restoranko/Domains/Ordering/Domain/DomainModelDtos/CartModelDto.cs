@@ -1,0 +1,21 @@
+using Restoranko.Domains.Products.Domain.Models;
+
+namespace Restoranko.Domains.Ordering.Domain.DomainModelDtos;
+
+public sealed record CartModelDto(Guid OrderId, Guid RestaurantId, IReadOnlyList<CartSupplierGroupModelDto> SupplierGroups, decimal Total);
+
+public sealed record CartSupplierGroupModelDto(
+    Guid SupplierId,
+    string SupplierCompanyName,
+    string? NoteToSupplier,
+    IReadOnlyList<CartItemModelDto> Items,
+    decimal Subtotal);
+
+public sealed record CartItemModelDto(
+    Guid Id,
+    Guid SupplierProductId,
+    string ProductName,
+    UnitOfMeasure UnitOfMeasure,
+    decimal Quantity,
+    decimal UnitPrice,
+    decimal LineTotal);

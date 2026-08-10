@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Restoranko.Domains.Ordering.Ports.Input;
 using Restoranko.Domains.Ordering.Web.Mappers;
+using Restoranko.Domains.Ordering.Web.WebDtos;
 using Restoranko.Infrastructure.Web;
 
 namespace Restoranko.Domains.Ordering.Adapters.Input;
@@ -22,7 +23,23 @@ public sealed class OrderController(IOrderService orderService) : ControllerBase
         var offersResult = await orderService.SearchOffers(userId, productName);
 
         return offersResult.IsSuccess
-            ? Ok(offersResult.Value.Select(offer => offer.ToOrderableOfferResponseWebDto()))
+            ? Ok(offersResult.Value.Select(offer => offer.ToSearchOfferResponseDto()))
             : offersResult.Error.ToErrorResponse();
+    }
+
+    [HttpPost("~/api/restaurants/{restaurantId:guid}/orders/items")]
+    [Authorize(Policy = "RestaurantUser")]
+    public async Task<IActionResult> AddItemToOrderCart(Guid restaurantId, AddCartItemRequestDto request)
+    {
+        if (!User.TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var orderResult = await orderService.AddItemToOrderCart(userId, restaurantId, request.ToAddItemToDraftModelDto());
+
+        return orderResult.IsSuccess
+            ? Ok(orderResult.Value.ToCartResponseDto())
+            : orderResult.Error.ToErrorResponse();
     }
 }

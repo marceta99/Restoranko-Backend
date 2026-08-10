@@ -1,3 +1,6 @@
+using Restoranko.Domains.Products.Domain.Models;
+using Restoranko.Domains.Suppliers.Domain.Models;
+
 namespace Restoranko.Domains.Ordering.Domain.Models;
 
 public sealed class Order
@@ -25,5 +28,25 @@ public sealed class Order
     {
         Status = OrderStatus.Placed;
         PlacedAt = DateTime.UtcNow;
+    }
+
+    public void AddItem(
+        Supplier supplier,
+        Guid salesRepresentativeId,
+        Channel channel,
+        Guid supplierProductId,
+        decimal quantity,
+        decimal unitPriceAtOrder,
+        string productNameSnapshot,
+        UnitOfMeasure unitSnapshot)
+    {
+        var supplierOrder = _supplierOrders.FirstOrDefault(supplierOrder => supplierOrder.SupplierId == supplier.Id);
+        if (supplierOrder is null)
+        {
+            supplierOrder = new SupplierOrder(Id, supplier, salesRepresentativeId, channel);
+            _supplierOrders.Add(supplierOrder);
+        }
+
+        supplierOrder.AddItem(supplierProductId, quantity, unitPriceAtOrder, productNameSnapshot, unitSnapshot);
     }
 }

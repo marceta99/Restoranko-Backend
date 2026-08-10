@@ -11,51 +11,51 @@ public sealed class SupplierOrderDbConfiguration : IEntityTypeConfiguration<Supp
     {
         builder.ToTable("SupplierOrders");
 
-        builder.HasKey(so => so.Id);
+        builder.HasKey(supplierOrder => supplierOrder.Id);
 
-        builder.Property(so => so.OrderId)
+        builder.Property(supplierOrder => supplierOrder.OrderId)
             .IsRequired();
 
-        builder.Property(so => so.SupplierId)
+        builder.Property(supplierOrder => supplierOrder.SupplierId)
             .IsRequired();
 
-        builder.Property(so => so.SalesRepresentativeId)
+        builder.Property(supplierOrder => supplierOrder.SalesRepresentativeId)
             .IsRequired();
 
-        builder.Property(so => so.NoteToSupplier)
+        builder.Property(supplierOrder => supplierOrder.NoteToSupplier)
             .HasMaxLength(1000);
 
-        builder.Property(so => so.DeliveryStatus)
+        builder.Property(supplierOrder => supplierOrder.DeliveryStatus)
             .IsRequired()
             .HasConversion<string>()
             .HasMaxLength(50);
 
-        builder.Property(so => so.DeliveryNote)
+        builder.Property(supplierOrder => supplierOrder.DeliveryNote)
             .HasMaxLength(1000);
 
-        builder.Property(so => so.Channel)
+        builder.Property(supplierOrder => supplierOrder.Channel)
             .IsRequired()
             .HasConversion<string>()
             .HasMaxLength(20);
 
-        builder.Property(so => so.CreatedAt)
+        builder.Property(supplierOrder => supplierOrder.CreatedAt)
             .IsRequired();
 
         builder.HasOne<Order>()
-            .WithMany(o => o.SupplierOrders)
-            .HasForeignKey(so => so.OrderId)
+            .WithMany(order => order.SupplierOrders)
+            .HasForeignKey(supplierOrder => supplierOrder.OrderId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasOne<Supplier>()
+        builder.HasOne(supplierOrder => supplierOrder.Supplier)
             .WithMany()
-            .HasForeignKey(so => so.SupplierId)
+            .HasForeignKey(supplierOrder => supplierOrder.SupplierId)
             .OnDelete(DeleteBehavior.Cascade);
 
         // Restrict, not Cascade: required field, and a SupplierOrder is real order history that
         // shouldn't silently disappear if the sales rep who received it is later deleted.
         builder.HasOne<SalesRepresentative>()
             .WithMany()
-            .HasForeignKey(so => so.SalesRepresentativeId)
+            .HasForeignKey(supplierOrder => supplierOrder.SalesRepresentativeId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

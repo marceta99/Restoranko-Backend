@@ -1,3 +1,4 @@
+using Restoranko.Domains.Products.Domain.Models;
 using Restoranko.Domains.Suppliers.Domain.Models;
 
 namespace Restoranko.Domains.Ordering.Domain.Models;
@@ -9,6 +10,7 @@ public sealed class SupplierOrder
     public Guid Id { get; private set; }
     public Guid OrderId { get; private set; }
     public Guid SupplierId { get; private set; }
+    public Supplier Supplier { get; private set; } = null!;
     public Guid SalesRepresentativeId { get; private set; }
     public string? NoteToSupplier { get; private set; }
     public DeliveryStatus DeliveryStatus { get; private set; }
@@ -18,11 +20,12 @@ public sealed class SupplierOrder
     public DateTime CreatedAt { get; private set; }
     public IReadOnlyCollection<OrderItem> OrderItems => _orderItems.AsReadOnly();
 
-    public SupplierOrder(Guid orderId, Guid supplierId, Guid salesRepresentativeId, Channel channel, string? noteToSupplier = null)
+    public SupplierOrder(Guid orderId, Supplier supplier, Guid salesRepresentativeId, Channel channel, string? noteToSupplier = null)
     {
         Id = Guid.CreateVersion7();
         OrderId = orderId;
-        SupplierId = supplierId;
+        SupplierId = supplier.Id;
+        Supplier = supplier;
         SalesRepresentativeId = salesRepresentativeId;
         NoteToSupplier = noteToSupplier;
         DeliveryStatus = DeliveryStatus.OrderMessageSentToSupplier;
@@ -45,5 +48,10 @@ public sealed class SupplierOrder
     {
         DeliveryStatus = DeliveryStatus.RestaurantPartiallyReceivedOrder;
         DeliveryNote = deliveryNote;
+    }
+
+    public void AddItem(Guid supplierProductId, decimal quantity, decimal unitPriceAtOrder, string productNameSnapshot, UnitOfMeasure unitSnapshot)
+    {
+        _orderItems.Add(new OrderItem(Id, supplierProductId, quantity, unitPriceAtOrder, productNameSnapshot, unitSnapshot));
     }
 }
