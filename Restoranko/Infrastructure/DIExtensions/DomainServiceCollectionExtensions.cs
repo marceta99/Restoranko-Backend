@@ -6,6 +6,8 @@ using Restoranko.Domains.Chains.Domain.Services;
 using Restoranko.Domains.Chains.Ports.Input;
 using Restoranko.Domains.Managers.Domain.Services;
 using Restoranko.Domains.Managers.Ports.Input;
+using Restoranko.Domains.Ordering.Domain.Services;
+using Restoranko.Domains.Ordering.Ports.Input;
 using Restoranko.Domains.Pricing.Domain.Services;
 using Restoranko.Domains.Pricing.Ports.Input;
 using Restoranko.Domains.Products.Domain.Services;
@@ -36,6 +38,7 @@ public static class DomainServiceCollectionExtensions
         services.AddScoped<IProductService, ProductService>();
         services.AddScoped<ISupplierProductService, SupplierProductService>();
         services.AddScoped<IPriceService, PriceService>();
+        services.AddScoped<IOrderService, OrderService>();
 
         return services;
     }

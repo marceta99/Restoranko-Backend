@@ -16,6 +16,9 @@ public static class AuthorizationServiceCollectionExtensions
 
             options.AddPolicy(nameof(Role.RestaurantManager), policy =>
                 policy.RequireRole(nameof(Role.RestaurantManager)));
+
+            options.AddPolicy("RestaurantUser", policy =>
+                policy.RequireRole(nameof(Role.RestaurantChainAdmin), nameof(Role.RestaurantManager)));
         });
 
         return services;

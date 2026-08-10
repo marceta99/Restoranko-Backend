@@ -58,4 +58,7 @@ public sealed class Supplier
     {
         PriceUpdateToken = Guid.NewGuid();
     }
+
+    public bool IsAcceptingOrdersAt(TimeOnly currentTime) =>
+        IsAllDay || (OrderCutoffTime is not null && currentTime <= OrderCutoffTime);
 }
