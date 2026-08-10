@@ -65,4 +65,25 @@ public sealed class Order
 
         return Result.Success();
     }
+
+    public Result RemoveItem(Guid orderItemId)
+    {
+        var supplierOrder = _supplierOrders.FirstOrDefault(supplierOrder =>
+            supplierOrder.OrderItems.Any(orderItem => orderItem.Id == orderItemId));
+        if (supplierOrder is null)
+        {
+            return OrderErrors.CartItemNotFound;
+        }
+
+        supplierOrder.RemoveItem(orderItemId);
+
+        // A supplier group only exists to hold items - once its last item is gone the whole
+        // group goes with it, so the cart never shows an empty supplier.
+        if (supplierOrder.OrderItems.Count == 0)
+        {
+            _supplierOrders.Remove(supplierOrder);
+        }
+
+        return Result.Success();
+    }
 }

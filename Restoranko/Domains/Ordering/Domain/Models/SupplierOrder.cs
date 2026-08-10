@@ -54,4 +54,9 @@ public sealed class SupplierOrder
     {
         _orderItems.Add(new OrderItem(Id, supplierProductId, quantity, unitPriceAtOrder, productNameSnapshot, unitSnapshot));
     }
+
+    public void RemoveItem(Guid orderItemId)
+    {
+        _orderItems.RemoveAll(orderItem => orderItem.Id == orderItemId);
+    }
 }

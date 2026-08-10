@@ -74,4 +74,20 @@ public sealed class OrderController(IOrderService orderService) : ControllerBase
             ? Ok(cartResult.Value.ToCartResponseDto())
             : cartResult.Error.ToErrorResponse();
     }
+
+    [HttpDelete("~/api/restaurants/{restaurantId:guid}/orders/items/{cartItemId:guid}")]
+    [Authorize(Policy = "RestaurantUser")]
+    public async Task<IActionResult> RemoveOrderCartItem(Guid restaurantId, Guid cartItemId)
+    {
+        if (!User.TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var cartResult = await orderService.RemoveOrderCartItem(userId, restaurantId, cartItemId);
+
+        return cartResult.IsSuccess
+            ? Ok(cartResult.Value.ToCartResponseDto())
+            : cartResult.Error.ToErrorResponse();
+    }
 }
