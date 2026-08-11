@@ -20,6 +20,8 @@ public sealed class SupplierOrder
     public DateTime CreatedAt { get; private set; }
     public IReadOnlyCollection<OrderItem> OrderItems => _orderItems.AsReadOnly();
 
+    private SupplierOrder() { }
+
     public SupplierOrder(Guid orderId, Supplier supplier, Guid salesRepresentativeId, Channel channel, string? noteToSupplier = null)
     {
         Id = Guid.CreateVersion7();
