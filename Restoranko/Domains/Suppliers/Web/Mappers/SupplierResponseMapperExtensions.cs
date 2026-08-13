@@ -18,6 +18,11 @@ public static class SupplierResponseMapperExtensions
             supplierModelDto.OrderCutoffTime,
             supplierModelDto.PriceReminderSchedule.ToPriceReminderScheduleWebDto());
 
+    public static CreatedSupplierResponseWebDto ToCreatedSupplierResponseWebDto(this CreatedSupplierModelDto createdSupplierModelDto) =>
+        new(
+            createdSupplierModelDto.Supplier.ToSupplierResponseWebDto(),
+            createdSupplierModelDto.Representatives.Select(representative => representative.ToSalesRepresentativeResponseWebDto()).ToList());
+
     public static SalesRepresentativeResponseWebDto ToSalesRepresentativeResponseWebDto(this SalesRepresentativeModelDto salesRepresentativeModelDto) =>
         new(
             salesRepresentativeModelDto.Id,

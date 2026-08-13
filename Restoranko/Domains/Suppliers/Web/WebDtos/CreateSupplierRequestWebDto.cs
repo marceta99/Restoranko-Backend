@@ -7,4 +7,5 @@ public sealed record CreateSupplierRequestWebDto(
     SupplierCategory Category,
     bool IsAllDay,
     TimeOnly? OrderCutoffTime,
-    PriceReminderScheduleWebDto PriceReminderSchedule);
+    PriceReminderScheduleWebDto PriceReminderSchedule,
+    IReadOnlyList<CreateSalesRepresentativeRequestWebDto> Representatives);

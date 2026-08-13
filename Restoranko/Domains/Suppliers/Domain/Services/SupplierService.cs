@@ -16,7 +16,7 @@ public sealed class SupplierService(
     IRepository<Restaurant> restaurantRepository,
     IRepository<RestaurantSupplierRepresentativeAssignment> assignmentRepository) : ISupplierService
 {
-    public async Task<Result<SupplierModelDto>> CreateSupplier(Guid userId, CreateSupplierModelDto request)
+    public async Task<Result<CreatedSupplierModelDto>> CreateSupplier(Guid userId, CreateSupplierModelDto newSupplier)
     {
         var restaurantUser = await restaurantUserRepository.GetById(userId);
         if (restaurantUser is null)
@@ -24,12 +24,26 @@ public sealed class SupplierService(
             return SupplierErrors.RestaurantUserNotFound;
         }
 
+        if (newSupplier.Representatives.Count == 0)
+        {
+            return SupplierErrors.RepresentativeRequired;
+        }
+
         var supplier = new Supplier(
-            restaurantUser.ChainId, request.CompanyName, request.Category, request.IsAllDay, request.OrderCutoffTime, request.PriceReminderSchedule);
+            restaurantUser.ChainId, newSupplier.CompanyName, newSupplier.Category, newSupplier.IsAllDay, newSupplier.OrderCutoffTime, newSupplier.PriceReminderSchedule);
         var createdSupplier = await supplierRepository.AddAndReturn(supplier);
+
+        var representatives = newSupplier.Representatives
+            .Select(representative => new SalesRepresentative(
+                createdSupplier.Id, representative.FullName, representative.PhoneNumber, representative.PreferredChannel, representative.Email))
+            .ToList();
+        await salesRepresentativeRepository.AddRange(representatives);
+
         await supplierRepository.SaveChanges();
 
-        return createdSupplier.ToSupplierModelDto();
+        return new CreatedSupplierModelDto(
+            createdSupplier.ToSupplierModelDto(),
+            representatives.Select(representative => representative.ToSalesRepresentativeModelDto()).ToList());
     }
 
     public async Task<Result<IReadOnlyList<SupplierModelDto>>> ListSuppliers(Guid userId)

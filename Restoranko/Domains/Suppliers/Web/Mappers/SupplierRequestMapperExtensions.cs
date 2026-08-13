@@ -10,7 +10,13 @@ public static class SupplierRequestMapperExtensions
         new(scheduleWebDto.RemindersEnabled, scheduleWebDto.Frequency, scheduleWebDto.DayOfWeek, scheduleWebDto.DayOfMonth, scheduleWebDto.TimeOfDay);
 
     public static CreateSupplierModelDto ToCreateSupplierModelDto(this CreateSupplierRequestWebDto request) =>
-        new(request.CompanyName, request.Category, request.IsAllDay, request.OrderCutoffTime, request.PriceReminderSchedule.ToPriceReminderSchedule());
+        new(
+            request.CompanyName,
+            request.Category,
+            request.IsAllDay,
+            request.OrderCutoffTime,
+            request.PriceReminderSchedule.ToPriceReminderSchedule(),
+            request.Representatives.Select(representative => representative.ToCreateSalesRepresentativeModelDto()).ToList());
 
     public static UpdateSupplierModelDto ToUpdateSupplierModelDto(this UpdateSupplierRequestWebDto request) =>
         new(request.CompanyName, request.Category, request.IsAllDay, request.OrderCutoffTime, request.PriceReminderSchedule.ToPriceReminderSchedule());

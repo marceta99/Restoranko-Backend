@@ -24,7 +24,7 @@ public sealed class SupplierController(ISupplierService supplierService) : Contr
         var createdSupplierResult = await supplierService.CreateSupplier(userId, request.ToCreateSupplierModelDto());
 
         return createdSupplierResult.IsSuccess
-            ? Ok(createdSupplierResult.Value.ToSupplierResponseWebDto())
+            ? Ok(createdSupplierResult.Value.ToCreatedSupplierResponseWebDto())
             : createdSupplierResult.Error.ToErrorResponse();
     }
 

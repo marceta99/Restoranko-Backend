@@ -6,7 +6,7 @@ namespace Restoranko.Domains.Suppliers.Ports.Input;
 
 public interface ISupplierService
 {
-    Task<Result<SupplierModelDto>> CreateSupplier(Guid userId, CreateSupplierModelDto request);
+    Task<Result<CreatedSupplierModelDto>> CreateSupplier(Guid userId, CreateSupplierModelDto newSupplier);
 
     Task<Result<IReadOnlyList<SupplierModelDto>>> ListSuppliers(Guid userId);
 

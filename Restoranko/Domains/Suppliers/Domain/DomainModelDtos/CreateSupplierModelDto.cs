@@ -7,4 +7,5 @@ public sealed record CreateSupplierModelDto(
     SupplierCategory Category,
     bool IsAllDay,
     TimeOnly? OrderCutoffTime,
-    PriceReminderSchedule PriceReminderSchedule);
+    PriceReminderSchedule PriceReminderSchedule,
+    IReadOnlyList<CreateSalesRepresentativeModelDto> Representatives);

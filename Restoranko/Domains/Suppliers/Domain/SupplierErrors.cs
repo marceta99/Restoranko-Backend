@@ -23,4 +23,8 @@ public static class SupplierErrors
     public static Error RepresentativeAlreadyAssignedToRestaurant => Error.Conflict(
         SupplierErrorCodes.RepresentativeAlreadyAssignedToRestaurant,
         "This sales representative is already assigned to this restaurant.");
+
+    public static Error RepresentativeRequired => Error.Validation(
+        SupplierErrorCodes.RepresentativeRequired,
+        "At least one sales representative is required.");
 }

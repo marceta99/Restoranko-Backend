@@ -218,6 +218,19 @@ A use-case with no request body (e.g. `ListRestaurants(Guid userId)`) only gets 
 one-field wrapper `DomainModelDto` either - there's no real shape to separate from a WebDto
 in that case, so the controller constructs the `ResponseWebDto` directly from the scalar.
 
+**Don't create a `DomainModelDto` just to have one.** The mandate above is "every use-case gets
+a `Web/` boundary mapper" - it is not "every service method needs its own wrapper type." Before
+adding one, check whether the inputs can already be expressed as plain method parameters using
+types the domain already owns (scalars, enums, existing value objects like
+`PriceReminderSchedule`) - if so, use those directly instead of bundling them into a new record
+that exists only to be unwrapped one line later. A `DomainModelDto` earns its place when a
+service genuinely can't take the inputs any other way - e.g. `CreateSupplierModelDto` bundles a
+list of `CreateSalesRepresentativeModelDto` alongside the supplier's own fields, and neither the
+`Supplier` nor `SalesRepresentative` entities can be constructed by the caller in the first place
+(their real constructors need `chainId`/`supplierId`, which only the service resolves - a
+`Supplier` domain object literally cannot exist yet at the point the controller would need to
+build one). When nothing forces a wrapper, don't add one - it's noise, not structure.
+
 ### Dependency rules (enforced by architecture tests)
 1. `Domain/*` must not reference `Adapters/*`, ASP.NET Core, or EF Core types.
 2. `Ports/*` are interfaces only.
