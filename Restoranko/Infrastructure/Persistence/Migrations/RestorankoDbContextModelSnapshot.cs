@@ -141,7 +141,7 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("CreatedByUserId");
 
-                    b.HasIndex("RestaurantId");
+                    b.HasIndex("RestaurantId", "CreatedByUserId", "Status");
 
                     b.ToTable("Orders", (string)null);
                 });
@@ -303,7 +303,31 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
                     b.ToTable("Products", (string)null);
                 });
 
-            modelBuilder.Entity("Restoranko.Domains.Products.Domain.Models.SupplierProduct", b =>
+            modelBuilder.Entity("Restoranko.Domains.Restaurants.Domain.Models.Restaurant", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid>("ChainId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChainId");
+
+                    b.ToTable("Restaurants", (string)null);
+                });
+
+            modelBuilder.Entity("Restoranko.Domains.SupplierProducts.Domain.Models.SupplierProduct", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -329,30 +353,6 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("SupplierProducts", (string)null);
-                });
-
-            modelBuilder.Entity("Restoranko.Domains.Restaurants.Domain.Models.Restaurant", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("char(36)");
-
-                    b.Property<Guid>("ChainId")
-                        .HasColumnType("char(36)");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime(6)");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("varchar(200)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ChainId");
-
-                    b.ToTable("Restaurants", (string)null);
                 });
 
             modelBuilder.Entity("Restoranko.Domains.Suppliers.Domain.Models.RestaurantSupplierRepresentativeAssignment", b =>
@@ -620,7 +620,7 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Restoranko.Domains.Products.Domain.Models.SupplierProduct", null)
+                    b.HasOne("Restoranko.Domains.SupplierProducts.Domain.Models.SupplierProduct", null)
                         .WithMany()
                         .HasForeignKey("SupplierProductId")
                         .OnDelete(DeleteBehavior.SetNull);
@@ -640,11 +640,13 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Restoranko.Domains.Suppliers.Domain.Models.Supplier", null)
+                    b.HasOne("Restoranko.Domains.Suppliers.Domain.Models.Supplier", "Supplier")
                         .WithMany()
                         .HasForeignKey("SupplierId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Supplier");
                 });
 
             modelBuilder.Entity("Restoranko.Domains.Pricing.Domain.Models.PriceChange", b =>
@@ -654,7 +656,7 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
                         .HasForeignKey("ChangedByUserId")
                         .OnDelete(DeleteBehavior.SetNull);
 
-                    b.HasOne("Restoranko.Domains.Products.Domain.Models.SupplierProduct", null)
+                    b.HasOne("Restoranko.Domains.SupplierProducts.Domain.Models.SupplierProduct", null)
                         .WithMany()
                         .HasForeignKey("SupplierProductId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -666,21 +668,6 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
                     b.HasOne("Restoranko.Domains.Chains.Domain.Models.RestaurantChain", null)
                         .WithMany()
                         .HasForeignKey("ChainId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("Restoranko.Domains.Products.Domain.Models.SupplierProduct", b =>
-                {
-                    b.HasOne("Restoranko.Domains.Products.Domain.Models.Product", null)
-                        .WithMany()
-                        .HasForeignKey("ProductId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Restoranko.Domains.Suppliers.Domain.Models.Supplier", null)
-                        .WithMany()
-                        .HasForeignKey("SupplierId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -772,6 +759,25 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
 
                     b.Navigation("DeliveryAddress")
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Restoranko.Domains.SupplierProducts.Domain.Models.SupplierProduct", b =>
+                {
+                    b.HasOne("Restoranko.Domains.Products.Domain.Models.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Restoranko.Domains.Suppliers.Domain.Models.Supplier", "Supplier")
+                        .WithMany()
+                        .HasForeignKey("SupplierId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+
+                    b.Navigation("Supplier");
                 });
 
             modelBuilder.Entity("Restoranko.Domains.Suppliers.Domain.Models.RestaurantSupplierRepresentativeAssignment", b =>
