@@ -10,6 +10,7 @@ public static class SettingsServiceCollectionExtensions
         services.Configure<EmailSettings>(configuration.GetSection("Email"));
         services.Configure<ClientSettings>(configuration.GetSection("Client"));
         services.Configure<CloudinarySettings>(configuration.GetSection("Cloudinary"));
+        services.Configure<TwilioSettings>(configuration.GetSection("Twilio"));
 
         return services;
     }

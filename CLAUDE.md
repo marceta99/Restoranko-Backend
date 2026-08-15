@@ -128,13 +128,25 @@ instead. Example: image upload (Cloudinary) is needed by Chains today and will b
 domains later (restaurant/product photos, etc.) — it's a platform-wide technical capability, not a
 Chains concern.
 
-Infrastructure domains **do not** follow the hexagonal Ports/Adapters/Domain split — that's
+Infrastructure domains **do not** follow the full hexagonal `Ports/Adapters/Domain` split — that's
 overkill when the whole "domain" already *is* an adapter around one external SDK. Instead, each
 gets a flat folder `Infrastructure/InfrastructureDomains/<Provider>/` containing:
 - an interface named after the **capability**, not the provider (e.g. `IStorageService`, not
   `ICloudinaryService`) — this is what makes swapping providers later cheap: moving off Cloudinary
   means adding a new implementation of `IStorageService`, not touching every caller
-- an implementation named after the **current provider** (e.g. `CloudinaryService`)
+- **one service** implementing that interface (e.g. `SmsSendingService` implementing
+  `ISmsSendingService`) — same "one service per domain" rule business domains follow (see above).
+  When the domain is simple enough that the service *is* the provider call with nothing to
+  orchestrate (e.g. `EmailSendingService` calling `SmtpClient` directly), the service and the
+  provider logic can be the same class - don't force a split that has nothing to separate.
+- when there's real third-party SDK logic worth separating from the service (retries, mapping
+  provider-specific results, or just keeping the SDK usage swappable independent of the
+  capability's own logic), that logic goes behind its own output adapter instead of living in the
+  service - an interface `I<Provider>OutputAdapter` + implementation `<Provider>OutputAdapter` in
+  an `Output/` subfolder (e.g. `Sms/Output/ITwilioOutputAdapter.cs`/`TwilioOutputAdapter.cs`), with
+  the service depending on it. Same shape business domains already use (e.g. `AuthService`
+  depending on `ITokenGenerationOutputAdapter`) - a service depending on an adapter that wraps a
+  third-party library is normal hexagonal layering, not "two services."
 - its own small error catalog if it needs one (e.g. `StorageErrorCodes`/`StorageErrors`), same
   convention as business-domain error catalogs
 
@@ -142,7 +154,10 @@ Registered via their own `AddInfrastructureDomains()` extension — separate fro
 `AddDomainServices()`, which is for business-domain services only.
 
 `Infrastructure/InfrastructureDomains/Cloudinary/` (`IStorageService`/`CloudinaryService`) is the
-first infrastructure domain.
+first infrastructure domain. `Infrastructure/InfrastructureDomains/Sms/`
+(`ISmsSendingService`/`SmsSendingService` depending on `Output/ITwilioOutputAdapter`/
+`TwilioOutputAdapter`) is the first to split its service from its output adapter — not applied
+retroactively to `Email`/`Cloudinary` unless they're touched again for another reason.
 
 ### Anatomy of a domain
 ```
