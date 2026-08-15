@@ -1,7 +1,5 @@
-using Restoranko.Domains.Auth.Adapters.Output;
 using Restoranko.Domains.Auth.Domain.Services;
 using Restoranko.Domains.Auth.Ports.Input;
-using Restoranko.Domains.Auth.Ports.Output;
 using Restoranko.Domains.Chains.Domain.Services;
 using Restoranko.Domains.Chains.Ports.Input;
 using Restoranko.Domains.Managers.Domain.Services;
@@ -27,7 +25,6 @@ public static class DomainServiceCollectionExtensions
 {
     public static IServiceCollection AddDomainServices(this IServiceCollection services)
     {
-        services.AddScoped<ITokenGenerationOutputAdapter, TokenGenerationOutputAdapter>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IUserService, UserService>();
         services.AddScoped<IChainService, ChainService>();

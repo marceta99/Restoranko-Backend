@@ -7,6 +7,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddPersistence(builder.Configuration);
 builder.Services.AddCorsPolicy(builder.Configuration);
 builder.Services.AddSettings(builder.Configuration);
+builder.Services.AddOutputAdapters();
 builder.Services.AddInfrastructureDomains();
 builder.Services.AddDomainServices();
 builder.Services.AddJwtAuthentication(builder.Configuration);

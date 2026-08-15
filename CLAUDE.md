@@ -104,8 +104,8 @@ Restoranko/
     Persistence/     RestorankoDbContext, EF conventions, Migrations/, IRepository<T>/
                      Repository<T>, IUnitOfWork/UnitOfWork - interface + implementation
                      co-located here (not in Shared/), since they're EF-shaped by nature
-    DIExtensions/    DI registration extensions (AddSettings, AddDomainServices,
-                     AddInfrastructureDomains, etc.)
+    DIExtensions/    DI registration extensions (AddSettings, AddOutputAdapters,
+                     AddDomainServices, AddInfrastructureDomains, etc.)
     Settings/        options classes only (TokenSettings, EmailSettings, ClientSettings,
                      CloudinarySettings, ...) - separate from DIExtensions/ so "the DI
                      registration code" and "the options shapes" don't mix in one folder
@@ -150,8 +150,10 @@ gets a flat folder `Infrastructure/InfrastructureDomains/<Provider>/` containing
 - its own small error catalog if it needs one (e.g. `StorageErrorCodes`/`StorageErrors`), same
   convention as business-domain error catalogs
 
-Registered via their own `AddInfrastructureDomains()` extension — separate from
-`AddDomainServices()`, which is for business-domain services only.
+The capability service is registered via its own `AddInfrastructureDomains()` extension —
+separate from `AddDomainServices()`, which is for business-domain services only. Its output
+adapter (if it has one) is registered separately, in `AddOutputAdapters()` — see "Output adapter
+registration" below.
 
 `Infrastructure/InfrastructureDomains/Cloudinary/` (`IStorageService`/`CloudinaryService`) is the
 first infrastructure domain. `Infrastructure/InfrastructureDomains/Sms/`
@@ -340,6 +342,14 @@ just calls `AddDomainServices()` once (settings/options binding is separate — 
 Infrastructure domains (see "Infrastructure Domains" above) register the same way, but through
 their own `InfrastructureDomainServiceCollectionExtensions.AddInfrastructureDomains()` — kept
 separate since they're a different kind of thing from business-domain services.
+
+**Output adapter registration**: every `I<X>OutputAdapter`/`<X>OutputAdapter` pair — whether it
+belongs to a business domain (e.g. `ITokenGenerationOutputAdapter`) or an infrastructure domain
+(e.g. `ITwilioOutputAdapter`) — is registered in its own
+`Infrastructure/DIExtensions/OutputAdapterServiceCollectionExtensions.AddOutputAdapters()`, not
+alongside the service that depends on it. `Program.cs` calls `AddOutputAdapters()` before
+`AddInfrastructureDomains()`/`AddDomainServices()`, since services depend on adapters, not the
+other way round.
 
 **Migrations**: always generate via the EF Core CLI —
 `dotnet ef migrations add <Name> --output-dir Infrastructure/Persistence/Migrations` — never
