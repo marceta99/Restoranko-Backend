@@ -18,7 +18,7 @@ public sealed class TwilioOutputAdapter(
     {
         try
         {
-            TwilioClient.Init(_settings.AccountSid, _settings.AuthToken);
+            TwilioClient.Init(_settings.ApiKeySid, _settings.ApiKeySecret, _settings.AccountSid);
 
             await MessageResource.CreateAsync(
                 body: body,
