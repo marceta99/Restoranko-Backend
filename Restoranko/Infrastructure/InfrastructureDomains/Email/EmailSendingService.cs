@@ -2,15 +2,14 @@ using System.Net;
 using System.Net.Mail;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Restoranko.Domains.Auth.Ports.Output;
 using Restoranko.Infrastructure.Settings;
 using Restoranko.Shared;
 
-namespace Restoranko.Domains.Auth.Adapters.Output;
+namespace Restoranko.Infrastructure.InfrastructureDomains.Email;
 
-public sealed class EmailSendingOutputAdapter(
+public sealed class EmailSendingService(
     IOptions<EmailSettings> settings,
-    ILogger<EmailSendingOutputAdapter> logger) : IEmailSendingOutputAdapter
+    ILogger<EmailSendingService> logger) : IEmailSendingService
 {
     private readonly EmailSettings _settings = settings.Value;
 

@@ -1,8 +1,8 @@
 using Restoranko.Shared;
 
-namespace Restoranko.Domains.Auth.Ports.Output;
+namespace Restoranko.Infrastructure.InfrastructureDomains.Email;
 
-public interface IEmailSendingOutputAdapter
+public interface IEmailSendingService
 {
     Task<Result> SendAsync(string toEmail, string fromName, string subject, string htmlBody);
 }

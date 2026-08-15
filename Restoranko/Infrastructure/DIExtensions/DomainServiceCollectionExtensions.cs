@@ -28,7 +28,6 @@ public static class DomainServiceCollectionExtensions
     public static IServiceCollection AddDomainServices(this IServiceCollection services)
     {
         services.AddScoped<ITokenGenerationOutputAdapter, TokenGenerationOutputAdapter>();
-        services.AddScoped<IEmailSendingOutputAdapter, EmailSendingOutputAdapter>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IUserService, UserService>();
         services.AddScoped<IChainService, ChainService>();

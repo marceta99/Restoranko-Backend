@@ -3,6 +3,7 @@ using Restoranko.Domains.Auth.Domain.DomainModelDtos;
 using Restoranko.Domains.Auth.Ports.Input;
 using Restoranko.Domains.Auth.Ports.Output;
 using Restoranko.Domains.User.Domain.Models;
+using Restoranko.Infrastructure.InfrastructureDomains.Email;
 using Restoranko.Infrastructure.Persistence;
 using Restoranko.Infrastructure.Settings;
 using Restoranko.Shared;
@@ -14,7 +15,7 @@ public sealed class AuthService(
     IRepository<UserEntity> userRepository,
     IRepository<RestaurantUser> restaurantUserRepository,
     ITokenGenerationOutputAdapter tokenGenerationOutputAdapter,
-    IEmailSendingOutputAdapter emailSendingOutputAdapter,
+    IEmailSendingService emailSendingService,
     IOptions<ClientSettings> clientSettings) : IAuthService
 {
     private readonly ClientSettings _clientSettings = clientSettings.Value;
@@ -40,7 +41,7 @@ public sealed class AuthService(
         var body = $"<p>You've been invited to join {organizationName} on Restoranko.</p>" +
                    $"<p><a href=\"{setPasswordUrl}\">Set your password to activate your account</a></p>";
 
-        return await emailSendingOutputAdapter.SendAsync(user.Email, organizationName, subject, body);
+        return await emailSendingService.SendAsync(user.Email, organizationName, subject, body);
     }
 
     public async Task<Result<string>> ActivateProfile(ActivateProfileModelDto request)
