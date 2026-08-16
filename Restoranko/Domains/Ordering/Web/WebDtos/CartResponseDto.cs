@@ -1,3 +1,4 @@
+using Restoranko.Domains.Ordering.Domain.Models;
 using Restoranko.Domains.Products.Domain.Models;
 
 namespace Restoranko.Domains.Ordering.Web.WebDtos;
@@ -9,7 +10,8 @@ public sealed record CartSupplierGroupResponseDto(
     string SupplierCompanyName,
     string? NoteToSupplier,
     IReadOnlyList<CartItemResponseDto> Items,
-    decimal Subtotal);
+    decimal Subtotal,
+    DeliveryStatus DeliveryStatus);
 
 public sealed record CartItemResponseDto(
     Guid Id,

@@ -177,6 +177,9 @@ Domains/<Ctx>/
   Domain/
     Models/           entities & value objects — pure, no EF/ASP.NET types
     Exceptions/       domain-specific exceptions
+    Errors/           this domain's error catalog, two files (see "Error handling" below):
+                      `<Domain>ErrorCodes.cs` + `<Domain>Errors.cs` (e.g. `OrderErrorCodes.cs`,
+                      `OrderErrors.cs`) - only exists when the domain has custom errors
     Services/         application/domain services: implement Ports/Input, depend on
                       Ports/Output, orchestrate Models
     DomainModelDtos/  the only DTO-shaped types Domain/Services and Ports/Input know
@@ -272,14 +275,18 @@ translate a failed `Result` to the right HTTP status via `Error.Type` — this m
 the first real controller (Auth domain's login endpoint), not before.
 
 **Error codes**: never write a raw code/message string at a call site (mirrors Kumadio's
-`ErrorCodes`/`DomainErrors` split). Each domain that needs custom errors gets two files directly
-under its `Domain/` folder (sibling to `Models/`/`Exceptions/`/`Services/`):
+`ErrorCodes`/`DomainErrors` split). Each domain that needs custom errors gets its own
+`Domain/Errors/` folder (sibling to `Models/`/`Exceptions/`/`Services/`), holding two files:
 - `<Domain>ErrorCodes.cs` — flat `public const string` values, `SCREAMING_SNAKE_CASE`
   (e.g. `AuthErrorCodes.InvalidCredentials = "INVALID_CREDENTIALS"`).
 - `<Domain>Errors.cs` — a static class of ready-made `Error`-returning properties, each pairing a
   code with its message via the existing `Error.Validation`/`NotFound`/etc. factories
   (e.g. `AuthErrors.InvalidCredentials => Error.Unauthorized(AuthErrorCodes.InvalidCredentials,
   "Invalid email or password.")`).
+
+This applies going forward, not retroactively — existing domains whose error files still sit
+directly under `Domain/` (not yet moved into `Domain/Errors/`) stay as-is unless touched again for
+another reason.
 
 A `Domain/Services` call site then just does `return AuthErrors.InvalidCredentials;` — no strings,
 no factory call, at the call site. Code and message are coupled in exactly one place per error.

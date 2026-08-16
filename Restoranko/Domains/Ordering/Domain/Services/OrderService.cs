@@ -1,4 +1,5 @@
 using Restoranko.Domains.Managers.Domain.Models;
+using Restoranko.Domains.Messaging.Ports.Input;
 using Restoranko.Domains.Ordering.Domain.DomainModelDtos;
 using Restoranko.Domains.Ordering.Domain.Mappers;
 using Restoranko.Domains.Ordering.Domain.Models;
@@ -9,6 +10,7 @@ using Restoranko.Domains.Restaurants.Domain.Models;
 using Restoranko.Domains.SupplierProducts.Domain.Models;
 using Restoranko.Domains.SupplierProducts.Ports.Output;
 using Restoranko.Domains.Suppliers.Domain.Models;
+using Restoranko.Domains.User.Domain;
 using Restoranko.Domains.User.Domain.Models;
 using Restoranko.Infrastructure.Persistence;
 using Restoranko.Shared;
@@ -22,7 +24,8 @@ public sealed class OrderService(
     IRepository<RestaurantSupplierRepresentativeAssignment> representativeAssignmentRepository,
     IRepository<SalesRepresentative> salesRepresentativeRepository,
     ISupplierProductRepository supplierProductRepository,
-    IOrderRepository orderRepository) : IOrderService
+    IOrderRepository orderRepository,
+    IMessagingService messagingService) : IOrderService
 {
     public async Task<Result<IReadOnlyList<OrderableOfferModelDto>>> SearchOffers(Guid userId, string? productName)
     {
@@ -220,6 +223,24 @@ public sealed class OrderService(
         }
 
         await orderRepository.SaveChanges();
+
+        var restaurant = await restaurantRepository.GetById(restaurantId);
+
+        if (restaurant == null)
+        {
+            return OrderErrors.RestaurantNotFound;
+        }
+
+        var restaurantUser = await restaurantUserRepository.GetById(userId);
+
+        if (restaurantUser is not RestaurantManager manager)
+        {
+            return OrderErrors.UserIsNotRestaurantManager;
+        }
+
+        var creatorPhoneNumber = manager.PhoneNumber;
+
+        await messagingService.SendOrderMessages(restaurant, creatorPhoneNumber, order.SupplierOrders);
 
         return order.ToPlacedOrderModelDto();
     }

@@ -29,6 +29,13 @@ public sealed class SupplierService(
             return SupplierErrors.RepresentativeRequired;
         }
 
+        var representativeMissingEmail = newSupplier.Representatives.Any(representative =>
+            representative.PreferredChannel == Channel.Email && string.IsNullOrWhiteSpace(representative.Email));
+        if (representativeMissingEmail)
+        {
+            return SupplierErrors.EmailRequiredForEmailChannel;
+        }
+
         var supplier = new Supplier(
             restaurantUser.ChainId, newSupplier.CompanyName, newSupplier.Category, newSupplier.IsAllDay, newSupplier.OrderCutoffTime, newSupplier.PriceReminderSchedule);
         var createdSupplier = await supplierRepository.AddAndReturn(supplier);
@@ -110,6 +117,11 @@ public sealed class SupplierService(
             return SupplierErrors.SupplierNotFound;
         }
 
+        if (newSalesRepresentative.PreferredChannel == Channel.Email && string.IsNullOrWhiteSpace(newSalesRepresentative.Email))
+        {
+            return SupplierErrors.EmailRequiredForEmailChannel;
+        }
+
         var salesRepresentative = new SalesRepresentative(supplierId, newSalesRepresentative.FullName, newSalesRepresentative.PhoneNumber, newSalesRepresentative.PreferredChannel, newSalesRepresentative.Email);
         var createdSalesRepresentative = await salesRepresentativeRepository.AddAndReturn(salesRepresentative);
         await salesRepresentativeRepository.SaveChanges();
@@ -157,11 +169,16 @@ public sealed class SupplierService(
             return SupplierErrors.SalesRepresentativeNotFound;
         }
 
-        salesRepresentative.UpdateDetails(
+        var detailsUpdated = salesRepresentative.UpdateDetails(
             updatedSalesRepresentative.FullName,
             updatedSalesRepresentative.PhoneNumber,
             updatedSalesRepresentative.Email,
             updatedSalesRepresentative.PreferredChannel);
+        if (!detailsUpdated.IsSuccess)
+        {
+            return detailsUpdated.Error;
+        }
+
         await salesRepresentativeRepository.SaveChanges();
 
         return salesRepresentative.ToSalesRepresentativeModelDto();
@@ -277,7 +294,12 @@ public sealed class SupplierService(
             return SupplierErrors.SalesRepresentativeNotFound;
         }
 
-        salesRepresentative.SetPreferredChannel(preferredChannel);
+        var channelSet = salesRepresentative.SetPreferredChannel(preferredChannel);
+        if (!channelSet.IsSuccess)
+        {
+            return channelSet.Error;
+        }
+
         await salesRepresentativeRepository.SaveChanges();
 
         return salesRepresentative.ToSalesRepresentativeModelDto();

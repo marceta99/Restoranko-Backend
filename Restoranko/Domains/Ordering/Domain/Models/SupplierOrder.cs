@@ -30,14 +30,20 @@ public sealed class SupplierOrder
         Supplier = supplier;
         SalesRepresentativeId = salesRepresentativeId;
         NoteToSupplier = noteToSupplier;
-        DeliveryStatus = DeliveryStatus.OrderMessageSentToSupplier;
+        DeliveryStatus = DeliveryStatus.InsideCart;
         Channel = channel;
         CreatedAt = DateTime.UtcNow;
     }
 
     public void MarkSent()
     {
+        DeliveryStatus = DeliveryStatus.OrderMessageSentToSupplier;
         SentAt = DateTime.UtcNow;
+    }
+
+    public void MarkSendFailed()
+    {
+        DeliveryStatus = DeliveryStatus.OrderMessageSentToSupplierFailed;
     }
 
     public void MarkReceived(string? deliveryNote = null)

@@ -45,7 +45,8 @@ public static class OrderDomainModelMapper
                     supplierOrder.Supplier.CompanyName,
                     supplierOrder.NoteToSupplier,
                     items,
-                    items.Sum(item => item.LineTotal));
+                    items.Sum(item => item.LineTotal),
+                    supplierOrder.DeliveryStatus);
             })
             .ToList();
 

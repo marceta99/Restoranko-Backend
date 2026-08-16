@@ -27,4 +27,8 @@ public static class SupplierErrors
     public static Error RepresentativeRequired => Error.Validation(
         SupplierErrorCodes.RepresentativeRequired,
         "At least one sales representative is required.");
+
+    public static Error EmailRequiredForEmailChannel => Error.Validation(
+        SupplierErrorCodes.EmailRequiredForEmailChannel,
+        "An email address is required when the preferred channel is Email.");
 }

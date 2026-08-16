@@ -17,7 +17,7 @@ public sealed class OrderMessage : OutboundMessage
         RelatedSupplierOrderId = relatedSupplierOrderId;
     }
 
-    public OrderMessage Compose(
+    public static OrderMessage CreateOrderMessage(
         Restaurant restaurant,
         SupplierOrder supplierOrder,
         string? creatorPhoneNumber,
@@ -25,10 +25,11 @@ public sealed class OrderMessage : OutboundMessage
         string toAddress)
     {
         var body = ComposeBody(restaurant, supplierOrder, creatorPhoneNumber);
+
         return new OrderMessage(supplierOrder.Id, channel, toAddress, body);
     }
 
-    private string ComposeBody(Restaurant restaurant, SupplierOrder supplierOrder, string? creatorPhoneNumber)
+    private static string ComposeBody(Restaurant restaurant, SupplierOrder supplierOrder, string? creatorPhoneNumber)
     {
         var lines = new List<string>
         {
@@ -58,13 +59,13 @@ public sealed class OrderMessage : OutboundMessage
         return string.Join('\n', lines);
     }
 
-    private string FormatItem(OrderItem item) =>
+    private static string FormatItem(OrderItem item) =>
         $"- {item.ProductNameSnapshot}: {item.Quantity} {UnitLabel(item.UnitSnapshot)} x {item.UnitPriceAtOrder} = {item.Quantity * item.UnitPriceAtOrder}";
 
-    private string FormatAddress(Address address) =>
+    private static string FormatAddress(Address address) =>
         $"{address.Street}, {address.City} {address.PostalCode}, {address.Country}";
 
-    private string UnitLabel(UnitOfMeasure unit) =>
+    private static string UnitLabel(UnitOfMeasure unit) =>
         unit switch
         {
             UnitOfMeasure.Kilogram => "kg",

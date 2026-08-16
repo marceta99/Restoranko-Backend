@@ -1,3 +1,5 @@
+using Restoranko.Shared;
+
 namespace Restoranko.Domains.Suppliers.Domain.Models;
 
 public sealed class SalesRepresentative
@@ -21,16 +23,30 @@ public sealed class SalesRepresentative
         CreatedAt = DateTime.UtcNow;
     }
 
-    public void UpdateDetails(string fullName, string phoneNumber, string? email, Channel preferredChannel)
+    public Result UpdateDetails(string fullName, string phoneNumber, string? email, Channel preferredChannel)
     {
+        if (preferredChannel == Channel.Email && string.IsNullOrWhiteSpace(email))
+        {
+            return SupplierErrors.EmailRequiredForEmailChannel;
+        }
+
         FullName = fullName;
         PhoneNumber = phoneNumber;
         Email = email;
         PreferredChannel = preferredChannel;
+
+        return Result.Success();
     }
 
-    public void SetPreferredChannel(Channel preferredChannel)
+    public Result SetPreferredChannel(Channel preferredChannel)
     {
+        if (preferredChannel == Channel.Email && string.IsNullOrWhiteSpace(Email))
+        {
+            return SupplierErrors.EmailRequiredForEmailChannel;
+        }
+
         PreferredChannel = preferredChannel;
+
+        return Result.Success();
     }
 }
