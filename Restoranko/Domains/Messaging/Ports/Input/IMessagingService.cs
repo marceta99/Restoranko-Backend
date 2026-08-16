@@ -1,0 +1,9 @@
+using Restoranko.Domains.Ordering.Domain.Models;
+using Restoranko.Domains.Restaurants.Domain.Models;
+
+namespace Restoranko.Domains.Messaging.Ports.Input;
+
+public interface IMessagingService
+{
+    Task SendOrderMessages(Restaurant restaurant, string? creatorPhoneNumber, IReadOnlyCollection<SupplierOrder> supplierOrders);
+}
