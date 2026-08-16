@@ -562,6 +562,11 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
                 {
                     b.HasBaseType("Restoranko.Domains.User.Domain.Models.RestaurantUser");
 
+                    b.Property<string>("PhoneNumber")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)");
+
                     b.ToTable("RestaurantChainAdmins", (string)null);
                 });
 

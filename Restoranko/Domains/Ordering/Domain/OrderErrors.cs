@@ -44,10 +44,6 @@ public static class OrderErrors
         OrderErrorCodes.OrderNotDraft,
         "This order has already been placed.");
 
-    public static Error UserIsNotRestaurantManager => Error.NotFound(
-        OrderErrorCodes.UserIsNotRestaurantManager,
-        "User is not restaurant manager so he cannot place orders");
-
     // Takes the company name: the caller has to know which supplier closed, since the cart may
     // span several and only one of them blocks placing.
     public static Error SupplierNoLongerAcceptingOrders(string supplierCompanyName) => Error.Conflict(

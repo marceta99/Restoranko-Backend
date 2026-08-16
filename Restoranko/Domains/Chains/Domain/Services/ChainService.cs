@@ -99,7 +99,7 @@ public sealed class ChainService(
         await chainRepository.Add(chain);
 
         var placeholderPasswordHash = authService.GeneratePlaceholderPasswordHash();
-        var admin = new RestaurantChainAdmin(request.AdminEmail, placeholderPasswordHash, string.Empty, chain.Id);
+        var admin = new RestaurantChainAdmin(request.AdminEmail, placeholderPasswordHash, string.Empty, chain.Id, request.AdminPhoneNumber);
         await chainAdminRepository.Add(admin);
 
         await chainRepository.SaveChanges();

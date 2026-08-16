@@ -12,5 +12,4 @@ public static class OrderErrorCodes
     public const string CartSupplierGroupNotFound = "CART_SUPPLIER_GROUP_NOT_FOUND";
     public const string CartIsEmpty = "CART_IS_EMPTY";
     public const string OrderNotDraft = "ORDER_NOT_DRAFT";
-    public const string UserIsNotRestaurantManager = "USER_IS_NOT_RESTAURANT_MANAGER";
 }

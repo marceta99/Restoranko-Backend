@@ -232,13 +232,20 @@ public sealed class OrderService(
         }
 
         var restaurantUser = await restaurantUserRepository.GetById(userId);
-
-        if (restaurantUser is not RestaurantManager manager)
+        if (restaurantUser is null)
         {
-            return OrderErrors.UserIsNotRestaurantManager;
+            return OrderErrors.RestaurantUserNotFound;
         }
 
-        var creatorPhoneNumber = manager.PhoneNumber;
+        // A RestaurantUser placing an order is always either a manager or a chain admin - both
+        // are required to have a phone number precisely so this always resolves.
+        var creatorPhoneNumber = restaurantUser switch
+        {
+            RestaurantManager manager => manager.PhoneNumber,
+            RestaurantChainAdmin chainAdmin => chainAdmin.PhoneNumber,
+            _ => throw new InvalidOperationException(
+                $"RestaurantUser {restaurantUser.Id} is neither a RestaurantManager nor a RestaurantChainAdmin."),
+        };
 
         await messagingService.SendOrderMessages(restaurant, creatorPhoneNumber, order.SupplierOrders);
 

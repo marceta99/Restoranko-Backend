@@ -11,6 +11,6 @@ public static class ChainRequestMapperExtensions
             ? null
             : new ChainLogoUploadModelDto(request.Logo.OpenReadStream(), request.Logo.FileName, request.Logo.ContentType, request.Logo.Length);
 
-        return new CreateChainModelDto(request.Name, logo, request.AdminEmail);
+        return new CreateChainModelDto(request.Name, logo, request.AdminEmail, request.AdminPhoneNumber);
     }
 }
