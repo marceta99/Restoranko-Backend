@@ -28,4 +28,6 @@ public interface ISupplierService
     Task<Result<SupplierModelDto>> ToggleReminders(Guid userId, Guid supplierId, bool remindersEnabled);
 
     Task<Result<SalesRepresentativeModelDto>> SetPreferredChannel(Guid userId, Guid supplierId, Guid salesRepresentativeId, Channel preferredChannel);
+
+    Task<Result> SendPriceReminderNow(Guid userId, Guid supplierId);
 }

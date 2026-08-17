@@ -1,3 +1,4 @@
+using Restoranko.Domains.Messaging.Ports.Input;
 using Restoranko.Domains.Restaurants.Domain.Models;
 using Restoranko.Domains.Suppliers.Domain.DomainModelDtos;
 using Restoranko.Domains.Suppliers.Domain.Mappers;
@@ -16,7 +17,8 @@ public sealed class SupplierService(
     IRepository<SalesRepresentative> salesRepresentativeRepository,
     IRepository<Restaurant> restaurantRepository,
     IRepository<RestaurantSupplierRepresentativeAssignment> assignmentRepository,
-    IBackgroundJobService backgroundJobService) : ISupplierService
+    IBackgroundJobService backgroundJobService,
+    IMessagingService messagingService) : ISupplierService
 {
     public async Task<Result<CreatedSupplierModelDto>> CreateSupplier(Guid userId, CreateSupplierModelDto newSupplier)
     {
@@ -311,6 +313,25 @@ public sealed class SupplierService(
         await salesRepresentativeRepository.SaveChanges();
 
         return salesRepresentative.ToSalesRepresentativeModelDto();
+    }
+
+    public async Task<Result> SendPriceReminderNow(Guid userId, Guid supplierId)
+    {
+        var restaurantUser = await restaurantUserRepository.GetById(userId);
+        if (restaurantUser is null)
+        {
+            return SupplierErrors.RestaurantUserNotFound;
+        }
+
+        var supplier = await supplierRepository.GetById(supplierId);
+        if (supplier is null || supplier.ChainId != restaurantUser.ChainId)
+        {
+            return SupplierErrors.SupplierNotFound;
+        }
+
+        await messagingService.SendPriceReminders(supplierId);
+
+        return Result.Success();
     }
 
     private void SyncPriceReminderJob(Supplier supplier)

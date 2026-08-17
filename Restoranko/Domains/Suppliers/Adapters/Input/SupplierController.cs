@@ -91,4 +91,20 @@ public sealed class SupplierController(ISupplierService supplierService) : Contr
             ? Ok(toggledSupplierResult.Value.ToSupplierResponseWebDto())
             : toggledSupplierResult.Error.ToErrorResponse();
     }
+
+    [HttpPost("{supplierId:guid}/send-price-reminder")]
+    [Authorize(Policy = nameof(Role.RestaurantChainAdmin))]
+    public async Task<IActionResult> SendPriceReminderNow(Guid supplierId)
+    {
+        if (!User.TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var sendResult = await supplierService.SendPriceReminderNow(userId, supplierId);
+
+        return sendResult.IsSuccess
+            ? NoContent()
+            : sendResult.Error.ToErrorResponse();
+    }
 }
