@@ -114,6 +114,10 @@ Restoranko/
                      ErrorExtensions.ToErrorResponse) - things that need Microsoft.AspNetCore
                      and so can't live in Shared/, but aren't domain-specific either
     InfrastructureDomains/  infrastructure domains — see "Infrastructure Domains" below
+    BackgroundJobs/  Hangfire wiring (dashboard auth filter, recurring job registration) -
+                     named `BackgroundJobs`, not `Hangfire`, specifically to avoid the same
+                     namespace-collision gotcha as `Domains.User` (see "Known gotchas") since
+                     the Hangfire NuGet package's own root namespace is `Hangfire`
     (future)         Metrics/ · Analytics/ · ...
 ```
 

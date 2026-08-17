@@ -1,4 +1,7 @@
 using System.Text.Json.Serialization;
+using Hangfire;
+using Hangfire.Dashboard;
+using Restoranko.Infrastructure.BackgroundJobs;
 using Restoranko.Infrastructure.DIExtensions;
 using Restoranko.Infrastructure.Middleware;
 
@@ -10,6 +13,7 @@ builder.Services.AddSettings(builder.Configuration);
 builder.Services.AddOutputAdapters();
 builder.Services.AddInfrastructureDomains();
 builder.Services.AddDomainServices();
+builder.Services.AddHangfireJobs(builder.Configuration);
 builder.Services.AddJwtAuthentication(builder.Configuration);
 builder.Services.AddRoleAuthorizationPolicies();
 builder.Services.AddControllers()
@@ -33,6 +37,11 @@ app.UseMiddleware<TokenVersionMiddleware>();
 app.UseAuthorization();
 
 app.MapControllers();
+
+app.UseHangfireDashboard("/hangfire", new DashboardOptions
+{
+    Authorization = [new HangfireDashboardAuthorizationFilter()],
+});
 
 app.MapGet("/health", () => Results.Ok(new { status = "healthy" }))
     .WithName("Health");
