@@ -1,8 +1,7 @@
 using System.Text.Json.Serialization;
 using Hangfire;
-using Hangfire.Dashboard;
-using Restoranko.Infrastructure.BackgroundJobs;
 using Restoranko.Infrastructure.DIExtensions;
+using Restoranko.Infrastructure.InfrastructureDomains.BackgroundJobs;
 using Restoranko.Infrastructure.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);

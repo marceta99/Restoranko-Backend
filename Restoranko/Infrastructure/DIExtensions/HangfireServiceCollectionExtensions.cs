@@ -1,5 +1,6 @@
 using Hangfire;
 using Hangfire.MySql;
+using Restoranko.Infrastructure.InfrastructureDomains.BackgroundJobs;
 
 namespace Restoranko.Infrastructure.DIExtensions;
 
@@ -21,6 +22,7 @@ public static class HangfireServiceCollectionExtensions
             })));
 
         services.AddHangfireServer();
+        services.AddScoped<PriceReminderJob>();
 
         return services;
     }

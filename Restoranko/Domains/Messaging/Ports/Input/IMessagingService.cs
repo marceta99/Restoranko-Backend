@@ -6,4 +6,6 @@ namespace Restoranko.Domains.Messaging.Ports.Input;
 public interface IMessagingService
 {
     Task SendOrderMessages(Restaurant restaurant, string? creatorPhoneNumber, IReadOnlyCollection<SupplierOrder> supplierOrders);
+
+    Task SendPriceReminders(Guid supplierId);
 }

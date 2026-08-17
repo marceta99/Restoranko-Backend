@@ -4,6 +4,7 @@ using Restoranko.Domains.Suppliers.Domain.Mappers;
 using Restoranko.Domains.Suppliers.Domain.Models;
 using Restoranko.Domains.Suppliers.Ports.Input;
 using Restoranko.Domains.User.Domain.Models;
+using Restoranko.Infrastructure.InfrastructureDomains.BackgroundJobs;
 using Restoranko.Infrastructure.Persistence;
 using Restoranko.Shared;
 
@@ -14,7 +15,8 @@ public sealed class SupplierService(
     IRepository<RestaurantUser> restaurantUserRepository,
     IRepository<SalesRepresentative> salesRepresentativeRepository,
     IRepository<Restaurant> restaurantRepository,
-    IRepository<RestaurantSupplierRepresentativeAssignment> assignmentRepository) : ISupplierService
+    IRepository<RestaurantSupplierRepresentativeAssignment> assignmentRepository,
+    IBackgroundJobService backgroundJobService) : ISupplierService
 {
     public async Task<Result<CreatedSupplierModelDto>> CreateSupplier(Guid userId, CreateSupplierModelDto newSupplier)
     {
@@ -47,6 +49,8 @@ public sealed class SupplierService(
         await salesRepresentativeRepository.AddRange(representatives);
 
         await supplierRepository.SaveChanges();
+
+        SyncPriceReminderJob(createdSupplier);
 
         return new CreatedSupplierModelDto(
             createdSupplier.ToSupplierModelDto(),
@@ -99,6 +103,8 @@ public sealed class SupplierService(
 
         supplier.UpdateDetails(request.CompanyName, request.Category, request.IsAllDay, request.OrderCutoffTime, request.PriceReminderSchedule);
         await supplierRepository.SaveChanges();
+
+        SyncPriceReminderJob(supplier);
 
         return supplier.ToSupplierModelDto();
     }
@@ -271,6 +277,8 @@ public sealed class SupplierService(
         supplier.SetRemindersEnabled(remindersEnabled);
         await supplierRepository.SaveChanges();
 
+        SyncPriceReminderJob(supplier);
+
         return supplier.ToSupplierModelDto();
     }
 
@@ -303,5 +311,17 @@ public sealed class SupplierService(
         await salesRepresentativeRepository.SaveChanges();
 
         return salesRepresentative.ToSalesRepresentativeModelDto();
+    }
+
+    private void SyncPriceReminderJob(Supplier supplier)
+    {
+        if (supplier.PriceReminderSchedule.RemindersEnabled)
+        {
+            backgroundJobService.ScheduleOrUpdatePriceReminder(supplier.Id, supplier.PriceReminderSchedule.ToCronExpression());
+        }
+        else
+        {
+            backgroundJobService.RemovePriceReminder(supplier.Id);
+        }
     }
 }

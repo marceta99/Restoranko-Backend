@@ -1,3 +1,4 @@
+using Restoranko.Infrastructure.InfrastructureDomains.BackgroundJobs;
 using Restoranko.Infrastructure.InfrastructureDomains.Cloudinary;
 using Restoranko.Infrastructure.InfrastructureDomains.Email;
 using Restoranko.Infrastructure.InfrastructureDomains.Sms;
@@ -11,6 +12,7 @@ public static class InfrastructureDomainServiceCollectionExtensions
         services.AddScoped<IStorageService, CloudinaryService>();
         services.AddScoped<IEmailSendingService, EmailSendingService>();
         services.AddScoped<ISmsSendingService, SmsSendingService>();
+        services.AddScoped<IBackgroundJobService, BackgroundJobService>();
 
         return services;
     }

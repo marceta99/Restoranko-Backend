@@ -3,7 +3,7 @@ using Hangfire.Dashboard;
 using Microsoft.Extensions.Options;
 using Restoranko.Infrastructure.Settings;
 
-namespace Restoranko.Infrastructure.BackgroundJobs;
+namespace Restoranko.Infrastructure.InfrastructureDomains.BackgroundJobs;
 
 // JWT bearer auth (how the rest of the API is secured) doesn't work for a page a browser
 // navigates to directly, so the dashboard gets its own simple HTTP Basic Auth check instead.
