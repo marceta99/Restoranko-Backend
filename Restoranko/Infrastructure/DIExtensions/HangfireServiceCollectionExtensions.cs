@@ -19,6 +19,7 @@ public static class HangfireServiceCollectionExtensions
             {
                 TablesPrefix = "Hangfire_",
                 PrepareSchemaIfNecessary = true,
+                QueuePollInterval = TimeSpan.FromMinutes(15),
             })));
 
         services.AddHangfireServer();
