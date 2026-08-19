@@ -12,4 +12,7 @@ public interface IOrderService
     Task<Result<CartModelDto>> RemoveOrderCartItem(Guid userId, Guid restaurantId, Guid cartItemId);
     Task<Result<CartModelDto>> SetNoteToSupplier(Guid userId, Guid restaurantId, Guid supplierId, string? note);
     Task<Result<PlacedOrderModelDto>> PlaceOrder(Guid userId, Guid restaurantId);
+    Task<Result<IReadOnlyList<PlacedOrderModelDto>>> GetOrderHistory(Guid userId, Guid restaurantId, OrderHistoryFilterModelDto filter);
+    Task<Result<PlacedOrderModelDto>> MarkSupplierOrderReceived(Guid userId, Guid restaurantId, Guid orderId, Guid supplierId, string? deliveryNote);
+    Task<Result<PlacedOrderModelDto>> MarkSupplierOrderPartiallyReceived(Guid userId, Guid restaurantId, Guid orderId, Guid supplierId, string deliveryNote);
 }

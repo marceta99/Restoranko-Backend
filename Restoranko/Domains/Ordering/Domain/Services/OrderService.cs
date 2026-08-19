@@ -237,8 +237,6 @@ public sealed class OrderService(
             return OrderErrors.RestaurantUserNotFound;
         }
 
-        // A RestaurantUser placing an order is always either a manager or a chain admin - both
-        // are required to have a phone number precisely so this always resolves.
         var creatorPhoneNumber = restaurantUser switch
         {
             RestaurantManager manager => manager.PhoneNumber,
@@ -252,8 +250,83 @@ public sealed class OrderService(
         return order.ToPlacedOrderModelDto();
     }
 
-    // A manager may only touch restaurants they're assigned to; a chain admin may touch any
-    // restaurant in their own chain.
+    public async Task<Result<IReadOnlyList<PlacedOrderModelDto>>> GetOrderHistory(Guid userId, Guid restaurantId, OrderHistoryFilterModelDto filter)
+    {
+        var restaurantAccess = await EnsureRestaurantAccess(userId, restaurantId);
+        if (!restaurantAccess.IsSuccess)
+        {
+            return restaurantAccess.Error;
+        }
+
+        var orders = await orderRepository.GetOrderHistory(restaurantId, filter.FromDate, filter.ToDate, filter.SupplierId, filter.Status);
+
+        var placedOrders = orders.Select(order => order.ToPlacedOrderModelDto());
+
+        if (filter.MinPrice is not null)
+        {
+            placedOrders = placedOrders.Where(placedOrder => placedOrder.Total >= filter.MinPrice.Value);
+        }
+
+        if (filter.MaxPrice is not null)
+        {
+            placedOrders = placedOrders.Where(placedOrder => placedOrder.Total <= filter.MaxPrice.Value);
+        }
+
+        return placedOrders.ToList();
+    }
+
+    public async Task<Result<PlacedOrderModelDto>> MarkSupplierOrderReceived(
+        Guid userId, Guid restaurantId, Guid orderId, Guid supplierId, string? deliveryNote)
+    {
+        var restaurantAccess = await EnsureRestaurantAccess(userId, restaurantId);
+        if (!restaurantAccess.IsSuccess)
+        {
+            return restaurantAccess.Error;
+        }
+
+        var order = await orderRepository.GetPlacedOrderForRestaurant(orderId, restaurantId);
+        if (order is null)
+        {
+            return OrderErrors.OrderNotFound;
+        }
+
+        var marked = order.MarkSupplierOrderReceived(supplierId, deliveryNote);
+        if (!marked.IsSuccess)
+        {
+            return marked.Error;
+        }
+
+        await orderRepository.SaveChanges();
+
+        return order.ToPlacedOrderModelDto();
+    }
+
+    public async Task<Result<PlacedOrderModelDto>> MarkSupplierOrderPartiallyReceived(
+        Guid userId, Guid restaurantId, Guid orderId, Guid supplierId, string deliveryNote)
+    {
+        var restaurantAccess = await EnsureRestaurantAccess(userId, restaurantId);
+        if (!restaurantAccess.IsSuccess)
+        {
+            return restaurantAccess.Error;
+        }
+
+        var order = await orderRepository.GetPlacedOrderForRestaurant(orderId, restaurantId);
+        if (order is null)
+        {
+            return OrderErrors.OrderNotFound;
+        }
+
+        var marked = order.MarkSupplierOrderPartiallyReceived(supplierId, deliveryNote);
+        if (!marked.IsSuccess)
+        {
+            return marked.Error;
+        }
+
+        await orderRepository.SaveChanges();
+
+        return order.ToPlacedOrderModelDto();
+    }
+
     private async Task<Result> EnsureRestaurantAccess(Guid userId, Guid restaurantId)
     {
         var restaurantUser = await restaurantUserRepository.GetById(userId);

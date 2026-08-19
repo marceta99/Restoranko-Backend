@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Restoranko.Domains.Ordering.Domain.DomainModelDtos;
+using Restoranko.Domains.Ordering.Domain.Models;
 using Restoranko.Domains.Ordering.Ports.Input;
 using Restoranko.Domains.Ordering.Web.Mappers;
 using Restoranko.Domains.Ordering.Web.WebDtos;
@@ -121,5 +123,29 @@ public sealed class OrderController(IOrderService orderService) : ControllerBase
         return placedOrderResult.IsSuccess
             ? Ok(placedOrderResult.Value.ToPlacedOrderResponseDto())
             : placedOrderResult.Error.ToErrorResponse();
+    }
+
+    [HttpGet("~/api/restaurants/{restaurantId:guid}/orders/history")]
+    [Authorize(Policy = "RestaurantUser")]
+    public async Task<IActionResult> GetOrderHistory(
+        Guid restaurantId,
+        DateOnly? fromDate,
+        DateOnly? toDate,
+        Guid? supplierId,
+        DeliveryStatus? status,
+        decimal? minPrice,
+        decimal? maxPrice)
+    {
+        if (!User.TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var filter = new OrderHistoryFilterModelDto(fromDate, toDate, supplierId, status, minPrice, maxPrice);
+        var historyResult = await orderService.GetOrderHistory(userId, restaurantId, filter);
+
+        return historyResult.IsSuccess
+            ? Ok(historyResult.Value.Select(order => order.ToPlacedOrderResponseDto()))
+            : historyResult.Error.ToErrorResponse();
     }
 }
