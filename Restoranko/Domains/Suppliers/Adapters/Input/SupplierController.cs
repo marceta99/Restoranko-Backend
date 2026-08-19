@@ -107,4 +107,20 @@ public sealed class SupplierController(ISupplierService supplierService) : Contr
             ? NoContent()
             : sendResult.Error.ToErrorResponse();
     }
+
+    [HttpGet("{supplierId:guid}/price-reminders")]
+    [Authorize(Policy = nameof(Role.RestaurantChainAdmin))]
+    public async Task<IActionResult> GetPriceReminderHistory(Guid supplierId)
+    {
+        if (!User.TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var historyResult = await supplierService.GetPriceReminderHistory(userId, supplierId);
+
+        return historyResult.IsSuccess
+            ? Ok(historyResult.Value.Select(reminder => reminder.ToPriceReminderResponseWebDto()))
+            : historyResult.Error.ToErrorResponse();
+    }
 }

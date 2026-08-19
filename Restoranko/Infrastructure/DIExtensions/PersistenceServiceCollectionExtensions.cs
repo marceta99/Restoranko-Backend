@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Restoranko.Domains.Messaging.Adapters.Output;
+using Restoranko.Domains.Messaging.Ports.Output;
 using Restoranko.Domains.Ordering.Adapters.Output;
 using Restoranko.Domains.Ordering.Ports.Output;
 using Restoranko.Domains.SupplierProducts.Adapters.Output;
@@ -23,6 +25,7 @@ public static class PersistenceServiceCollectionExtensions
 
         services.AddScoped<ISupplierProductRepository, SupplierProductRepository>();
         services.AddScoped<IOrderRepository, OrderRepository>();
+        services.AddScoped<IPriceReminderMessageRepository, PriceReminderMessageRepository>();
 
         return services;
     }

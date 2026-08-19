@@ -1,7 +1,9 @@
 using Microsoft.Extensions.Options;
+using Restoranko.Domains.Messaging.Domain.DomainModelDtos;
 using Restoranko.Domains.Messaging.Domain.Errors;
 using Restoranko.Domains.Messaging.Domain.Models;
 using Restoranko.Domains.Messaging.Ports.Input;
+using Restoranko.Domains.Messaging.Ports.Output;
 using Restoranko.Domains.Ordering.Domain.Models;
 using Restoranko.Domains.Restaurants.Domain.Models;
 using Restoranko.Domains.Suppliers.Domain.Models;
@@ -18,6 +20,7 @@ public sealed class MessagingService(
     IRepository<Supplier> supplierRepository,
     IRepository<RestaurantSupplierRepresentativeAssignment> representativeAssignmentRepository,
     IRepository<OutboundMessage> outboundMessageRepository,
+    IPriceReminderMessageRepository priceReminderMessageRepository,
     IEmailSendingService emailSendingService,
     ISmsSendingService smsSendingService,
     IOptions<ClientSettings> clientSettings) : IMessagingService
@@ -107,7 +110,8 @@ public sealed class MessagingService(
             var salesRepresentative = await salesRepresentativeRepository.GetById(salesRepresentativeId);
             if (salesRepresentative is null)
             {
-                var unresolvedMessage = PriceReminderMessage.CreatePriceReminderMessage(supplier, magicLinkUrl, Channel.Sms, UnresolvedAddress);
+                var unresolvedMessage = PriceReminderMessage.CreatePriceReminderMessage(
+                    supplier, salesRepresentativeId, magicLinkUrl, Channel.Sms, UnresolvedAddress);
                 unresolvedMessage.MarkFailed(MessagingErrors.SalesRepresentativeNotFound.Message);
                 await outboundMessageRepository.Add(unresolvedMessage);
 
@@ -121,7 +125,8 @@ public sealed class MessagingService(
             {
                 if (string.IsNullOrWhiteSpace(salesRepresentative.Email))
                 {
-                    var missingEmailMessage = PriceReminderMessage.CreatePriceReminderMessage(supplier, magicLinkUrl, Channel.Email, UnresolvedAddress);
+                    var missingEmailMessage = PriceReminderMessage.CreatePriceReminderMessage(
+                        supplier, salesRepresentative.Id, magicLinkUrl, Channel.Email, UnresolvedAddress);
                     missingEmailMessage.MarkFailed(MessagingErrors.SalesRepresentativeMissingEmail.Message);
                     await outboundMessageRepository.Add(missingEmailMessage);
 
@@ -129,7 +134,8 @@ public sealed class MessagingService(
                 }
 
                 var emailAddress = salesRepresentative.Email;
-                reminderMessage = PriceReminderMessage.CreatePriceReminderMessage(supplier, magicLinkUrl, Channel.Email, emailAddress);
+                reminderMessage = PriceReminderMessage.CreatePriceReminderMessage(
+                    supplier, salesRepresentative.Id, magicLinkUrl, Channel.Email, emailAddress);
 
                 sendResult = await emailSendingService.SendAsync(
                     emailAddress, supplier.CompanyName, $"Podsetnik za azuriranje cena - {supplier.CompanyName}", reminderMessage.Body);
@@ -137,7 +143,8 @@ public sealed class MessagingService(
             else
             {
                 var phoneNumber = salesRepresentative.PhoneNumber;
-                reminderMessage = PriceReminderMessage.CreatePriceReminderMessage(supplier, magicLinkUrl, Channel.Sms, phoneNumber);
+                reminderMessage = PriceReminderMessage.CreatePriceReminderMessage(
+                    supplier, salesRepresentative.Id, magicLinkUrl, Channel.Sms, phoneNumber);
 
                 sendResult = await smsSendingService.SendAsync(phoneNumber, reminderMessage.Body);
             }
@@ -155,5 +162,23 @@ public sealed class MessagingService(
         }
 
         await outboundMessageRepository.SaveChanges();
+    }
+
+    public async Task<IReadOnlyList<PriceReminderModelDto>> GetPriceReminderHistory(Guid supplierId)
+    {
+        var reminders = await priceReminderMessageRepository.GetAllPriceRemindersWithSalesRepresentative(supplierId);
+
+        return reminders
+            .OrderByDescending(reminder => reminder.CreatedAt)
+            .Select(reminder => new PriceReminderModelDto(
+                reminder.Id,
+                reminder.RelatedSalesRepresentative.FullName,
+                reminder.Channel,
+                reminder.ToAddress,
+                reminder.Status,
+                reminder.Error,
+                reminder.CreatedAt,
+                reminder.SentAt))
+            .ToList();
     }
 }

@@ -11,14 +11,24 @@ public sealed class PriceReminderMessageDbConfiguration : IEntityTypeConfigurati
     {
         builder.ToTable("PriceReminderMessages");
 
-        builder.Property(m => m.RelatedSupplierId)
+        builder.Property(priceReminderMessage => priceReminderMessage.RelatedSupplierId)
+            .IsRequired();
+
+        builder.Property(priceReminderMessage => priceReminderMessage.RelatedSalesRepresentativeId)
             .IsRequired();
 
         // Cascade, consistent with Supplier's other direct children (SalesRepresentative,
         // SupplierProduct): this log entry is meaningless without the supplier it's about.
         builder.HasOne<Supplier>()
             .WithMany()
-            .HasForeignKey(m => m.RelatedSupplierId)
+            .HasForeignKey(priceReminderMessage => priceReminderMessage.RelatedSupplierId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        // Restrict, not Cascade - consistent with SupplierOrder.SalesRepresentativeId: this is
+        // real reminder history that shouldn't silently disappear if the rep is later deleted.
+        builder.HasOne(priceReminderMessage => priceReminderMessage.RelatedSalesRepresentative)
+            .WithMany()
+            .HasForeignKey(priceReminderMessage => priceReminderMessage.RelatedSalesRepresentativeId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

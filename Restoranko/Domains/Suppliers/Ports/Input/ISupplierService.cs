@@ -1,3 +1,4 @@
+using Restoranko.Domains.Messaging.Domain.DomainModelDtos;
 using Restoranko.Domains.Suppliers.Domain.DomainModelDtos;
 using Restoranko.Domains.Suppliers.Domain.Models;
 using Restoranko.Shared;
@@ -30,4 +31,6 @@ public interface ISupplierService
     Task<Result<SalesRepresentativeModelDto>> SetPreferredChannel(Guid userId, Guid supplierId, Guid salesRepresentativeId, Channel preferredChannel);
 
     Task<Result> SendPriceReminderNow(Guid userId, Guid supplierId);
+
+    Task<Result<IReadOnlyList<PriceReminderModelDto>>> GetPriceReminderHistory(Guid userId, Guid supplierId);
 }

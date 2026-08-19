@@ -1,3 +1,4 @@
+using Restoranko.Domains.Messaging.Domain.DomainModelDtos;
 using Restoranko.Domains.Suppliers.Domain.DomainModelDtos;
 using Restoranko.Domains.Suppliers.Domain.Models;
 using Restoranko.Domains.Suppliers.Web.WebDtos;
@@ -6,6 +7,17 @@ namespace Restoranko.Domains.Suppliers.Web.Mappers;
 
 public static class SupplierResponseMapperExtensions
 {
+    public static PriceReminderResponseWebDto ToPriceReminderResponseWebDto(this PriceReminderModelDto priceReminderModelDto) =>
+        new(
+            priceReminderModelDto.Id,
+            priceReminderModelDto.SalesRepresentativeFullName,
+            priceReminderModelDto.Channel,
+            priceReminderModelDto.ToAddress,
+            priceReminderModelDto.Status,
+            priceReminderModelDto.Error,
+            priceReminderModelDto.CreatedAt,
+            priceReminderModelDto.SentAt);
+
     public static PriceReminderScheduleWebDto ToPriceReminderScheduleWebDto(this PriceReminderSchedule schedule) =>
         new(schedule.RemindersEnabled, schedule.Frequency, schedule.DayOfWeek, schedule.DayOfMonth, schedule.TimeOfDay);
 

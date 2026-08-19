@@ -1,3 +1,4 @@
+using Restoranko.Domains.Messaging.Domain.DomainModelDtos;
 using Restoranko.Domains.Messaging.Ports.Input;
 using Restoranko.Domains.Restaurants.Domain.Models;
 using Restoranko.Domains.Suppliers.Domain.DomainModelDtos;
@@ -332,6 +333,25 @@ public sealed class SupplierService(
         await messagingService.SendPriceReminders(supplierId);
 
         return Result.Success();
+    }
+
+    public async Task<Result<IReadOnlyList<PriceReminderModelDto>>> GetPriceReminderHistory(Guid userId, Guid supplierId)
+    {
+        var restaurantUser = await restaurantUserRepository.GetById(userId);
+        if (restaurantUser is null)
+        {
+            return SupplierErrors.RestaurantUserNotFound;
+        }
+
+        var supplier = await supplierRepository.GetById(supplierId);
+        if (supplier is null || supplier.ChainId != restaurantUser.ChainId)
+        {
+            return SupplierErrors.SupplierNotFound;
+        }
+
+        var history = await messagingService.GetPriceReminderHistory(supplierId);
+
+        return Result<IReadOnlyList<PriceReminderModelDto>>.Success(history);
     }
 
     private void SyncPriceReminderJob(Supplier supplier)

@@ -519,8 +519,13 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
                 {
                     b.HasBaseType("Restoranko.Domains.Messaging.Domain.Models.OutboundMessage");
 
+                    b.Property<Guid>("RelatedSalesRepresentativeId")
+                        .HasColumnType("char(36)");
+
                     b.Property<Guid>("RelatedSupplierId")
                         .HasColumnType("char(36)");
+
+                    b.HasIndex("RelatedSalesRepresentativeId");
 
                     b.HasIndex("RelatedSupplierId");
 
@@ -716,7 +721,7 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
 
                             b1.HasKey("RestaurantId");
 
-                            b1.ToTable("Restaurants");
+                            b1.ToTable("Restaurants", (string)null);
 
                             b1.WithOwner()
                                 .HasForeignKey("RestaurantId");
@@ -753,7 +758,7 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
 
                             b1.HasKey("RestaurantId");
 
-                            b1.ToTable("Restaurants");
+                            b1.ToTable("Restaurants", (string)null);
 
                             b1.WithOwner()
                                 .HasForeignKey("RestaurantId");
@@ -853,7 +858,7 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
 
                             b1.HasKey("SupplierId");
 
-                            b1.ToTable("Suppliers");
+                            b1.ToTable("Suppliers", (string)null);
 
                             b1.WithOwner()
                                 .HasForeignKey("SupplierId");
@@ -884,6 +889,12 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
                         .WithOne()
                         .HasForeignKey("Restoranko.Domains.Messaging.Domain.Models.PriceReminderMessage", "Id")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Restoranko.Domains.Suppliers.Domain.Models.SalesRepresentative", null)
+                        .WithMany()
+                        .HasForeignKey("RelatedSalesRepresentativeId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Restoranko.Domains.Suppliers.Domain.Models.Supplier", null)
