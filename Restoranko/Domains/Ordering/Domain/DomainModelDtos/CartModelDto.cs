@@ -15,7 +15,8 @@ public sealed record CartSupplierGroupModelDto(
     string? NoteToSupplier,
     IReadOnlyList<CartItemModelDto> Items,
     decimal Subtotal,
-    DeliveryStatus DeliveryStatus);
+    DeliveryStatus DeliveryStatus,
+    string? DeliveryNote);
 
 public sealed record CartItemModelDto(
     Guid Id,

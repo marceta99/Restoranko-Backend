@@ -40,7 +40,8 @@ public static class OrderResponseMapperExtensions
             groupModelDto.NoteToSupplier,
             groupModelDto.Items.Select(item => item.ToCartItemResponseDto()).ToList(),
             groupModelDto.Subtotal,
-            groupModelDto.DeliveryStatus);
+            groupModelDto.DeliveryStatus,
+            groupModelDto.DeliveryNote);
 
     private static CartItemResponseDto ToCartItemResponseDto(this CartItemModelDto itemModelDto) =>
         new(
