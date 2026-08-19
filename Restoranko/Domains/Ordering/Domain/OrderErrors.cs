@@ -44,6 +44,18 @@ public static class OrderErrors
         OrderErrorCodes.OrderNotDraft,
         "This order has already been placed.");
 
+    public static Error OrderNotFound => Error.NotFound(
+        OrderErrorCodes.OrderNotFound,
+        "Order not found.");
+
+    public static Error SupplierNotInOrder => Error.NotFound(
+        OrderErrorCodes.SupplierNotInOrder,
+        "This order has no items from this supplier.");
+
+    public static Error DeliveryNoteRequiredForPartialReceipt => Error.Validation(
+        OrderErrorCodes.DeliveryNoteRequiredForPartialReceipt,
+        "A delivery note is required when marking an order as partially received.");
+
     // Takes the company name: the caller has to know which supplier closed, since the cart may
     // span several and only one of them blocks placing.
     public static Error SupplierNoLongerAcceptingOrders(string supplierCompanyName) => Error.Conflict(

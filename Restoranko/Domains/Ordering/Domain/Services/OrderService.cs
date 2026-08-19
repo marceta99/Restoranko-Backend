@@ -275,8 +275,8 @@ public sealed class OrderService(
         return placedOrders.ToList();
     }
 
-    public async Task<Result<PlacedOrderModelDto>> MarkSupplierOrderReceived(
-        Guid userId, Guid restaurantId, Guid orderId, Guid supplierId, string? deliveryNote)
+    public async Task<Result<PlacedOrderModelDto>> MarkSupplierOrderDeliveryStatus(
+        Guid userId, Guid restaurantId, Guid orderId, Guid supplierId, DeliveryOutcome outcome, string? deliveryNote)
     {
         var restaurantAccess = await EnsureRestaurantAccess(userId, restaurantId);
         if (!restaurantAccess.IsSuccess)
@@ -290,33 +290,7 @@ public sealed class OrderService(
             return OrderErrors.OrderNotFound;
         }
 
-        var marked = order.MarkSupplierOrderReceived(supplierId, deliveryNote);
-        if (!marked.IsSuccess)
-        {
-            return marked.Error;
-        }
-
-        await orderRepository.SaveChanges();
-
-        return order.ToPlacedOrderModelDto();
-    }
-
-    public async Task<Result<PlacedOrderModelDto>> MarkSupplierOrderPartiallyReceived(
-        Guid userId, Guid restaurantId, Guid orderId, Guid supplierId, string deliveryNote)
-    {
-        var restaurantAccess = await EnsureRestaurantAccess(userId, restaurantId);
-        if (!restaurantAccess.IsSuccess)
-        {
-            return restaurantAccess.Error;
-        }
-
-        var order = await orderRepository.GetPlacedOrderForRestaurant(orderId, restaurantId);
-        if (order is null)
-        {
-            return OrderErrors.OrderNotFound;
-        }
-
-        var marked = order.MarkSupplierOrderPartiallyReceived(supplierId, deliveryNote);
+        var marked = order.MarkSupplierOrderDeliveryStatus(supplierId, outcome, deliveryNote);
         if (!marked.IsSuccess)
         {
             return marked.Error;

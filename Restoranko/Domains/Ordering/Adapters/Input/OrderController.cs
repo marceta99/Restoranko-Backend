@@ -148,4 +148,22 @@ public sealed class OrderController(IOrderService orderService) : ControllerBase
             ? Ok(historyResult.Value.Select(order => order.ToPlacedOrderResponseDto()))
             : historyResult.Error.ToErrorResponse();
     }
+
+    [HttpPut("~/api/restaurants/{restaurantId:guid}/orders/{orderId:guid}/suppliers/{supplierId:guid}/delivery-status")]
+    [Authorize(Policy = "RestaurantUser")]
+    public async Task<IActionResult> UpdateDeliveryStatus(
+        Guid restaurantId, Guid orderId, Guid supplierId, UpdateDeliveryStatusRequestDto request)
+    {
+        if (!User.TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var markedResult = await orderService.MarkSupplierOrderDeliveryStatus(
+            userId, restaurantId, orderId, supplierId, request.DeliveryOutcome, request.DeliveryNote);
+
+        return markedResult.IsSuccess
+            ? Ok(markedResult.Value.ToPlacedOrderResponseDto())
+            : markedResult.Error.ToErrorResponse();
+    }
 }

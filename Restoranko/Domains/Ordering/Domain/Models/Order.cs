@@ -52,6 +52,31 @@ public sealed class Order
         return Result.Success();
     }
 
+    public Result MarkSupplierOrderDeliveryStatus(Guid supplierId, DeliveryOutcome outcome, string? deliveryNote)
+    {
+        var supplierOrder = _supplierOrders.FirstOrDefault(supplierOrder => supplierOrder.SupplierId == supplierId);
+        if (supplierOrder is null)
+        {
+            return OrderErrors.SupplierNotInOrder;
+        }
+
+        if (outcome == DeliveryOutcome.PartiallyReceived)
+        {
+            if (string.IsNullOrWhiteSpace(deliveryNote))
+            {
+                return OrderErrors.DeliveryNoteRequiredForPartialReceipt;
+            }
+
+            supplierOrder.MarkPartiallyReceived(deliveryNote);
+        }
+        else
+        {
+            supplierOrder.MarkReceived(deliveryNote);
+        }
+
+        return Result.Success();
+    }
+
     public Result SetNoteToSupplier(Guid supplierId, string? note)
     {
         var supplierOrder = _supplierOrders.FirstOrDefault(supplierOrder => supplierOrder.SupplierId == supplierId);

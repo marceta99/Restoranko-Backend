@@ -1,4 +1,5 @@
 using Restoranko.Domains.Ordering.Domain.DomainModelDtos;
+using Restoranko.Domains.Ordering.Domain.Models;
 using Restoranko.Shared;
 
 namespace Restoranko.Domains.Ordering.Ports.Input;
@@ -13,6 +14,6 @@ public interface IOrderService
     Task<Result<CartModelDto>> SetNoteToSupplier(Guid userId, Guid restaurantId, Guid supplierId, string? note);
     Task<Result<PlacedOrderModelDto>> PlaceOrder(Guid userId, Guid restaurantId);
     Task<Result<IReadOnlyList<PlacedOrderModelDto>>> GetOrderHistory(Guid userId, Guid restaurantId, OrderHistoryFilterModelDto filter);
-    Task<Result<PlacedOrderModelDto>> MarkSupplierOrderReceived(Guid userId, Guid restaurantId, Guid orderId, Guid supplierId, string? deliveryNote);
-    Task<Result<PlacedOrderModelDto>> MarkSupplierOrderPartiallyReceived(Guid userId, Guid restaurantId, Guid orderId, Guid supplierId, string deliveryNote);
+    Task<Result<PlacedOrderModelDto>> MarkSupplierOrderDeliveryStatus(
+        Guid userId, Guid restaurantId, Guid orderId, Guid supplierId, DeliveryOutcome outcome, string? deliveryNote);
 }
