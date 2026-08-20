@@ -20,6 +20,10 @@ jobs:
           dotnet tool install --global dotnet-ef
           echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
 
+      - name: Restore dependencies
+        working-directory: Restoranko
+        run: dotnet restore
+
       - name: Apply database migrations
         working-directory: Restoranko
         env:
