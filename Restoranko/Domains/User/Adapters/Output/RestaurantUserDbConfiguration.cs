@@ -27,5 +27,9 @@ public sealed class RestaurantUserDbConfiguration : IEntityTypeConfiguration<Res
         builder.HasIndex(u => u.PasswordSetupToken).IsUnique();
 
         builder.Property(u => u.PasswordSetupTokenExpiresAt);
+
+        builder.Property(u => u.PhoneNumber)
+            .IsRequired()
+            .HasMaxLength(30);
     }
 }

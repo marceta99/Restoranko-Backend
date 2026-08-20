@@ -8,12 +8,19 @@ public abstract class RestaurantUser : User
     public bool IsProfileActivated { get; private set; }
     public Guid? PasswordSetupToken { get; private set; }
     public DateTime? PasswordSetupTokenExpiresAt { get; private set; }
+    public string PhoneNumber { get; private set; }
 
-    protected RestaurantUser(string email, string passwordHash, string fullName, Role role, Guid chainId)
+    protected RestaurantUser(string email, string passwordHash, string fullName, Role role, Guid chainId, string phoneNumber)
         : base(email, passwordHash, fullName, role)
     {
         ChainId = chainId;
         IsProfileActivated = false;
+        PhoneNumber = phoneNumber;
+    }
+
+    public void UpdatePhoneNumber(string phoneNumber)
+    {
+        PhoneNumber = phoneNumber;
     }
 
     public void GeneratePasswordSetupToken()

@@ -548,6 +548,11 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
                     b.Property<DateTime?>("PasswordSetupTokenExpiresAt")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<string>("PhoneNumber")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)");
+
                     b.HasIndex("ChainId");
 
                     b.HasIndex("PasswordSetupToken")
@@ -567,11 +572,6 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
                 {
                     b.HasBaseType("Restoranko.Domains.User.Domain.Models.RestaurantUser");
 
-                    b.Property<string>("PhoneNumber")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("varchar(30)");
-
                     b.ToTable("RestaurantChainAdmins", (string)null);
                 });
 
@@ -583,11 +583,6 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("varchar(50)");
-
-                    b.Property<string>("PhoneNumber")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("varchar(30)");
 
                     b.ToTable("RestaurantManagers", (string)null);
                 });
@@ -721,7 +716,7 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
 
                             b1.HasKey("RestaurantId");
 
-                            b1.ToTable("Restaurants", (string)null);
+                            b1.ToTable("Restaurants");
 
                             b1.WithOwner()
                                 .HasForeignKey("RestaurantId");
@@ -758,7 +753,7 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
 
                             b1.HasKey("RestaurantId");
 
-                            b1.ToTable("Restaurants", (string)null);
+                            b1.ToTable("Restaurants");
 
                             b1.WithOwner()
                                 .HasForeignKey("RestaurantId");
@@ -858,7 +853,7 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
 
                             b1.HasKey("SupplierId");
 
-                            b1.ToTable("Suppliers", (string)null);
+                            b1.ToTable("Suppliers");
 
                             b1.WithOwner()
                                 .HasForeignKey("SupplierId");
@@ -891,7 +886,7 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Restoranko.Domains.Suppliers.Domain.Models.SalesRepresentative", null)
+                    b.HasOne("Restoranko.Domains.Suppliers.Domain.Models.SalesRepresentative", "RelatedSalesRepresentative")
                         .WithMany()
                         .HasForeignKey("RelatedSalesRepresentativeId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -902,6 +897,8 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
                         .HasForeignKey("RelatedSupplierId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("RelatedSalesRepresentative");
                 });
 
             modelBuilder.Entity("Restoranko.Domains.User.Domain.Models.RestaurantUser", b =>

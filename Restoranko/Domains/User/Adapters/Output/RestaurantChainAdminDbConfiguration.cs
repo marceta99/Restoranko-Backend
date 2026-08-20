@@ -9,9 +9,5 @@ public sealed class RestaurantChainAdminDbConfiguration : IEntityTypeConfigurati
     public void Configure(EntityTypeBuilder<RestaurantChainAdmin> builder)
     {
         builder.ToTable("RestaurantChainAdmins");
-
-        builder.Property(admin => admin.PhoneNumber)
-            .IsRequired()
-            .HasMaxLength(30);
     }
 }

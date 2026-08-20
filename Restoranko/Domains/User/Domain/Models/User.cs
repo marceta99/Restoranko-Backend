@@ -25,4 +25,9 @@ public abstract class User
     {
         PasswordHash = passwordHash;
     }
+
+    public void UpdateFullName(string fullName)
+    {
+        FullName = fullName;
+    }
 }

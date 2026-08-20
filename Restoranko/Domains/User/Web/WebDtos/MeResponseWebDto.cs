@@ -9,4 +9,5 @@ public sealed record MeResponseWebDto(
     Role Role,
     Guid? ChainId,
     ManagerType? ManagerType,
-    string? PhoneNumber);
+    string? PhoneNumber,
+    IReadOnlyList<AssignedRestaurantResponseWebDto> AssignedRestaurants);

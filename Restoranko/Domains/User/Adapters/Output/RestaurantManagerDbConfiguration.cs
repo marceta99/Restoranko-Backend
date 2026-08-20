@@ -14,9 +14,5 @@ public sealed class RestaurantManagerDbConfiguration : IEntityTypeConfiguration<
             .IsRequired()
             .HasConversion<string>()
             .HasMaxLength(50);
-
-        builder.Property(m => m.PhoneNumber)
-            .IsRequired()
-            .HasMaxLength(30);
     }
 }

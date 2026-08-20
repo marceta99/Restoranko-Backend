@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Restoranko.Domains.User.Ports.Input;
 using Restoranko.Domains.User.Web.Mappers;
+using Restoranko.Domains.User.Web.WebDtos;
 using Restoranko.Infrastructure.Web;
 
 namespace Restoranko.Domains.User.Adapters.Input;
@@ -25,6 +26,27 @@ public sealed class UserController(IUserService userService) : ControllerBase
             return currentUser.Error.ToErrorResponse();
         }
 
-        return Ok(currentUser.Value.ToMeResponseWebDto());
+        var assignedRestaurants = await userService.GetAssignedRestaurants(userId);
+
+        return Ok(currentUser.Value.ToMeResponseWebDto(assignedRestaurants));
+    }
+
+    [HttpPut("me")]
+    public async Task<IActionResult> UpdateProfile(UpdateProfileRequestWebDto request)
+    {
+        if (!User.TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var updatedUser = await userService.UpdateProfile(userId, request.FullName, request.PhoneNumber);
+        if (!updatedUser.IsSuccess)
+        {
+            return updatedUser.Error.ToErrorResponse();
+        }
+
+        var assignedRestaurants = await userService.GetAssignedRestaurants(userId);
+
+        return Ok(updatedUser.Value.ToMeResponseWebDto(assignedRestaurants));
     }
 }
