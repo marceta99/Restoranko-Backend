@@ -1,3 +1,5 @@
+using Restoranko.Domains.Managers.Domain.Models;
+using Restoranko.Domains.Managers.Ports.Output;
 using Restoranko.Domains.Restaurants.Domain.DomainModelDtos;
 using Restoranko.Domains.Restaurants.Domain.Mappers;
 using Restoranko.Domains.Restaurants.Domain.Models;
@@ -10,7 +12,8 @@ namespace Restoranko.Domains.Restaurants.Domain.Services;
 
 public sealed class RestaurantService(
     IRepository<Restaurant> restaurantRepository,
-    IRepository<RestaurantUser> restaurantUserRepository) : IRestaurantService
+    IRepository<RestaurantUser> restaurantUserRepository,
+    IRestaurantManagerAssignmentRepository assignmentRepository) : IRestaurantService
 {
     public async Task<Result<RestaurantModelDto>> CreateRestaurant(Guid userId, CreateRestaurantModelDto request)
     {
@@ -34,6 +37,13 @@ public sealed class RestaurantService(
         if (restaurantUser is null)
         {
             return RestaurantErrors.RestaurantUserNotFound;
+        }
+
+        if (restaurantUser is RestaurantManager)
+        {
+            var assignedRestaurants = await assignmentRepository.GetAssignedRestaurants(userId);
+
+            return assignedRestaurants.Select(restaurant => restaurant.ToRestaurantModelDto()).ToList();
         }
 
         var restaurants = await restaurantRepository.GetAllWhere(restaurant => restaurant.ChainId == restaurantUser.ChainId);

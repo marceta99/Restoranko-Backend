@@ -27,7 +27,7 @@ public sealed class RestaurantManagerAssignmentDbConfiguration : IEntityTypeConf
             .HasForeignKey(assignment => assignment.ManagerId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasOne<Restaurant>()
+        builder.HasOne(assignment => assignment.Restaurant)
             .WithMany()
             .HasForeignKey(assignment => assignment.RestaurantId)
             .OnDelete(DeleteBehavior.Cascade);

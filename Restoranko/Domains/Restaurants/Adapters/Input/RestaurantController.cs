@@ -29,7 +29,7 @@ public sealed class RestaurantController(IRestaurantService restaurantService) :
     }
 
     [HttpGet]
-    [Authorize(Policy = nameof(Role.RestaurantChainAdmin))]
+    [Authorize(Policy = "RestaurantUser")]
     public async Task<IActionResult> ListRestaurants()
     {
         if (!User.TryGetUserId(out var userId))
