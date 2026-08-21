@@ -71,7 +71,7 @@ public sealed class ProductService(
             return ProductErrors.ProductNameAlreadyExists;
         }
 
-        product.UpdateDetails(updatedProduct.Name, updatedProduct.Category, updatedProduct.UnitOfMeasure);
+        product.UpdateDetails(updatedProduct.Name, updatedProduct.Category, updatedProduct.UnitOfMeasure, product.PictureUrl);
         await productRepository.SaveChanges();
 
         return product.ToProductModelDto();

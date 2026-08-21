@@ -32,6 +32,9 @@ public sealed class ProductDbConfiguration : IEntityTypeConfiguration<Product>
             .HasConversion<string>()
             .HasMaxLength(20);
 
+        builder.Property(p => p.PictureUrl)
+            .HasMaxLength(1000);
+
         builder.Property(p => p.CreatedAt)
             .IsRequired();
 
