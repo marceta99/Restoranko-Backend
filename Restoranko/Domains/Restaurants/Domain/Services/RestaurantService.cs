@@ -80,7 +80,20 @@ public sealed class RestaurantService(
             return RestaurantErrors.RestaurantNotFound;
         }
 
-        restaurant.UpdateDetails(request.Name, request.Address, request.DeliveryAddress);
+        var pictureUrl = restaurant.PictureUrl;
+        if (request.Picture is not null)
+        {
+            var pictureUploadResult = await storageService.Upload(
+                request.Picture.Stream, request.Picture.FileName, request.Picture.ContentType, request.Picture.SizeBytes, StorageFolders.RestaurantPictures);
+            if (!pictureUploadResult.IsSuccess)
+            {
+                return pictureUploadResult.Error;
+            }
+
+            pictureUrl = pictureUploadResult.Value;
+        }
+
+        restaurant.UpdateDetails(request.Name, request.Address, request.DeliveryAddress, pictureUrl);
         await restaurantRepository.SaveChanges();
 
         return restaurant.ToRestaurantModelDto();

@@ -23,10 +23,11 @@ public sealed class Restaurant
         CreatedAt = DateTime.UtcNow;
     }
 
-    public void UpdateDetails(string name, Address address, Address deliveryAddress)
+    public void UpdateDetails(string name, Address address, Address deliveryAddress, string? pictureUrl)
     {
         Name = name;
         Address = address;
         DeliveryAddress = deliveryAddress;
+        PictureUrl = pictureUrl;
     }
 }

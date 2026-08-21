@@ -18,6 +18,12 @@ public static class RestaurantRequestMapperExtensions
         return new CreateRestaurantModelDto(request.Name, request.Address.ToAddress(), request.DeliveryAddress.ToAddress(), picture);
     }
 
-    public static UpdateRestaurantModelDto ToUpdateRestaurantModelDto(this UpdateRestaurantRequestWebDto request) =>
-        new(request.Name, request.Address.ToAddress(), request.DeliveryAddress.ToAddress());
+    public static UpdateRestaurantModelDto ToUpdateRestaurantModelDto(this UpdateRestaurantRequestWebDto request)
+    {
+        RestaurantPictureUploadModelDto? picture = request.Picture is null
+            ? null
+            : new RestaurantPictureUploadModelDto(request.Picture.OpenReadStream(), request.Picture.FileName, request.Picture.ContentType, request.Picture.Length);
+
+        return new UpdateRestaurantModelDto(request.Name, request.Address.ToAddress(), request.DeliveryAddress.ToAddress(), picture);
+    }
 }

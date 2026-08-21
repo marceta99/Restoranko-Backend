@@ -46,7 +46,7 @@ public sealed class RestaurantController(IRestaurantService restaurantService) :
 
     [HttpPut("{id:guid}")]
     [Authorize(Policy = nameof(Role.RestaurantChainAdmin))]
-    public async Task<IActionResult> UpdateRestaurant(Guid id, UpdateRestaurantRequestWebDto request)
+    public async Task<IActionResult> UpdateRestaurant(Guid id, [FromForm] UpdateRestaurantRequestWebDto request)
     {
         if (!User.TryGetUserId(out var userId))
         {
