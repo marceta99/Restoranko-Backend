@@ -21,9 +21,6 @@ public sealed class ChainService(
     IAuthService authService,
     IStorageService storageService) : IChainService
 {
-    private const long MaxLogoSizeBytes = 5 * 1024 * 1024;
-    private static readonly string[] AllowedLogoContentTypes = ["image/png", "image/jpeg"];
-
     public async Task<IReadOnlyList<ChainListItemModelDto>> ListChains()
     {
         var chains = await chainRepository.GetAll();
@@ -76,7 +73,8 @@ public sealed class ChainService(
         string? logoUrl = null;
         if (request.Logo is not null)
         {
-            var logoUploadResult = await UploadLogo(request.Logo);
+            var logoUploadResult = await storageService.Upload(
+                request.Logo.Stream, request.Logo.FileName, request.Logo.ContentType, request.Logo.SizeBytes, StorageFolders.ChainLogos);
             if (!logoUploadResult.IsSuccess)
             {
                 return logoUploadResult.Error;
@@ -120,7 +118,8 @@ public sealed class ChainService(
         var logoUrl = chain.LogoUrl;
         if (request.Logo is not null)
         {
-            var logoUploadResult = await UploadLogo(request.Logo);
+            var logoUploadResult = await storageService.Upload(
+                request.Logo.Stream, request.Logo.FileName, request.Logo.ContentType, request.Logo.SizeBytes, StorageFolders.ChainLogos);
             if (!logoUploadResult.IsSuccess)
             {
                 return logoUploadResult.Error;
@@ -177,20 +176,5 @@ public sealed class ChainService(
         var admin = await chainAdminRepository.GetFirstWhere(chainAdmin => chainAdmin.ChainId == chain.Id);
 
         return chain.ToChainListItemModelDto(admin, restaurantCount);
-    }
-
-    private async Task<Result<string>> UploadLogo(ChainLogoUploadModelDto logo)
-    {
-        if (!AllowedLogoContentTypes.Contains(logo.ContentType))
-        {
-            return ChainErrors.InvalidLogoFileType;
-        }
-
-        if (logo.SizeBytes > MaxLogoSizeBytes)
-        {
-            return ChainErrors.LogoTooLarge;
-        }
-
-        return await storageService.Upload(logo.Stream, logo.FileName, StorageFolders.ChainLogos);
     }
 }

@@ -5,6 +5,7 @@ using Restoranko.Domains.Restaurants.Domain.Mappers;
 using Restoranko.Domains.Restaurants.Domain.Models;
 using Restoranko.Domains.Restaurants.Ports.Input;
 using Restoranko.Domains.User.Domain.Models;
+using Restoranko.Infrastructure.InfrastructureDomains.Cloudinary;
 using Restoranko.Infrastructure.Persistence;
 using Restoranko.Shared;
 
@@ -13,7 +14,8 @@ namespace Restoranko.Domains.Restaurants.Domain.Services;
 public sealed class RestaurantService(
     IRepository<Restaurant> restaurantRepository,
     IRepository<RestaurantUser> restaurantUserRepository,
-    IRestaurantManagerAssignmentRepository assignmentRepository) : IRestaurantService
+    IRestaurantManagerAssignmentRepository assignmentRepository,
+    IStorageService storageService) : IRestaurantService
 {
     public async Task<Result<RestaurantModelDto>> CreateRestaurant(Guid userId, CreateRestaurantModelDto request)
     {
@@ -23,7 +25,20 @@ public sealed class RestaurantService(
             return RestaurantErrors.RestaurantUserNotFound;
         }
 
-        var restaurant = new Restaurant(restaurantUser.ChainId, request.Name, request.Address, request.DeliveryAddress);
+        string? pictureUrl = null;
+        if (request.Picture is not null)
+        {
+            var pictureUploadResult = await storageService.Upload(
+                request.Picture.Stream, request.Picture.FileName, request.Picture.ContentType, request.Picture.SizeBytes, StorageFolders.RestaurantPictures);
+            if (!pictureUploadResult.IsSuccess)
+            {
+                return pictureUploadResult.Error;
+            }
+
+            pictureUrl = pictureUploadResult.Value;
+        }
+
+        var restaurant = new Restaurant(restaurantUser.ChainId, request.Name, request.Address, request.DeliveryAddress, pictureUrl);
 
         var createdRestaurant = await restaurantRepository.AddAndReturn(restaurant);
         await restaurantRepository.SaveChanges();

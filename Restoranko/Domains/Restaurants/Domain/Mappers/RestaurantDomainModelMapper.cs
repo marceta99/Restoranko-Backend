@@ -6,5 +6,5 @@ namespace Restoranko.Domains.Restaurants.Domain.Mappers;
 public static class RestaurantDomainModelMapper
 {
     public static RestaurantModelDto ToRestaurantModelDto(this Restaurant restaurant) =>
-        new(restaurant.Id, restaurant.Name, restaurant.Address, restaurant.DeliveryAddress);
+        new(restaurant.Id, restaurant.Name, restaurant.Address, restaurant.DeliveryAddress, restaurant.PictureUrl);
 }

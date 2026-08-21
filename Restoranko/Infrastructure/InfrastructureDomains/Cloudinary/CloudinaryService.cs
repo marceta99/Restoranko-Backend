@@ -9,6 +9,9 @@ namespace Restoranko.Infrastructure.InfrastructureDomains.Cloudinary;
 
 public sealed class CloudinaryService : IStorageService
 {
+    private const long MaxFileSizeBytes = 5 * 1024 * 1024;
+    private static readonly string[] AllowedContentTypes = ["image/png", "image/jpeg"];
+
     private readonly CloudinaryDotNet.Cloudinary _cloudinary;
     private readonly string _environment;
 
@@ -20,8 +23,18 @@ public sealed class CloudinaryService : IStorageService
         _environment = cloudinarySettings.Environment;
     }
 
-    public async Task<Result<string>> Upload(Stream fileStream, string fileName, string folder)
+    public async Task<Result<string>> Upload(Stream fileStream, string fileName, string contentType, long sizeBytes, string folder)
     {
+        if (!AllowedContentTypes.Contains(contentType))
+        {
+            return StorageErrors.InvalidFileType;
+        }
+
+        if (sizeBytes > MaxFileSizeBytes)
+        {
+            return StorageErrors.FileTooLarge;
+        }
+
         var uploadParams = new ImageUploadParams
         {
             File = new FileDescription(fileName, fileStream),
