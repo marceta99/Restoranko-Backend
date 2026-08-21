@@ -22,7 +22,7 @@ public sealed class ChainController(IChainService chainService) : ControllerBase
     }
 
     [HttpGet("current")]
-    [Authorize(Policy = nameof(Role.RestaurantChainAdmin))]
+    [Authorize(Policy = "RestaurantUser")]
     public async Task<IActionResult> GetCurrentChain()
     {
         if (!User.TryGetUserId(out var userId))

@@ -41,6 +41,9 @@ public sealed class RestaurantDbConfiguration : IEntityTypeConfiguration<Restaur
             address.Property(a => a.Country).HasColumnName("DeliveryAddress_Country").IsRequired().HasMaxLength(100);
         });
 
+        builder.Property(restaurant => restaurant.PictureUrl)
+            .HasMaxLength(1000);
+
         builder.Property(r => r.CreatedAt)
             .IsRequired();
     }

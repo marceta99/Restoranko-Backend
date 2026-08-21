@@ -320,6 +320,10 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("varchar(200)");
 
+                    b.Property<string>("PictureUrl")
+                        .HasMaxLength(1000)
+                        .HasColumnType("varchar(1000)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ChainId");
@@ -595,11 +599,13 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Restoranko.Domains.Restaurants.Domain.Models.Restaurant", null)
+                    b.HasOne("Restoranko.Domains.Restaurants.Domain.Models.Restaurant", "Restaurant")
                         .WithMany()
                         .HasForeignKey("RestaurantId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Restaurant");
                 });
 
             modelBuilder.Entity("Restoranko.Domains.Ordering.Domain.Models.Order", b =>
