@@ -13,4 +13,13 @@ public static class ChainRequestMapperExtensions
 
         return new CreateChainModelDto(request.Name, logo, request.AdminEmail, request.AdminPhoneNumber);
     }
+
+    public static UpdateChainModelDto ToUpdateChainModelDto(this UpdateChainRequestWebDto request)
+    {
+        ChainLogoUploadModelDto? logo = request.Logo is null
+            ? null
+            : new ChainLogoUploadModelDto(request.Logo.OpenReadStream(), request.Logo.FileName, request.Logo.ContentType, request.Logo.Length);
+
+        return new UpdateChainModelDto(request.Name, logo);
+    }
 }

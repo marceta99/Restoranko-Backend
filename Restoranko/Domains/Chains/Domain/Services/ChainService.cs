@@ -76,23 +76,13 @@ public sealed class ChainService(
         string? logoUrl = null;
         if (request.Logo is not null)
         {
-            if (!AllowedLogoContentTypes.Contains(request.Logo.ContentType))
+            var logoUploadResult = await UploadLogo(request.Logo);
+            if (!logoUploadResult.IsSuccess)
             {
-                return ChainErrors.InvalidLogoFileType;
+                return logoUploadResult.Error;
             }
 
-            if (request.Logo.SizeBytes > MaxLogoSizeBytes)
-            {
-                return ChainErrors.LogoTooLarge;
-            }
-
-            var uploadResult = await storageService.Upload(request.Logo.Stream, request.Logo.FileName, StorageFolders.ChainLogos);
-            if (!uploadResult.IsSuccess)
-            {
-                return uploadResult.Error;
-            }
-
-            logoUrl = uploadResult.Value;
+            logoUrl = logoUploadResult.Value;
         }
 
         var chain = new RestaurantChain(request.Name, logoUrl);
@@ -111,6 +101,38 @@ public sealed class ChainService(
         }
 
         return chain.ToChainListItemModelDto(admin, restaurantCount: 0);
+    }
+
+    public async Task<Result<ChainListItemModelDto>> UpdateChain(Guid userId, UpdateChainModelDto request)
+    {
+        var restaurantUser = await restaurantUserRepository.GetById(userId);
+        if (restaurantUser is null)
+        {
+            return ChainErrors.ChainNotFound;
+        }
+
+        var chain = await chainRepository.GetById(restaurantUser.ChainId);
+        if (chain is null)
+        {
+            return ChainErrors.ChainNotFound;
+        }
+
+        var logoUrl = chain.LogoUrl;
+        if (request.Logo is not null)
+        {
+            var logoUploadResult = await UploadLogo(request.Logo);
+            if (!logoUploadResult.IsSuccess)
+            {
+                return logoUploadResult.Error;
+            }
+
+            logoUrl = logoUploadResult.Value;
+        }
+
+        chain.UpdateDetails(request.Name, logoUrl);
+        await chainRepository.SaveChanges();
+
+        return await BuildChainListItemModelDto(chain);
     }
 
     public async Task<Result> ResendInvite(Guid chainId)
@@ -155,5 +177,20 @@ public sealed class ChainService(
         var admin = await chainAdminRepository.GetFirstWhere(chainAdmin => chainAdmin.ChainId == chain.Id);
 
         return chain.ToChainListItemModelDto(admin, restaurantCount);
+    }
+
+    private async Task<Result<string>> UploadLogo(ChainLogoUploadModelDto logo)
+    {
+        if (!AllowedLogoContentTypes.Contains(logo.ContentType))
+        {
+            return ChainErrors.InvalidLogoFileType;
+        }
+
+        if (logo.SizeBytes > MaxLogoSizeBytes)
+        {
+            return ChainErrors.LogoTooLarge;
+        }
+
+        return await storageService.Upload(logo.Stream, logo.FileName, StorageFolders.ChainLogos);
     }
 }

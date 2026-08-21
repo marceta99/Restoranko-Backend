@@ -13,6 +13,8 @@ public interface IChainService
 
     Task<Result<ChainListItemModelDto>> CreateChain(CreateChainModelDto request);
 
+    Task<Result<ChainListItemModelDto>> UpdateChain(Guid userId, UpdateChainModelDto request);
+
     Task<Result> ResendInvite(Guid chainId);
 
     Task<Result> DeleteChain(Guid chainId);

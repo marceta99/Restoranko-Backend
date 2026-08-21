@@ -37,6 +37,22 @@ public sealed class ChainController(IChainService chainService) : ControllerBase
             : currentChain.Error.ToErrorResponse();
     }
 
+    [HttpPut("current")]
+    [Authorize(Policy = nameof(Role.RestaurantChainAdmin))]
+    public async Task<IActionResult> UpdateCurrentChain([FromForm] UpdateChainRequestWebDto request)
+    {
+        if (!User.TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var updatedChain = await chainService.UpdateChain(userId, request.ToUpdateChainModelDto());
+
+        return updatedChain.IsSuccess
+            ? Ok(updatedChain.Value.ToChainListItemResponseWebDto())
+            : updatedChain.Error.ToErrorResponse();
+    }
+
     [HttpGet("{id:guid}")]
     [Authorize(Policy = nameof(Role.SuperAdmin))]
     public async Task<IActionResult> GetChainDetails(Guid id)

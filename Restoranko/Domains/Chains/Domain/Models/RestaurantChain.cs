@@ -14,4 +14,10 @@ public sealed class RestaurantChain
         LogoUrl = logoUrl;
         CreatedAt = DateTime.UtcNow;
     }
+
+    public void UpdateDetails(string name, string? logoUrl)
+    {
+        Name = name;
+        LogoUrl = logoUrl;
+    }
 }
