@@ -13,16 +13,16 @@ namespace Restoranko.Domains.Ordering.Adapters.Input;
 [Route("api/orders")]
 public sealed class OrderController(IOrderService orderService) : ControllerBase
 {
-    [HttpGet("offers")]
+    [HttpGet("~/api/restaurants/{restaurantId:guid}/orders/offers")]
     [Authorize(Policy = "RestaurantUser")]
-    public async Task<IActionResult> SearchOffers(string? productName)
+    public async Task<IActionResult> SearchOffers(Guid restaurantId, string? productName)
     {
         if (!User.TryGetUserId(out var userId))
         {
             return Unauthorized();
         }
 
-        var offersResult = await orderService.SearchOffers(userId, productName);
+        var offersResult = await orderService.SearchOffers(userId, restaurantId, productName);
 
         return offersResult.IsSuccess
             ? Ok(offersResult.Value.Select(offer => offer.ToSearchOfferResponseDto()))

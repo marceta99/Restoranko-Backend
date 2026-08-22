@@ -27,8 +27,14 @@ public sealed class OrderService(
     IOrderRepository orderRepository,
     IMessagingService messagingService) : IOrderService
 {
-    public async Task<Result<IReadOnlyList<OrderableOfferModelDto>>> SearchOffers(Guid userId, string? productName)
+    public async Task<Result<IReadOnlyList<OrderableOfferModelDto>>> SearchOffers(Guid userId, Guid restaurantId, string? productName)
     {
+        var restaurantAccess = await EnsureRestaurantAccess(userId, restaurantId);
+        if (!restaurantAccess.IsSuccess)
+        {
+            return restaurantAccess.Error;
+        }
+
         var restaurantUser = await restaurantUserRepository.GetById(userId);
         if (restaurantUser is null)
         {
@@ -48,6 +54,14 @@ public sealed class OrderService(
                 .Where(supplierProduct => supplierProduct.Product.Name.Contains(productName, StringComparison.OrdinalIgnoreCase))
                 .ToList();
         }
+
+        var assignedSupplierIds = (await representativeAssignmentRepository.GetAllWhere(assignment => assignment.RestaurantId == restaurantId))
+            .Select(assignment => assignment.SupplierId)
+            .ToHashSet();
+
+        supplierProducts = supplierProducts
+            .Where(supplierProduct => assignedSupplierIds.Contains(supplierProduct.SupplierId))
+            .ToList();
 
         var currentTime = TimeOnly.FromDateTime(BelgradeTime.Now);
 
