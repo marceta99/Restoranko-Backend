@@ -11,6 +11,7 @@ public sealed class OrderItem
     public decimal UnitPriceAtOrder { get; private set; }
     public string ProductNameSnapshot { get; private set; } = null!;
     public UnitOfMeasure UnitSnapshot { get; private set; }
+    public string? ProductPictureUrlSnapshot { get; private set; }
 
     private OrderItem() { }
 
@@ -20,7 +21,8 @@ public sealed class OrderItem
         decimal quantity,
         decimal unitPriceAtOrder,
         string productNameSnapshot,
-        UnitOfMeasure unitSnapshot)
+        UnitOfMeasure unitSnapshot,
+        string? productPictureUrlSnapshot)
     {
         Id = Guid.CreateVersion7();
         SupplierOrderId = supplierOrderId;
@@ -29,6 +31,7 @@ public sealed class OrderItem
         UnitPriceAtOrder = unitPriceAtOrder;
         ProductNameSnapshot = productNameSnapshot;
         UnitSnapshot = unitSnapshot;
+        ProductPictureUrlSnapshot = productPictureUrlSnapshot;
     }
 
     public void SetQuantity(decimal quantity)

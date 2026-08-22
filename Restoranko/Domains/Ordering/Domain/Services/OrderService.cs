@@ -133,7 +133,8 @@ public sealed class OrderService(
             cartItem.Quantity,
             supplierProduct.CurrentPrice.Value,
             supplierProduct.Product.Name,
-            supplierProduct.Product.UnitOfMeasure);
+            supplierProduct.Product.UnitOfMeasure,
+            supplierProduct.Product.PictureUrl);
 
         await orderRepository.SaveChanges();
 

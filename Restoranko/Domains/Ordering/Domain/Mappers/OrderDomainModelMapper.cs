@@ -35,6 +35,7 @@ public static class OrderDomainModelMapper
                         orderItem.SupplierProductId!.Value,
                         orderItem.ProductNameSnapshot,
                         orderItem.UnitSnapshot,
+                        orderItem.ProductPictureUrlSnapshot,
                         orderItem.Quantity,
                         orderItem.UnitPriceAtOrder,
                         orderItem.Quantity * orderItem.UnitPriceAtOrder))

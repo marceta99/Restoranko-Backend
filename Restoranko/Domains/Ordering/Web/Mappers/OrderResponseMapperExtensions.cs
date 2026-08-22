@@ -50,6 +50,7 @@ public static class OrderResponseMapperExtensions
             itemModelDto.SupplierProductId,
             itemModelDto.ProductName,
             itemModelDto.UnitOfMeasure,
+            itemModelDto.ProductPictureUrl,
             itemModelDto.Quantity,
             itemModelDto.UnitPrice,
             itemModelDto.LineTotal);

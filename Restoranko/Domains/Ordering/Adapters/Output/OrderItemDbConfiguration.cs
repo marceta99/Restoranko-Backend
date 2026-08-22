@@ -33,6 +33,9 @@ public sealed class OrderItemDbConfiguration : IEntityTypeConfiguration<OrderIte
             .HasConversion<string>()
             .HasMaxLength(20);
 
+        builder.Property(orderItem => orderItem.ProductPictureUrlSnapshot)
+            .HasMaxLength(1000);
+
         builder.HasOne<SupplierOrder>()
             .WithMany(so => so.OrderItems)
             .HasForeignKey(oi => oi.SupplierOrderId)

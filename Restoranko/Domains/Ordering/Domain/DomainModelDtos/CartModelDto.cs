@@ -23,6 +23,7 @@ public sealed record CartItemModelDto(
     Guid SupplierProductId,
     string ProductName,
     UnitOfMeasure UnitOfMeasure,
+    string? ProductPictureUrl,
     decimal Quantity,
     decimal UnitPrice,
     decimal LineTotal);

@@ -98,7 +98,8 @@ public sealed class Order
         decimal quantity,
         decimal unitPriceAtOrder,
         string productNameSnapshot,
-        UnitOfMeasure unitSnapshot)
+        UnitOfMeasure unitSnapshot,
+        string? productPictureUrlSnapshot)
     {
         var supplierOrder = _supplierOrders.FirstOrDefault(supplierOrder => supplierOrder.SupplierId == supplier.Id);
         if (supplierOrder is null)
@@ -107,7 +108,7 @@ public sealed class Order
             _supplierOrders.Add(supplierOrder);
         }
 
-        supplierOrder.AddItem(supplierProductId, quantity, unitPriceAtOrder, productNameSnapshot, unitSnapshot);
+        supplierOrder.AddItem(supplierProductId, quantity, unitPriceAtOrder, productNameSnapshot, unitSnapshot, productPictureUrlSnapshot);
     }
 
     public Result UpdateItemQuantity(Guid orderItemId, decimal quantity)

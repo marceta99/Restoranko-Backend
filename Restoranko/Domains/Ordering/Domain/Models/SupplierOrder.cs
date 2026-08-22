@@ -58,9 +58,16 @@ public sealed class SupplierOrder
         DeliveryNote = deliveryNote;
     }
 
-    public void AddItem(Guid supplierProductId, decimal quantity, decimal unitPriceAtOrder, string productNameSnapshot, UnitOfMeasure unitSnapshot)
+    public void AddItem(
+        Guid supplierProductId,
+        decimal quantity,
+        decimal unitPriceAtOrder,
+        string productNameSnapshot,
+        UnitOfMeasure unitSnapshot,
+        string? productPictureUrlSnapshot)
     {
-        _orderItems.Add(new OrderItem(Id, supplierProductId, quantity, unitPriceAtOrder, productNameSnapshot, unitSnapshot));
+        _orderItems.Add(new OrderItem(
+            Id, supplierProductId, quantity, unitPriceAtOrder, productNameSnapshot, unitSnapshot, productPictureUrlSnapshot));
     }
 
     public void RemoveItem(Guid orderItemId)

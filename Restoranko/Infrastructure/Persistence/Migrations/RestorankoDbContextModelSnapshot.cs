@@ -157,6 +157,10 @@ namespace Restoranko.Infrastructure.Persistence.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("varchar(200)");
 
+                    b.Property<string>("ProductPictureUrlSnapshot")
+                        .HasMaxLength(1000)
+                        .HasColumnType("varchar(1000)");
+
                     b.Property<decimal>("Quantity")
                         .HasColumnType("decimal(10,2)");
 
