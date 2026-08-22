@@ -7,6 +7,7 @@ public sealed record OrderableOfferModelDto(
     string ProductName,
     ProductCategory Category,
     UnitOfMeasure UnitOfMeasure,
+    string? ProductPictureUrl,
     Guid SupplierId,
     string SupplierCompanyName,
     decimal Price,

@@ -11,6 +11,7 @@ public static class OrderResponseMapperExtensions
             orderableOfferModelDto.ProductName,
             orderableOfferModelDto.Category,
             orderableOfferModelDto.UnitOfMeasure,
+            orderableOfferModelDto.ProductPictureUrl,
             orderableOfferModelDto.SupplierId,
             orderableOfferModelDto.SupplierCompanyName,
             orderableOfferModelDto.Price,

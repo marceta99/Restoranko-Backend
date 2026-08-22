@@ -58,6 +58,7 @@ public static class OrderDomainModelMapper
                 supplierProduct.Product.Name,
                 supplierProduct.Product.Category,
                 supplierProduct.Product.UnitOfMeasure,
+                supplierProduct.Product.PictureUrl,
                 supplierProduct.Supplier.Id,
                 supplierProduct.Supplier.CompanyName,
                 supplierProduct.CurrentPrice!.Value,
