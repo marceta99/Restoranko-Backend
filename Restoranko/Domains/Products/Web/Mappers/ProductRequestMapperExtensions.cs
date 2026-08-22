@@ -5,9 +5,21 @@ namespace Restoranko.Domains.Products.Web.Mappers;
 
 public static class ProductRequestMapperExtensions
 {
-    public static CreateProductModelDto ToCreateProductModelDto(this CreateProductRequestWebDto request) =>
-        new(request.Name, request.Category, request.UnitOfMeasure);
+    public static CreateProductModelDto ToCreateProductModelDto(this CreateProductRequestWebDto request)
+    {
+        ProductPictureUploadModelDto? picture = request.Picture is null
+            ? null
+            : new ProductPictureUploadModelDto(request.Picture.OpenReadStream(), request.Picture.FileName, request.Picture.ContentType, request.Picture.Length);
 
-    public static UpdateProductModelDto ToUpdateProductModelDto(this UpdateProductRequestWebDto request) =>
-        new(request.Name, request.Category, request.UnitOfMeasure);
+        return new CreateProductModelDto(request.Name, request.Category, request.UnitOfMeasure, picture);
+    }
+
+    public static UpdateProductModelDto ToUpdateProductModelDto(this UpdateProductRequestWebDto request)
+    {
+        ProductPictureUploadModelDto? picture = request.Picture is null
+            ? null
+            : new ProductPictureUploadModelDto(request.Picture.OpenReadStream(), request.Picture.FileName, request.Picture.ContentType, request.Picture.Length);
+
+        return new UpdateProductModelDto(request.Name, request.Category, request.UnitOfMeasure, picture);
+    }
 }

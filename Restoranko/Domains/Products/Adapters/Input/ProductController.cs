@@ -14,7 +14,7 @@ public sealed class ProductController(IProductService productService) : Controll
 {
     [HttpPost]
     [Authorize(Policy = nameof(Role.RestaurantChainAdmin))]
-    public async Task<IActionResult> CreateProduct(CreateProductRequestWebDto request)
+    public async Task<IActionResult> CreateProduct([FromForm] CreateProductRequestWebDto request)
     {
         if (!User.TryGetUserId(out var userId))
         {
@@ -46,7 +46,7 @@ public sealed class ProductController(IProductService productService) : Controll
 
     [HttpPut("{id:guid}")]
     [Authorize(Policy = nameof(Role.RestaurantChainAdmin))]
-    public async Task<IActionResult> UpdateProduct(Guid id, UpdateProductRequestWebDto request)
+    public async Task<IActionResult> UpdateProduct(Guid id, [FromForm] UpdateProductRequestWebDto request)
     {
         if (!User.TryGetUserId(out var userId))
         {

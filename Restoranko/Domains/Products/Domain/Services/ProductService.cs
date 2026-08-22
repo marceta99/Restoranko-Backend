@@ -3,6 +3,7 @@ using Restoranko.Domains.Products.Domain.Mappers;
 using Restoranko.Domains.Products.Domain.Models;
 using Restoranko.Domains.Products.Ports.Input;
 using Restoranko.Domains.User.Domain.Models;
+using Restoranko.Infrastructure.InfrastructureDomains.Cloudinary;
 using Restoranko.Infrastructure.Persistence;
 using Restoranko.Shared;
 
@@ -10,7 +11,8 @@ namespace Restoranko.Domains.Products.Domain.Services;
 
 public sealed class ProductService(
     IRepository<Product> productRepository,
-    IRepository<RestaurantUser> restaurantUserRepository) : IProductService
+    IRepository<RestaurantUser> restaurantUserRepository,
+    IStorageService storageService) : IProductService
 {
     public async Task<Result<ProductModelDto>> CreateProduct(Guid userId, CreateProductModelDto newProduct)
     {
@@ -27,7 +29,21 @@ public sealed class ProductService(
             return ProductErrors.ProductNameAlreadyExists;
         }
 
-        var product = new Product(restaurantUser.ChainId, newProduct.Name, newProduct.Category, newProduct.UnitOfMeasure);
+        string? pictureUrl = null;
+        if (newProduct.Picture is not null)
+        {
+            var pictureUploadResult = await storageService.Upload(
+                newProduct.Picture.Stream, newProduct.Picture.FileName, newProduct.Picture.ContentType, newProduct.Picture.SizeBytes, StorageFolders.Products);
+
+            if (!pictureUploadResult.IsSuccess)
+            {
+                return pictureUploadResult.Error;
+            }
+
+            pictureUrl = pictureUploadResult.Value;
+        }
+
+        var product = new Product(restaurantUser.ChainId, newProduct.Name, newProduct.Category, newProduct.UnitOfMeasure, pictureUrl);
         var createdProduct = await productRepository.AddAndReturn(product);
         await productRepository.SaveChanges();
 
@@ -66,12 +82,27 @@ public sealed class ProductService(
 
         var nameTaken = await productRepository.Any(otherProduct =>
             otherProduct.Id != productId && otherProduct.ChainId == restaurantUser.ChainId && otherProduct.Name == updatedProduct.Name);
+
         if (nameTaken)
         {
             return ProductErrors.ProductNameAlreadyExists;
         }
 
-        product.UpdateDetails(updatedProduct.Name, updatedProduct.Category, updatedProduct.UnitOfMeasure, product.PictureUrl);
+        var pictureUrl = product.PictureUrl;
+        if (updatedProduct.Picture is not null)
+        {
+            var pictureUploadResult = await storageService.Upload(
+                updatedProduct.Picture.Stream, updatedProduct.Picture.FileName, updatedProduct.Picture.ContentType, updatedProduct.Picture.SizeBytes, StorageFolders.Products);
+
+            if (!pictureUploadResult.IsSuccess)
+            {
+                return pictureUploadResult.Error;
+            }
+
+            pictureUrl = pictureUploadResult.Value;
+        }
+
+        product.UpdateDetails(updatedProduct.Name, updatedProduct.Category, updatedProduct.UnitOfMeasure, pictureUrl);
         await productRepository.SaveChanges();
 
         return product.ToProductModelDto();
