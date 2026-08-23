@@ -339,7 +339,8 @@ public sealed class OrderService(
         var inTransitCount = orderHistoryItems.Count(line => line.DeliveryStatus == DeliveryStatus.OrderMessageSentToSupplier);
         var needsAttentionCount = orderHistoryItems.Count(line =>
             line.DeliveryStatus == DeliveryStatus.RestaurantPartiallyReceivedOrder
-            || line.DeliveryStatus == DeliveryStatus.OrderMessageSentToSupplierFailed);
+            || line.DeliveryStatus == DeliveryStatus.OrderMessageSentToSupplierFailed
+            || line.DeliveryStatus == DeliveryStatus.RestaurantDidNotReceiveOrder);
 
         var page = filter.Page < 1 ? 1 : filter.Page;
         var pagedLines = orderHistoryItems.Skip((page - 1) * ChainOrderHistoryPageSize).Take(ChainOrderHistoryPageSize).ToList();

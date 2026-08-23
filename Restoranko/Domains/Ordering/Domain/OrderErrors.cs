@@ -56,6 +56,10 @@ public static class OrderErrors
         OrderErrorCodes.DeliveryNoteRequiredForPartialReceipt,
         "A delivery note is required when marking an order as partially received.");
 
+    public static Error DeliveryNoteRequiredForNotDelivered => Error.Validation(
+        OrderErrorCodes.DeliveryNoteRequiredForNotDelivered,
+        "A delivery note is required when marking an order as not delivered.");
+
     // Takes the company name: the caller has to know which supplier closed, since the cart may
     // span several and only one of them blocks placing.
     public static Error SupplierNoLongerAcceptingOrders(string supplierCompanyName) => Error.Conflict(

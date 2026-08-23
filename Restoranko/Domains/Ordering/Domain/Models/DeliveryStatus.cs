@@ -6,5 +6,6 @@ public enum DeliveryStatus
     OrderMessageSentToSupplier,
     OrderMessageSentToSupplierFailed,
     RestaurantReceivedOrder,
-    RestaurantPartiallyReceivedOrder
+    RestaurantPartiallyReceivedOrder,
+    RestaurantDidNotReceiveOrder
 }

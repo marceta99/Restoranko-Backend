@@ -58,6 +58,12 @@ public sealed class SupplierOrder
         DeliveryNote = deliveryNote;
     }
 
+    public void MarkNotDelivered(string deliveryNote)
+    {
+        DeliveryStatus = DeliveryStatus.RestaurantDidNotReceiveOrder;
+        DeliveryNote = deliveryNote;
+    }
+
     public void AddItem(
         Guid supplierProductId,
         decimal quantity,

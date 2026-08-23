@@ -62,18 +62,27 @@ public sealed class Order
             return OrderErrors.SupplierNotInOrder;
         }
 
-        if (outcome == DeliveryOutcome.PartiallyReceived)
+        switch (outcome)
         {
-            if (string.IsNullOrWhiteSpace(deliveryNote))
-            {
-                return OrderErrors.DeliveryNoteRequiredForPartialReceipt;
-            }
+            case DeliveryOutcome.PartiallyReceived:
+                if (string.IsNullOrWhiteSpace(deliveryNote))
+                {
+                    return OrderErrors.DeliveryNoteRequiredForPartialReceipt;
+                }
 
-            supplierOrder.MarkPartiallyReceived(deliveryNote);
-        }
-        else
-        {
-            supplierOrder.MarkReceived(deliveryNote);
+                supplierOrder.MarkPartiallyReceived(deliveryNote);
+                break;
+            case DeliveryOutcome.NotDelivered:
+                if (string.IsNullOrWhiteSpace(deliveryNote))
+                {
+                    return OrderErrors.DeliveryNoteRequiredForNotDelivered;
+                }
+
+                supplierOrder.MarkNotDelivered(deliveryNote);
+                break;
+            default:
+                supplierOrder.MarkReceived(deliveryNote);
+                break;
         }
 
         return Result.Success();
