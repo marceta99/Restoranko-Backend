@@ -8,4 +8,7 @@ public sealed record SupplierModelDto(
     SupplierCategory Category,
     bool IsAllDay,
     TimeOnly? OrderCutoffTime,
-    PriceReminderSchedule PriceReminderSchedule);
+    PriceReminderSchedule PriceReminderSchedule,
+    int ProductsCount,
+    int RepresentativesCount,
+    PrimaryRepresentativeModelDto? PrimaryRepresentative);

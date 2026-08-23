@@ -5,6 +5,7 @@ using Restoranko.Domains.Suppliers.Domain.DomainModelDtos;
 using Restoranko.Domains.Suppliers.Domain.Mappers;
 using Restoranko.Domains.Suppliers.Domain.Models;
 using Restoranko.Domains.Suppliers.Ports.Input;
+using Restoranko.Domains.SupplierProducts.Domain.Models;
 using Restoranko.Domains.User.Domain.Models;
 using Restoranko.Infrastructure.InfrastructureDomains.BackgroundJobs;
 using Restoranko.Infrastructure.Persistence;
@@ -18,6 +19,7 @@ public sealed class SupplierService(
     IRepository<SalesRepresentative> salesRepresentativeRepository,
     IRepository<Restaurant> restaurantRepository,
     IRepository<RestaurantSupplierRepresentativeAssignment> assignmentRepository,
+    IRepository<SupplierProduct> supplierProductRepository,
     IBackgroundJobService backgroundJobService,
     IMessagingService messagingService) : ISupplierService
 {
@@ -56,11 +58,12 @@ public sealed class SupplierService(
         SyncPriceReminderJob(createdSupplier);
 
         return new CreatedSupplierModelDto(
-            createdSupplier.ToSupplierModelDto(),
+            await BuildSupplierModelDto(createdSupplier),
             representatives.Select(representative => representative.ToSalesRepresentativeModelDto()).ToList());
     }
 
-    public async Task<Result<IReadOnlyList<SupplierModelDto>>> ListSuppliers(Guid userId)
+    public async Task<Result<IReadOnlyList<SupplierModelDto>>> ListSuppliers(
+        Guid userId, string? search, SupplierCategory? category, bool? remindersEnabled)
     {
         var restaurantUser = await restaurantUserRepository.GetById(userId);
         if (restaurantUser is null)
@@ -68,9 +71,21 @@ public sealed class SupplierService(
             return SupplierErrors.RestaurantUserNotFound;
         }
 
-        var suppliers = await supplierRepository.GetAllWhere(supplier => supplier.ChainId == restaurantUser.ChainId);
+        var hasSearch = !string.IsNullOrWhiteSpace(search);
 
-        return suppliers.Select(supplier => supplier.ToSupplierModelDto()).ToList();
+        var suppliers = await supplierRepository.GetAllWhere(supplier =>
+            supplier.ChainId == restaurantUser.ChainId
+            && (!hasSearch || supplier.CompanyName.Contains(search!))
+            && (category == null || supplier.Category == category)
+            && (remindersEnabled == null || supplier.PriceReminderSchedule.RemindersEnabled == remindersEnabled));
+
+        var supplierModelList = new List<SupplierModelDto>();
+        foreach (var supplier in suppliers)
+        {
+            supplierModelList.Add(await BuildSupplierModelDto(supplier));
+        }
+
+        return supplierModelList;
     }
 
     public async Task<Result<SupplierModelDto>> GetSupplierDetails(Guid userId, Guid supplierId)
@@ -87,7 +102,7 @@ public sealed class SupplierService(
             return SupplierErrors.SupplierNotFound;
         }
 
-        return supplier.ToSupplierModelDto();
+        return await BuildSupplierModelDto(supplier);
     }
 
     public async Task<Result<SupplierModelDto>> UpdateSupplier(Guid userId, Guid supplierId, UpdateSupplierModelDto request)
@@ -109,7 +124,7 @@ public sealed class SupplierService(
 
         SyncPriceReminderJob(supplier);
 
-        return supplier.ToSupplierModelDto();
+        return await BuildSupplierModelDto(supplier);
     }
 
     public async Task<Result<SalesRepresentativeModelDto>> CreateSalesRepresentative(Guid userId, Guid supplierId, CreateSalesRepresentativeModelDto newSalesRepresentative)
@@ -282,7 +297,7 @@ public sealed class SupplierService(
 
         SyncPriceReminderJob(supplier);
 
-        return supplier.ToSupplierModelDto();
+        return await BuildSupplierModelDto(supplier);
     }
 
     public async Task<Result<SalesRepresentativeModelDto>> SetPreferredChannel(Guid userId, Guid supplierId, Guid salesRepresentativeId, Channel preferredChannel)
@@ -364,5 +379,18 @@ public sealed class SupplierService(
         {
             backgroundJobService.RemovePriceReminder(supplier.Id);
         }
+    }
+
+    private async Task<SupplierModelDto> BuildSupplierModelDto(Supplier supplier)
+    {
+        var productsCount = (await supplierProductRepository.GetAllWhere(supplierProduct => supplierProduct.SupplierId == supplier.Id)).Count;
+
+        var representatives = await salesRepresentativeRepository.GetAllWhere(representative => representative.SupplierId == supplier.Id);
+        var firstRepresentative = representatives.OrderBy(representative => representative.Id).FirstOrDefault();
+        var primaryRepresentative = firstRepresentative is null
+            ? null
+            : new PrimaryRepresentativeModelDto(firstRepresentative.FullName, firstRepresentative.Email);
+
+        return supplier.ToSupplierModelDto(productsCount, representatives.Count, primaryRepresentative);
     }
 }

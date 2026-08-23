@@ -8,4 +8,7 @@ public sealed record SupplierResponseWebDto(
     SupplierCategory Category,
     bool IsAllDay,
     TimeOnly? OrderCutoffTime,
-    PriceReminderScheduleWebDto PriceReminderSchedule);
+    PriceReminderScheduleWebDto PriceReminderSchedule,
+    int ProductsCount,
+    int RepresentativesCount,
+    PrimaryRepresentativeResponseWebDto? PrimaryRepresentative);

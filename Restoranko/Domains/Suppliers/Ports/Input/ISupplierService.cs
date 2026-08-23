@@ -9,7 +9,7 @@ public interface ISupplierService
 {
     Task<Result<CreatedSupplierModelDto>> CreateSupplier(Guid userId, CreateSupplierModelDto newSupplier);
 
-    Task<Result<IReadOnlyList<SupplierModelDto>>> ListSuppliers(Guid userId);
+    Task<Result<IReadOnlyList<SupplierModelDto>>> ListSuppliers(Guid userId, string? search, SupplierCategory? category, bool? remindersEnabled);
 
     Task<Result<SupplierModelDto>> GetSupplierDetails(Guid userId, Guid supplierId);
 

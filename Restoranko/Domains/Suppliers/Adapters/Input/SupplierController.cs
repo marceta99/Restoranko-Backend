@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Restoranko.Domains.Suppliers.Domain.Models;
 using Restoranko.Domains.Suppliers.Ports.Input;
 using Restoranko.Domains.Suppliers.Web.Mappers;
 using Restoranko.Domains.Suppliers.Web.WebDtos;
@@ -30,14 +31,14 @@ public sealed class SupplierController(ISupplierService supplierService) : Contr
 
     [HttpGet]
     [Authorize(Policy = nameof(Role.RestaurantChainAdmin))]
-    public async Task<IActionResult> ListSuppliers()
+    public async Task<IActionResult> ListSuppliers(string? search, SupplierCategory? category, bool? remindersEnabled)
     {
         if (!User.TryGetUserId(out var userId))
         {
             return Unauthorized();
         }
 
-        var suppliersResult = await supplierService.ListSuppliers(userId);
+        var suppliersResult = await supplierService.ListSuppliers(userId, search, category, remindersEnabled);
 
         return suppliersResult.IsSuccess
             ? Ok(suppliersResult.Value.Select(supplier => supplier.ToSupplierResponseWebDto()))

@@ -28,7 +28,13 @@ public static class SupplierResponseMapperExtensions
             supplierModelDto.Category,
             supplierModelDto.IsAllDay,
             supplierModelDto.OrderCutoffTime,
-            supplierModelDto.PriceReminderSchedule.ToPriceReminderScheduleWebDto());
+            supplierModelDto.PriceReminderSchedule.ToPriceReminderScheduleWebDto(),
+            supplierModelDto.ProductsCount,
+            supplierModelDto.RepresentativesCount,
+            supplierModelDto.PrimaryRepresentative is null
+                ? null
+                : new PrimaryRepresentativeResponseWebDto(
+                    supplierModelDto.PrimaryRepresentative.FullName, supplierModelDto.PrimaryRepresentative.Email));
 
     public static CreatedSupplierResponseWebDto ToCreatedSupplierResponseWebDto(this CreatedSupplierModelDto createdSupplierModelDto) =>
         new(
