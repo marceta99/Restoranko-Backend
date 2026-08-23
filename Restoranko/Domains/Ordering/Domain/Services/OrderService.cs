@@ -27,6 +27,8 @@ public sealed class OrderService(
     IOrderRepository orderRepository,
     IMessagingService messagingService) : IOrderService
 {
+    private const int ChainOrderHistoryPageSize = 15;
+
     public async Task<Result<IReadOnlyList<OrderableOfferModelDto>>> SearchOffers(Guid userId, Guid restaurantId, string? productName)
     {
         var restaurantAccess = await EnsureRestaurantAccess(userId, restaurantId);
@@ -330,16 +332,20 @@ public sealed class OrderService(
             orderHistory = orderHistory.Where(line => line.DeliveryStatus == filter.Status.Value);
         }
 
-        var lineList = orderHistory.ToList();
+        var orderHistoryItems = orderHistory.ToList();
 
-        var totalSpend = lineList.Sum(line => line.Total);
-        var deliveredCount = lineList.Count(line => line.DeliveryStatus == DeliveryStatus.RestaurantReceivedOrder);
-        var inTransitCount = lineList.Count(line => line.DeliveryStatus == DeliveryStatus.OrderMessageSentToSupplier);
-        var needsAttentionCount = lineList.Count(line =>
+        var totalSpend = orderHistoryItems.Sum(line => line.Total);
+        var deliveredCount = orderHistoryItems.Count(line => line.DeliveryStatus == DeliveryStatus.RestaurantReceivedOrder);
+        var inTransitCount = orderHistoryItems.Count(line => line.DeliveryStatus == DeliveryStatus.OrderMessageSentToSupplier);
+        var needsAttentionCount = orderHistoryItems.Count(line =>
             line.DeliveryStatus == DeliveryStatus.RestaurantPartiallyReceivedOrder
             || line.DeliveryStatus == DeliveryStatus.OrderMessageSentToSupplierFailed);
 
-        return new ChainOrderHistoryModelDto(lineList, totalSpend, deliveredCount, inTransitCount, needsAttentionCount);
+        var page = filter.Page < 1 ? 1 : filter.Page;
+        var pagedLines = orderHistoryItems.Skip((page - 1) * ChainOrderHistoryPageSize).Take(ChainOrderHistoryPageSize).ToList();
+        var hasMore = orderHistoryItems.Count > page * ChainOrderHistoryPageSize;
+
+        return new ChainOrderHistoryModelDto(pagedLines, totalSpend, deliveredCount, inTransitCount, needsAttentionCount, hasMore);
     }
 
     public async Task<Result<PlacedOrderModelDto>> MarkSupplierOrderDeliveryStatus(

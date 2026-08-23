@@ -5,4 +5,5 @@ public sealed record ChainOrderHistoryModelDto(
     decimal TotalSpend,
     int DeliveredCount,
     int InTransitCount,
-    int NeedsAttentionCount);
+    int NeedsAttentionCount,
+    bool HasMore);

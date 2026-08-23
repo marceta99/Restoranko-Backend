@@ -156,14 +156,15 @@ public sealed class OrderController(IOrderService orderService) : ControllerBase
         Guid? supplierId,
         DateOnly? fromDate,
         DateOnly? toDate,
-        DeliveryStatus? status)
+        DeliveryStatus? status,
+        int page = 1)
     {
         if (!User.TryGetUserId(out var userId))
         {
             return Unauthorized();
         }
 
-        var filter = new ChainOrderHistoryFilterModelDto(restaurantId, supplierId, fromDate, toDate, status);
+        var filter = new ChainOrderHistoryFilterModelDto(restaurantId, supplierId, fromDate, toDate, status, page);
         var historyResult = await orderService.GetChainOrderHistory(userId, filter);
 
         return historyResult.IsSuccess

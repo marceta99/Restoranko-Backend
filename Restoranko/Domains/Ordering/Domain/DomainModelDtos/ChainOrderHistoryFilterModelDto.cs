@@ -7,4 +7,5 @@ public sealed record ChainOrderHistoryFilterModelDto(
     Guid? SupplierId,
     DateOnly? FromDate,
     DateOnly? ToDate,
-    DeliveryStatus? Status);
+    DeliveryStatus? Status,
+    int Page);

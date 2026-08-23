@@ -40,7 +40,8 @@ public static class OrderResponseMapperExtensions
             chainOrderHistoryModelDto.TotalSpend,
             chainOrderHistoryModelDto.DeliveredCount,
             chainOrderHistoryModelDto.InTransitCount,
-            chainOrderHistoryModelDto.NeedsAttentionCount);
+            chainOrderHistoryModelDto.NeedsAttentionCount,
+            chainOrderHistoryModelDto.HasMore);
 
     private static OrderHistoryItemResponseDto ToOrderHistoryItemResponseDto(this OrderHistoryItemModelDto itemModelDto) =>
         new(
