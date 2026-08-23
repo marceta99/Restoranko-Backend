@@ -149,6 +149,28 @@ public sealed class OrderController(IOrderService orderService) : ControllerBase
             : historyResult.Error.ToErrorResponse();
     }
 
+    [HttpGet("history")]
+    [Authorize(Policy = "RestaurantUser")]
+    public async Task<IActionResult> GetChainOrderHistory(
+        Guid? restaurantId,
+        Guid? supplierId,
+        DateOnly? fromDate,
+        DateOnly? toDate,
+        DeliveryStatus? status)
+    {
+        if (!User.TryGetUserId(out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var filter = new ChainOrderHistoryFilterModelDto(restaurantId, supplierId, fromDate, toDate, status);
+        var historyResult = await orderService.GetChainOrderHistory(userId, filter);
+
+        return historyResult.IsSuccess
+            ? Ok(historyResult.Value.ToChainOrderHistoryResponseDto())
+            : historyResult.Error.ToErrorResponse();
+    }
+
     [HttpPut("~/api/restaurants/{restaurantId:guid}/orders/{orderId:guid}/suppliers/{supplierId:guid}/delivery-status")]
     [Authorize(Policy = "RestaurantUser")]
     public async Task<IActionResult> UpdateDeliveryStatus(

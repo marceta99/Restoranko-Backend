@@ -34,6 +34,27 @@ public static class OrderResponseMapperExtensions
             placedOrderModelDto.SupplierGroups.Select(group => group.ToCartSupplierGroupResponseDto()).ToList(),
             placedOrderModelDto.Total);
 
+    public static ChainOrderHistoryResponseDto ToChainOrderHistoryResponseDto(this ChainOrderHistoryModelDto chainOrderHistoryModelDto) =>
+        new(
+            chainOrderHistoryModelDto.Lines.Select(item => item.ToOrderHistoryItemResponseDto()).ToList(),
+            chainOrderHistoryModelDto.TotalSpend,
+            chainOrderHistoryModelDto.DeliveredCount,
+            chainOrderHistoryModelDto.InTransitCount,
+            chainOrderHistoryModelDto.NeedsAttentionCount);
+
+    private static OrderHistoryItemResponseDto ToOrderHistoryItemResponseDto(this OrderHistoryItemModelDto itemModelDto) =>
+        new(
+            itemModelDto.OrderId,
+            itemModelDto.RestaurantId,
+            itemModelDto.RestaurantName,
+            itemModelDto.SupplierId,
+            itemModelDto.SupplierCompanyName,
+            itemModelDto.ItemsCount,
+            itemModelDto.Total,
+            itemModelDto.PlacedAt,
+            itemModelDto.DeliveryStatus,
+            itemModelDto.DeliveryNote);
+
     private static CartSupplierGroupResponseDto ToCartSupplierGroupResponseDto(this CartSupplierGroupModelDto groupModelDto) =>
         new(
             groupModelDto.SupplierId,
