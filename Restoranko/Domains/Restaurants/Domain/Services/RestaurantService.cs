@@ -1,5 +1,6 @@
 using Restoranko.Domains.Managers.Domain.Models;
 using Restoranko.Domains.Managers.Ports.Output;
+using Restoranko.Domains.Ordering.Domain.Models;
 using Restoranko.Domains.Restaurants.Domain.DomainModelDtos;
 using Restoranko.Domains.Restaurants.Domain.Mappers;
 using Restoranko.Domains.Restaurants.Domain.Models;
@@ -15,6 +16,7 @@ public sealed class RestaurantService(
     IRepository<Restaurant> restaurantRepository,
     IRepository<RestaurantUser> restaurantUserRepository,
     IRestaurantManagerAssignmentRepository assignmentRepository,
+    IRepository<Order> orderRepository,
     IStorageService storageService) : IRestaurantService
 {
     public async Task<Result<RestaurantModelDto>> CreateRestaurant(Guid userId, CreateRestaurantModelDto request)
@@ -43,7 +45,7 @@ public sealed class RestaurantService(
         var createdRestaurant = await restaurantRepository.AddAndReturn(restaurant);
         await restaurantRepository.SaveChanges();
 
-        return createdRestaurant.ToRestaurantModelDto();
+        return await BuildRestaurantModelDto(createdRestaurant);
     }
 
     public async Task<Result<IReadOnlyList<RestaurantModelDto>>> ListRestaurants(Guid userId)
@@ -54,16 +56,17 @@ public sealed class RestaurantService(
             return RestaurantErrors.RestaurantUserNotFound;
         }
 
-        if (restaurantUser is RestaurantManager)
-        {
-            var assignedRestaurants = await assignmentRepository.GetAssignedRestaurants(userId);
+        var restaurants = restaurantUser is RestaurantManager
+            ? await assignmentRepository.GetAssignedRestaurants(userId)
+            : await restaurantRepository.GetAllWhere(restaurant => restaurant.ChainId == restaurantUser.ChainId);
 
-            return assignedRestaurants.Select(restaurant => restaurant.ToRestaurantModelDto()).ToList();
+        var result = new List<RestaurantModelDto>();
+        foreach (var restaurant in restaurants)
+        {
+            result.Add(await BuildRestaurantModelDto(restaurant));
         }
 
-        var restaurants = await restaurantRepository.GetAllWhere(restaurant => restaurant.ChainId == restaurantUser.ChainId);
-
-        return restaurants.Select(restaurant => restaurant.ToRestaurantModelDto()).ToList();
+        return result;
     }
 
     public async Task<Result<RestaurantModelDto>> UpdateRestaurant(Guid userId, Guid restaurantId, UpdateRestaurantModelDto request)
@@ -96,6 +99,18 @@ public sealed class RestaurantService(
         restaurant.UpdateDetails(request.Name, request.Address, request.DeliveryAddress, pictureUrl);
         await restaurantRepository.SaveChanges();
 
-        return restaurant.ToRestaurantModelDto();
+        return await BuildRestaurantModelDto(restaurant);
+    }
+
+    private async Task<RestaurantModelDto> BuildRestaurantModelDto(Restaurant restaurant)
+    {
+        var openOrdersCount = (await orderRepository.GetAllWhere(order =>
+            order.RestaurantId == restaurant.Id
+            && order.Status == OrderStatus.Placed
+            && order.SupplierOrders.Any(supplierOrder => supplierOrder.DeliveryStatus != DeliveryStatus.RestaurantReceivedOrder))).Count;
+
+        var managersCount = (await assignmentRepository.GetAllWhere(assignment => assignment.RestaurantId == restaurant.Id)).Count;
+
+        return restaurant.ToRestaurantModelDto(openOrdersCount, managersCount);
     }
 }

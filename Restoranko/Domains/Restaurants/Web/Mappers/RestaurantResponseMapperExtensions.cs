@@ -15,5 +15,7 @@ public static class RestaurantResponseMapperExtensions
             restaurantModelDto.Name,
             restaurantModelDto.Address.ToAddressWebDto(),
             restaurantModelDto.DeliveryAddress.ToAddressWebDto(),
-            restaurantModelDto.PictureUrl);
+            restaurantModelDto.PictureUrl,
+            restaurantModelDto.OpenOrdersCount,
+            restaurantModelDto.ManagersCount);
 }
