@@ -11,7 +11,7 @@ public static class UserResponseMapperExtensions
         this UserEntity user, IReadOnlyList<AssignedRestaurantModelDto> assignedRestaurants)
     {
         var assignedRestaurantWebDtos = assignedRestaurants
-            .Select(restaurant => new AssignedRestaurantResponseWebDto(restaurant.Id, restaurant.Name))
+            .Select(restaurant => new AssignedRestaurantResponseWebDto(restaurant.Id, restaurant.Name, restaurant.Street, restaurant.City))
             .ToList();
 
         return user switch

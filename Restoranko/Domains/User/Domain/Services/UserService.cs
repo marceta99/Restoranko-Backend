@@ -50,9 +50,17 @@ public sealed class UserService(
         return user;
     }
 
-    public async Task<IReadOnlyList<AssignedRestaurantModelDto>> GetAssignedRestaurants(Guid userId)
+    public async Task<IReadOnlyList<AssignedRestaurantModelDto>> GetAssignedRestaurants(UserEntity user)
     {
-        var assignments = await assignmentRepository.GetAllWhere(assignment => assignment.ManagerId == userId);
+        if (user is RestaurantChainAdmin chainAdmin)
+        {
+            var chainRestaurants = await restaurantRepository.GetAllWhere(
+                restaurant => restaurant.ChainId == chainAdmin.ChainId);
+
+            return chainRestaurants.Select(ToAssignedRestaurantModelDto).ToList();
+        }
+
+        var assignments = await assignmentRepository.GetAllWhere(assignment => assignment.ManagerId == user.Id);
         if (assignments.Count == 0)
         {
             return [];
@@ -61,6 +69,9 @@ public sealed class UserService(
         var restaurantIds = assignments.Select(assignment => assignment.RestaurantId).ToList();
         var restaurants = await restaurantRepository.GetAllWhere(restaurant => restaurantIds.Contains(restaurant.Id));
 
-        return restaurants.Select(restaurant => new AssignedRestaurantModelDto(restaurant.Id, restaurant.Name)).ToList();
+        return restaurants.Select(ToAssignedRestaurantModelDto).ToList();
     }
+
+    private static AssignedRestaurantModelDto ToAssignedRestaurantModelDto(Restaurant restaurant) =>
+        new(restaurant.Id, restaurant.Name, restaurant.Address.Street, restaurant.Address.City);
 }

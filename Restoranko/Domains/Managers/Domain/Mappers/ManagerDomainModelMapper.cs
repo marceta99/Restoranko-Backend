@@ -20,7 +20,8 @@ public static class ManagerDomainModelMapper
         var assignedRestaurants = assignments
             .Where(assignment => assignment.ManagerId == manager.Id)
             .Select(assignment => restaurantsById[assignment.RestaurantId])
-            .Select(restaurant => new AssignedRestaurantModelDto(restaurant.Id, restaurant.Name))
+            .Select(restaurant => new AssignedRestaurantModelDto(
+                restaurant.Id, restaurant.Name, restaurant.Address.Street, restaurant.Address.City))
             .ToList();
 
         var assignmentStatus = assignedRestaurants.Count > 0

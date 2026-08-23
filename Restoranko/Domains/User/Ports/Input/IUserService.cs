@@ -8,5 +8,5 @@ public interface IUserService
 {
     Task<Result<UserEntity>> GetCurrentUser(Guid userId);
     Task<Result<UserEntity>> UpdateProfile(Guid userId, string fullName, string? phoneNumber);
-    Task<IReadOnlyList<AssignedRestaurantModelDto>> GetAssignedRestaurants(Guid userId);
+    Task<IReadOnlyList<AssignedRestaurantModelDto>> GetAssignedRestaurants(UserEntity user);
 }

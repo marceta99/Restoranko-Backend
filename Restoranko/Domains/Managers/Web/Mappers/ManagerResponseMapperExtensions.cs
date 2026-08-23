@@ -9,7 +9,7 @@ public static class ManagerResponseMapperExtensions
         new(managerModelDto.Id, managerModelDto.Email, managerModelDto.FullName, managerModelDto.ManagerType, managerModelDto.PhoneNumber);
 
     public static AssignedRestaurantWebDto ToAssignedRestaurantWebDto(this AssignedRestaurantModelDto assignedRestaurantModelDto) =>
-        new(assignedRestaurantModelDto.Id, assignedRestaurantModelDto.Name);
+        new(assignedRestaurantModelDto.Id, assignedRestaurantModelDto.Name, assignedRestaurantModelDto.Street, assignedRestaurantModelDto.City);
 
     public static ManagerWithAssignmentsResponseWebDto ToManagerWithAssignmentsResponseWebDto(this ManagerWithAssignmentsModelDto managerWithAssignmentsModelDto) =>
         new(

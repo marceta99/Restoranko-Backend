@@ -26,7 +26,7 @@ public sealed class UserController(IUserService userService) : ControllerBase
             return currentUser.Error.ToErrorResponse();
         }
 
-        var assignedRestaurants = await userService.GetAssignedRestaurants(userId);
+        var assignedRestaurants = await userService.GetAssignedRestaurants(currentUser.Value);
 
         return Ok(currentUser.Value.ToMeResponseWebDto(assignedRestaurants));
     }
@@ -45,7 +45,7 @@ public sealed class UserController(IUserService userService) : ControllerBase
             return updatedUser.Error.ToErrorResponse();
         }
 
-        var assignedRestaurants = await userService.GetAssignedRestaurants(userId);
+        var assignedRestaurants = await userService.GetAssignedRestaurants(updatedUser.Value);
 
         return Ok(updatedUser.Value.ToMeResponseWebDto(assignedRestaurants));
     }
