@@ -52,6 +52,22 @@ public static class OrderDomainModelMapper
             })
             .ToList();
 
+    public static List<OrderHistoryItemModelDto> ToOrderHistoryItemModelDtos(this IEnumerable<Order> orders) =>
+        orders
+            .SelectMany(order => order.SupplierOrders.Select(supplierOrder => new OrderHistoryItemModelDto(
+                order.Id,
+                order.RestaurantId,
+                order.Restaurant.Name,
+                supplierOrder.SupplierId,
+                supplierOrder.Supplier.CompanyName,
+                supplierOrder.OrderItems.Count,
+                supplierOrder.OrderItems.Sum(orderItem => orderItem.Quantity * orderItem.UnitPriceAtOrder),
+                order.PlacedAt!.Value,
+                supplierOrder.DeliveryStatus,
+                supplierOrder.DeliveryNote)))
+            .OrderByDescending(line => line.PlacedAt)
+            .ToList();
+
     public static List<OrderableOfferModelDto> ToOrderableOfferModelDtos(this IEnumerable<SupplierProduct> supplierProducts, TimeOnly currentTime) =>
         supplierProducts
             .Select(supplierProduct => new OrderableOfferModelDto(

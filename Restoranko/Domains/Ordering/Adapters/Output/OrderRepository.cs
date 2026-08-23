@@ -65,4 +65,31 @@ public sealed class OrderRepository(RestorankoDbContext dbContext) : Repository<
             .OrderByDescending(order => order.PlacedAt)
             .ToListAsync();
     }
+
+    public async Task<IList<Order>> GetChainOrderHistory(IReadOnlyCollection<Guid> restaurantIds, DateOnly? fromDate, DateOnly? toDate)
+    {
+        var query = DbSet
+            .Include(order => order.Restaurant)
+            .Include(order => order.SupplierOrders)
+            .ThenInclude(supplierOrder => supplierOrder.OrderItems)
+            .Include(order => order.SupplierOrders)
+            .ThenInclude(supplierOrder => supplierOrder.Supplier)
+            .Where(order => restaurantIds.Contains(order.RestaurantId) && order.Status == OrderStatus.Placed);
+
+        if (fromDate is not null)
+        {
+            var fromDateTime = fromDate.Value.ToDateTime(TimeOnly.MinValue);
+            query = query.Where(order => order.PlacedAt >= fromDateTime);
+        }
+
+        if (toDate is not null)
+        {
+            var toDateTime = toDate.Value.ToDateTime(TimeOnly.MaxValue);
+            query = query.Where(order => order.PlacedAt <= toDateTime);
+        }
+
+        return await query
+            .OrderByDescending(order => order.PlacedAt)
+            .ToListAsync();
+    }
 }

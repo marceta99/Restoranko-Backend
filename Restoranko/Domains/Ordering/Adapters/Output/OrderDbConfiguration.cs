@@ -30,7 +30,7 @@ public sealed class OrderDbConfiguration : IEntityTypeConfiguration<Order>
 
         builder.HasIndex(order => new { order.RestaurantId, order.CreatedByUserId, order.Status });
 
-        builder.HasOne<Restaurant>()
+        builder.HasOne(order => order.Restaurant)
             .WithMany()
             .HasForeignKey(order => order.RestaurantId)
             .OnDelete(DeleteBehavior.Cascade);

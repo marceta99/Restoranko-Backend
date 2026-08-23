@@ -11,4 +11,6 @@ public interface IOrderRepository : IRepository<Order>
 
     Task<IList<Order>> GetOrderHistory(
         Guid restaurantId, DateOnly? fromDate, DateOnly? toDate, Guid? supplierId, DeliveryStatus? status);
+
+    Task<IList<Order>> GetChainOrderHistory(IReadOnlyCollection<Guid> restaurantIds, DateOnly? fromDate, DateOnly? toDate);
 }

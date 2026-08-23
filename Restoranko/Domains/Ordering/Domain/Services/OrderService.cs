@@ -290,6 +290,58 @@ public sealed class OrderService(
         return placedOrders.ToList();
     }
 
+    public async Task<Result<ChainOrderHistoryModelDto>> GetChainOrderHistory(Guid userId, ChainOrderHistoryFilterModelDto filter)
+    {
+        var restaurantUser = await restaurantUserRepository.GetById(userId);
+        if (restaurantUser is null)
+        {
+            return OrderErrors.RestaurantUserNotFound;
+        }
+
+        var visibleRestaurantIds = restaurantUser is RestaurantManager
+            ? (await assignmentRepository.GetAllWhere(assignment => assignment.ManagerId == restaurantUser.Id))
+                .Select(assignment => assignment.RestaurantId)
+                .ToList()
+            : (await restaurantRepository.GetAllWhere(restaurant => restaurant.ChainId == restaurantUser.ChainId))
+                .Select(restaurant => restaurant.Id)
+                .ToList();
+
+        if (filter.RestaurantId is not null)
+        {
+            if (!visibleRestaurantIds.Contains(filter.RestaurantId.Value))
+            {
+                return OrderErrors.RestaurantAccessDenied;
+            }
+
+            visibleRestaurantIds = [filter.RestaurantId.Value];
+        }
+
+        var orders = await orderRepository.GetChainOrderHistory(visibleRestaurantIds, filter.FromDate, filter.ToDate);
+
+        IEnumerable<OrderHistoryItemModelDto> orderHistory = orders.ToOrderHistoryItemModelDtos();
+
+        if (filter.SupplierId is not null)
+        {
+            orderHistory = orderHistory.Where(line => line.SupplierId == filter.SupplierId.Value);
+        }
+
+        if (filter.Status is not null)
+        {
+            orderHistory = orderHistory.Where(line => line.DeliveryStatus == filter.Status.Value);
+        }
+
+        var lineList = orderHistory.ToList();
+
+        var totalSpend = lineList.Sum(line => line.Total);
+        var deliveredCount = lineList.Count(line => line.DeliveryStatus == DeliveryStatus.RestaurantReceivedOrder);
+        var inTransitCount = lineList.Count(line => line.DeliveryStatus == DeliveryStatus.OrderMessageSentToSupplier);
+        var needsAttentionCount = lineList.Count(line =>
+            line.DeliveryStatus == DeliveryStatus.RestaurantPartiallyReceivedOrder
+            || line.DeliveryStatus == DeliveryStatus.OrderMessageSentToSupplierFailed);
+
+        return new ChainOrderHistoryModelDto(lineList, totalSpend, deliveredCount, inTransitCount, needsAttentionCount);
+    }
+
     public async Task<Result<PlacedOrderModelDto>> MarkSupplierOrderDeliveryStatus(
         Guid userId, Guid restaurantId, Guid orderId, Guid supplierId, DeliveryOutcome outcome, string? deliveryNote)
     {

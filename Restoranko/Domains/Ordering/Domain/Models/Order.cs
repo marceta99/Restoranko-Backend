@@ -1,4 +1,5 @@
 using Restoranko.Domains.Products.Domain.Models;
+using Restoranko.Domains.Restaurants.Domain.Models;
 using Restoranko.Domains.Suppliers.Domain.Models;
 using Restoranko.Shared;
 
@@ -10,6 +11,7 @@ public sealed class Order
 
     public Guid Id { get; private set; }
     public Guid RestaurantId { get; private set; }
+    public Restaurant Restaurant { get; private set; } = null!;
     public Guid CreatedByUserId { get; private set; }
     public OrderStatus Status { get; private set; }
     public DateTime? PlacedAt { get; private set; }
